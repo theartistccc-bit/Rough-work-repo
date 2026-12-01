@@ -14,6 +14,7 @@ Steps
          JPEG is 4-5x smaller than PNG and loads fast on phones).
   props  painted props cut from the scene paintings (the dugout canoe).
   icons  item icons cut from the scene paintings (round, for the barter and bag screens).
+  hold   faceless placeholders for paintings that resemble a real person (LIKENESS_HOLD).
   webp   WebP copies of the PNGs; assets/manifest.json points the game at these.
 """
 import os
@@ -27,6 +28,10 @@ RAW = os.path.join(ROOT, 'assets', 'raw')
 OUT = os.path.join(ROOT, 'assets')
 
 SPRITE_MAX_H = 720
+
+# These paintings resemble a real, recognisable person. They are never cut into the game;
+# step_hold makes faceless silhouettes in their place until new art is supplied.
+LIKENESS_HOLD = {'chr_elder', 'por_elder'}
 PORTRAIT_MAX_H = 640
 
 
@@ -89,6 +94,9 @@ def step_cut():
     force = os.environ.get('FORCE') == '1'
     for name in names:
         sub = 'sprites' if name.startswith('chr_') else 'portraits'
+        if name in LIKENESS_HOLD:
+            print('hold', name, '(resembles a real person; see step_hold)')
+            continue
         if not force and valid_png(os.path.join(OUT, sub, f'{name}.png')):
             print('skip', name, '(already cut; FORCE=1 to redo)')
             continue
@@ -199,6 +207,51 @@ def step_icons():
         print('icon', item)
 
 
+def silhouette(src_rgba, top, mid, rim):
+    """A faceless figure: the outline of src filled with a shaded warm gradient and a soft rim light."""
+    a = np.array(src_rgba)[..., 3].astype(np.float32) / 255.0
+    h, w = a.shape
+    yy = np.linspace(0, 1, h).reshape(h, 1, 1)
+    xx = np.linspace(0, 1, w).reshape(1, w, 1)
+    top, mid = np.array(top, np.float32), np.array(mid, np.float32)
+    body = top * (1 - yy) + mid * yy
+    body = body * (0.82 + 0.28 * (1 - np.abs(xx - 0.42) * 1.6).clip(0, 1))  # light from the front-left
+    # rim light: where the alpha falls off, from the upper left
+    blur = np.array(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5))).astype(np.float32) / 255
+    edge = np.clip((a - blur) * 3.0, 0, 1)[..., None]
+    shifted = np.roll(np.roll(a, 4, axis=1), 4, axis=0)
+    lit = np.clip(a - shifted, 0, 1)[..., None]
+    rgb = body + np.array(rim, np.float32) * (edge * 0.35 + lit * 0.6)
+    out = np.dstack([np.clip(rgb, 0, 255), (a * 255)[..., None]]).astype(np.uint8)
+    img = Image.fromarray(out, 'RGBA')
+    # a little painterly grain
+    noise = Image.effect_noise((w, h), 18).convert('L')
+    grain = np.array(noise).astype(np.float32)[..., None] / 255 - 0.5
+    arr = np.array(img).astype(np.float32)
+    arr[..., :3] = np.clip(arr[..., :3] + grain * 14, 0, 255)
+    return Image.fromarray(arr.astype(np.uint8), 'RGBA')
+
+
+def step_hold():
+    """Faceless placeholders for paintings in LIKENESS_HOLD (outline only: no face, no features)."""
+    from rembg import new_session, remove
+    session = new_session('isnet-general-use')
+    for name in sorted(LIKENESS_HOLD):
+        src = Image.open(raw(name)).convert('RGB')
+        cut = np.array(remove(src, session=session))
+        cut[..., 3][cut[..., 3] < 12] = 0
+        img = crop_alpha(Image.fromarray(cut, 'RGBA'))
+        img = fit_h(img, SPRITE_MAX_H if name.startswith('chr_') else PORTRAIT_MAX_H)
+        # soften the outline so no profile detail survives
+        a = img.split()[3].filter(ImageFilter.GaussianBlur(3 if name.startswith('por_') else 1.2))
+        img.putalpha(a.point(lambda v: 255 if v > 128 else int(v * 2)))
+        sil = silhouette(img, top=(74, 50, 38), mid=(44, 28, 20), rim=(255, 196, 130))
+        sub = 'sprites' if name.startswith('chr_') else 'portraits'
+        path = os.path.join(OUT, sub, f'{name}.png')
+        sil.save(path, optimize=True)
+        print('placeholder', name, sil.size)
+
+
 def step_webp():
     """WebP copies of the transparent PNGs for the game to load (4-5x smaller). The PNGs stay as the source."""
     for sub in ['sprites', 'portraits', 'props', 'icons']:
@@ -212,7 +265,7 @@ def step_webp():
             print('webp', sub, f, os.path.getsize(out) // 1024, 'KB')
 
 
-STEPS = {'cut': step_cut, 'busts': step_busts, 'bg': step_bg, 'props': step_props, 'icons': step_icons, 'webp': step_webp}
+STEPS = {'cut': step_cut, 'hold': step_hold, 'busts': step_busts, 'bg': step_bg, 'props': step_props, 'icons': step_icons, 'webp': step_webp}
 
 if __name__ == '__main__':
     wanted = sys.argv[1:] or list(STEPS)
