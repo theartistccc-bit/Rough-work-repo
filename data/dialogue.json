@@ -1,0 +1,815 @@
+{
+  "_note": "Rule: never invent Efik. Every NPC line keeps efik: null and status 'needs-verification' until an Efik speaker supplies and checks it. The game shows the English subtitle when efik is null. Narration and player lines are English game text.",
+  "lines": {
+    "arrival.1": {
+      "speaker": "narrator",
+      "en": "Morning mist lies on the creek. Your canoe slides past the mangroves, and smoke rises from cooking fires beyond the palms.",
+      "narration": true
+    },
+    "arrival.2": {
+      "speaker": "narrator",
+      "en": "Years with your relatives inland. Little to your name, no house of your own. Now you are back in Obio Nku, your mother's village.",
+      "narration": true
+    },
+    "okon.arrival.1": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "So the river has brought you home at last! Look at you, taller than your father ever was.",
+      "status": "needs-verification"
+    },
+    "okon.arrival.2": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "Your mother will cry when she sees you. But first, come. There is something I must show you.",
+      "status": "needs-verification"
+    },
+    "okon.arrival.3": {
+      "speaker": "narrator",
+      "en": "Follow Uncle Okon up the path.",
+      "narration": true
+    },
+    "okon.compound.1": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "This was your father's compound. Nobody has lived here since the rains took the roof.",
+      "status": "needs-verification"
+    },
+    "okon.compound.2": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "A broken hut, a cold hearth, a clay pot and an empty yard. It is not much. But it is yours, if you will work for it.",
+      "status": "needs-verification"
+    },
+    "okon.compound.3": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "Fronds from the palm grove for the roof. Clay from the creek bank for the walls. Wood from the forest edge for the door.",
+      "status": "needs-verification"
+    },
+    "okon.compound.4": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "And go and greet your mother. She is just east of here, and she has been waiting a long time.",
+      "status": "needs-verification"
+    },
+    "okon.idle.1": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "Work on that roof before the rains find it again.",
+      "status": "needs-verification"
+    },
+    "okon.idle.2": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "A man who mends his own house sleeps well.",
+      "status": "needs-verification"
+    },
+    "okon.idle.3": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "My palms are giving well this season. Good for the gatherings.",
+      "status": "needs-verification"
+    },
+    "eno.first.1": {
+      "speaker": "eno",
+      "efik": null,
+      "en": "My son! Come here, let me look at you.",
+      "status": "needs-verification"
+    },
+    "eno.first.2": {
+      "speaker": "eno",
+      "efik": null,
+      "en": "You are thin. Did they not feed you inland? Take these yams.",
+      "status": "needs-verification"
+    },
+    "eno.first.3": {
+      "speaker": "eno",
+      "efik": null,
+      "en": "When you have a fish, a yam and some wood, put them in your clay pot. Let me show you how I make pottage. You will never go to bed hungry.",
+      "status": "needs-verification"
+    },
+    "eno.first.4": {
+      "speaker": "narrator",
+      "en": "Your mother gives you 2 yams and shows you how to make Yam and fish pottage.",
+      "narration": true
+    },
+    "eno.idle.1": {
+      "speaker": "eno",
+      "efik": null,
+      "en": "Eat before you work. An empty stomach carries nothing.",
+      "status": "needs-verification"
+    },
+    "eno.idle.2": {
+      "speaker": "eno",
+      "efik": null,
+      "en": "Ini's mother asked about you at the creek. I said nothing. Ask her yourself.",
+      "status": "needs-verification"
+    },
+    "eno.idle.3": {
+      "speaker": "eno",
+      "efik": null,
+      "en": "Your father mended that roof every dry season. You have his hands.",
+      "status": "needs-verification"
+    },
+    "eno.feed.1": {
+      "speaker": "eno",
+      "efik": null,
+      "en": "Look at you, you are starving. Sit. Eat this before you fall down.",
+      "status": "needs-verification"
+    },
+    "eno.feed.2": {
+      "speaker": "narrator",
+      "en": "Your mother gives you a roast yam.",
+      "narration": true
+    },
+    "asuquo.first.1": {
+      "speaker": "asuquo",
+      "efik": null,
+      "en": "Ah. Eno's son returns. I remember you running across this square with dust up to your knees.",
+      "status": "needs-verification"
+    },
+    "asuquo.first.2": {
+      "speaker": "asuquo",
+      "efik": null,
+      "en": "A village is like a canoe. Everyone paddles, or it only turns in circles.",
+      "status": "needs-verification"
+    },
+    "asuquo.first.3": {
+      "speaker": "asuquo",
+      "efik": null,
+      "en": "Mend your house. Feed yourself. Greet your neighbours. And come to the square when the moon is up. That is where the village will see you.",
+      "status": "needs-verification"
+    },
+    "asuquo.idle.1": {
+      "speaker": "asuquo",
+      "efik": null,
+      "en": "Have you been to the square at night yet?",
+      "status": "needs-verification"
+    },
+    "asuquo.idle.2": {
+      "speaker": "asuquo",
+      "efik": null,
+      "en": "Sit for a while. Young people are always running somewhere.",
+      "status": "needs-verification"
+    },
+    "asuquo.gathering.end": {
+      "speaker": "asuquo",
+      "efik": null,
+      "en": "Some paths are not empty simply because you cannot see anyone standing on them.",
+      "status": "needs-verification"
+    },
+    "bassey.first.1": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Is that... it is you! They said you would come back talking like an inland man.",
+      "status": "needs-verification"
+    },
+    "bassey.first.2": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "You want to fish? Your hands look soft. Here, watch me.",
+      "status": "needs-verification"
+    },
+    "bassey.first.3": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Wait until the line goes tight, then pull. Not before, not after. When the marker is in the green, the fish is yours.",
+      "status": "needs-verification"
+    },
+    "bassey.first.4": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Tonight there is a gathering at the square. Come! Everyone will want to see your face.",
+      "status": "needs-verification"
+    },
+    "bassey.idle.1": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "The mudfish come out near evening. Patience.",
+      "status": "needs-verification"
+    },
+    "bassey.idle.2": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Etim thinks he can throw me tonight. Come and watch him fall.",
+      "status": "needs-verification"
+    },
+    "bassey.idle.3": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Mending nets is half of fishing. Nobody tells you that.",
+      "status": "needs-verification"
+    },
+    "affiong.first.1": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "A new face at my stall? Eno's son! I heard you were back.",
+      "status": "needs-verification"
+    },
+    "affiong.first.2": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "I take nothing for nothing and I give nothing for nothing. Bring me something I need.",
+      "status": "needs-verification"
+    },
+    "affiong.first.3": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "Fish, I always want. Wood for my smoking fire. Or your hands: I have baskets to carry.",
+      "status": "needs-verification"
+    },
+    "affiong.first.4": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "What I give depends on what I have, what I need, and how well I know you. Tomorrow it may be different.",
+      "status": "needs-verification"
+    },
+    "affiong.idle.1": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "My yams came from upriver this morning. Good ones.",
+      "status": "needs-verification"
+    },
+    "affiong.accept": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "Done. Bring me more like this.",
+      "status": "needs-verification"
+    },
+    "affiong.generous": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "You are generous! I will remember it.",
+      "status": "needs-verification"
+    },
+    "affiong.short": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "That? For this? Try again.",
+      "status": "needs-verification"
+    },
+    "affiong.refuse.item": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "What would I do with that? Take it to someone who builds.",
+      "status": "needs-verification"
+    },
+    "affiong.refuse.stock": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "I don't have that many.",
+      "status": "needs-verification"
+    },
+    "affiong.refuse.closed": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "My stall is closed. Come back in the morning.",
+      "status": "needs-verification"
+    },
+    "affiong.refuse.tired": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "I have traded enough for one day. Come back tomorrow.",
+      "status": "needs-verification"
+    },
+    "nkoyo.first.1": {
+      "speaker": "nkoyo",
+      "efik": null,
+      "en": "Fish? My husband brings me fish every day. I have more than I can smoke.",
+      "status": "needs-verification"
+    },
+    "nkoyo.first.2": {
+      "speaker": "nkoyo",
+      "efik": null,
+      "en": "Bring me palm fronds for my mats, or wood for my fire. Then we can talk.",
+      "status": "needs-verification"
+    },
+    "nkoyo.accept": {
+      "speaker": "nkoyo",
+      "efik": null,
+      "en": "Fair. Take it.",
+      "status": "needs-verification"
+    },
+    "nkoyo.generous": {
+      "speaker": "nkoyo",
+      "efik": null,
+      "en": "That is more than fair. Thank you.",
+      "status": "needs-verification"
+    },
+    "nkoyo.short": {
+      "speaker": "nkoyo",
+      "efik": null,
+      "en": "Hm. Not enough.",
+      "status": "needs-verification"
+    },
+    "nkoyo.refuse.item": {
+      "speaker": "nkoyo",
+      "efik": null,
+      "en": "I don't need that today. I need fronds and wood.",
+      "status": "needs-verification"
+    },
+    "nkoyo.refuse.stock": {
+      "speaker": "nkoyo",
+      "efik": null,
+      "en": "I don't have that many.",
+      "status": "needs-verification"
+    },
+    "nkoyo.refuse.closed": {
+      "speaker": "nkoyo",
+      "efik": null,
+      "en": "I've gone home. Come back tomorrow.",
+      "status": "needs-verification"
+    },
+    "nkoyo.refuse.tired": {
+      "speaker": "nkoyo",
+      "efik": null,
+      "en": "Enough trading for today. My back hurts.",
+      "status": "needs-verification"
+    },
+    "ini.first.1": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "You're Eno's son. The one who left.",
+      "status": "needs-verification"
+    },
+    "ini.first.2": {
+      "speaker": "player",
+      "en": "I'm back now. And you're Ini. You used to throw mud at me down at the creek.",
+      "player": true,
+      "efik": null,
+      "status": "needs-verification"
+    },
+    "ini.first.3": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "And you used to cry about it. Don't look at me like that, it's true.",
+      "status": "needs-verification"
+    },
+    "ini.first.4": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "I can't stand here all day. I'm going to be apprenticed to the best hairstylist in Obio Nku, and that means practising every day.",
+      "status": "needs-verification"
+    },
+    "ini.first.5": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Maybe I'll see you at the square tonight. Maybe.",
+      "status": "needs-verification"
+    },
+    "ini.idle.water": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "The water is cold this morning. Are you going to stand there or help me carry it?",
+      "status": "needs-verification"
+    },
+    "ini.idle.market": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "I'm looking at beads for the hairstyles I practise. Not for me. Well. Maybe for me.",
+      "status": "needs-verification"
+    },
+    "ini.idle.busy": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "My hands are full. Talk later.",
+      "status": "needs-verification"
+    },
+    "ini.idle.home": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "My mother is calling me. Go on.",
+      "status": "needs-verification"
+    },
+    "ini.idle.gathering": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "You came. Sit, the story is starting.",
+      "status": "needs-verification"
+    },
+    "ini.gift.like": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "For me? ... Thank you. I like this.",
+      "status": "needs-verification"
+    },
+    "ini.gift.neutral": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Thank you. That's kind.",
+      "status": "needs-verification"
+    },
+    "ini.gift.dislike": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "What would I want with that? Keep it.",
+      "status": "needs-verification"
+    },
+    "ini.gift.busy": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Not now. Can't you see my hands are full?",
+      "status": "needs-verification"
+    },
+    "ini.gift.already": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "One gift a day is enough. People will talk.",
+      "status": "needs-verification"
+    },
+    "ini.gift.toomuch": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "We barely know each other again. I can't take something like that from you.",
+      "status": "needs-verification"
+    },
+    "ekaete.idle.1": {
+      "speaker": "ekaete",
+      "efik": null,
+      "en": "Ini talks about you more than she admits.",
+      "status": "needs-verification"
+    },
+    "ekaete.idle.2": {
+      "speaker": "ekaete",
+      "efik": null,
+      "en": "Don't distract her, we are weaving.",
+      "status": "needs-verification"
+    },
+    "etim.idle.1": {
+      "speaker": "etim",
+      "efik": null,
+      "en": "You wrestle? We will see tonight.",
+      "status": "needs-verification"
+    },
+    "etim.idle.2": {
+      "speaker": "etim",
+      "efik": null,
+      "en": "The forest was quiet today. Too quiet.",
+      "status": "needs-verification"
+    },
+    "gathering.arrive": {
+      "speaker": "narrator",
+      "en": "The fire is lit. Drums, laughter, children running between the elders' stools. Nobody is waiting for you; the evening was already going.",
+      "narration": true
+    },
+    "gathering.choose": {
+      "speaker": "narrator",
+      "en": "What will you do?",
+      "narration": true
+    },
+    "gathering.ini.sit": {
+      "speaker": "narrator",
+      "en": "Ini moves over on the log to make room for you. For a while you both just watch the fire.",
+      "narration": true
+    },
+    "gathering.ini.friends": {
+      "speaker": "narrator",
+      "en": "Ini is laughing with Ekaete and the other girls. She sees you, nods, and goes back to her friends.",
+      "narration": true
+    },
+    "gathering.ini.absent": {
+      "speaker": "narrator",
+      "en": "Ini isn't at the fire tonight.",
+      "narration": true
+    },
+    "gathering.wrestle.watch": {
+      "speaker": "narrator",
+      "en": "{winner} throws {loser} in the sand. The crowd roars.",
+      "narration": true
+    },
+    "gathering.wrestle.win": {
+      "speaker": "narrator",
+      "en": "You throw {opponent}! The crowd shouts your name around the fire.",
+      "narration": true
+    },
+    "gathering.wrestle.lose": {
+      "speaker": "narrator",
+      "en": "{opponent} pins you in the sand, then helps you up, laughing. Train and come back.",
+      "narration": true
+    },
+    "gathering.clap.good": {
+      "speaker": "narrator",
+      "en": "You keep the rhythm. The children cheer and pull you into the next round.",
+      "narration": true
+    },
+    "gathering.clap.bad": {
+      "speaker": "narrator",
+      "en": "You lose the beat. The children laugh at you, kindly.",
+      "narration": true
+    },
+    "gathering.leave": {
+      "speaker": "narrator",
+      "en": "You walk home under the moon, the drums still sounding behind you.",
+      "narration": true
+    },
+    "hut.locked": {
+      "speaker": "narrator",
+      "en": "Uncle Okon wants to show you something first.",
+      "narration": true
+    },
+    "hut.sleep": {
+      "speaker": "narrator",
+      "en": "You sleep. A new day breaks over the creek.",
+      "narration": true
+    },
+    "hut.sleep.leaky": {
+      "speaker": "narrator",
+      "en": "You sleep under the broken roof. The dew drips on you all night.",
+      "narration": true
+    },
+    "hut.rest": {
+      "speaker": "narrator",
+      "en": "You rest in the shade until the light turns gold.",
+      "narration": true
+    },
+    "hut.part.done": {
+      "speaker": "narrator",
+      "en": "The {part} is mended.",
+      "narration": true
+    },
+    "hut.done": {
+      "speaker": "narrator",
+      "en": "The hut is whole again. For the first time in years, a fire can burn in this compound.",
+      "narration": true
+    },
+    "collapse": {
+      "speaker": "narrator",
+      "en": "You fall asleep where you stand. You wake stiff and hungry.",
+      "narration": true
+    },
+    "hunger.weak": {
+      "speaker": "narrator",
+      "en": "You are too weak with hunger to work. Eat something first.",
+      "narration": true
+    },
+    "cook.done": {
+      "speaker": "narrator",
+      "en": "You cook {dish} at your hearth.",
+      "narration": true
+    },
+    "cook.burnt": {
+      "speaker": "narrator",
+      "en": "The fire got away from you. It is a little burnt, but it will fill you.",
+      "narration": true
+    },
+    "eat.own_fish": {
+      "speaker": "narrator",
+      "en": "You eat a fish you caught yourself, cooked at your own hearth.",
+      "narration": true
+    },
+    "fish.catch": {
+      "speaker": "narrator",
+      "en": "You pull a {fish} from the river!",
+      "narration": true
+    },
+    "fish.miss": {
+      "speaker": "narrator",
+      "en": "The line comes up empty.",
+      "narration": true
+    },
+    "fish.locked": {
+      "speaker": "narrator",
+      "en": "You don't know how to fish here yet. Bassey fishes from this dock; ask him.",
+      "narration": true
+    },
+    "square.day": {
+      "speaker": "narrator",
+      "en": "The square is quiet by day. Come back when the moon is up.",
+      "narration": true
+    },
+    "village.news.header": {
+      "speaker": "narrator",
+      "en": "Village talk",
+      "narration": true
+    },
+    "chapter.done": {
+      "speaker": "narrator",
+      "en": "He has a home.",
+      "narration": true
+    },
+    "news.wrestle": {
+      "speaker": "narrator",
+      "en": "Last night at the square, {winner} threw {loser} in the wrestling.",
+      "narration": true
+    },
+    "news.missed": {
+      "speaker": "narrator",
+      "en": "You missed last night's gathering. People say it was a {featured}.",
+      "narration": true
+    },
+    "news.restock": {
+      "speaker": "narrator",
+      "en": "Fresh yams came down the river to the market this morning.",
+      "narration": true
+    },
+    "news.catch": {
+      "speaker": "narrator",
+      "en": "Bassey brought in {n} fish this morning and shared some with the elders.",
+      "narration": true
+    },
+    "gift.given": {
+      "speaker": "narrator",
+      "en": "You give {item} to {npc}.",
+      "narration": true
+    },
+    "trade.done": {
+      "speaker": "narrator",
+      "en": "You trade {offer} for {ask}.",
+      "narration": true
+    },
+    "labour.done": {
+      "speaker": "narrator",
+      "en": "You spend a while carrying baskets for {npc}.",
+      "narration": true
+    },
+    "barter.quote": {
+      "speaker": "narrator",
+      "en": "{npc} would give up to {n} {item} for what you are offering.",
+      "narration": true
+    },
+    "barter.quote.none": {
+      "speaker": "narrator",
+      "en": "{npc} would not give any {item} for what you are offering.",
+      "narration": true
+    },
+    "barter.hint": {
+      "speaker": "narrator",
+      "en": "Choose what you want from her goods, then what you will give. Nothing has a fixed worth here: traders weigh what they have, what they need and who you are.",
+      "narration": true
+    },
+    "barter.weak": {
+      "speaker": "narrator",
+      "en": "You are too hungry to work for anyone right now.",
+      "narration": true
+    }
+  },
+  "conversations": {
+    "arrival": {
+      "lines": [
+        "arrival.1",
+        "arrival.2",
+        "okon.arrival.1",
+        "okon.arrival.2",
+        "okon.arrival.3"
+      ],
+      "effects": {
+        "setFlag": "arrived"
+      }
+    },
+    "okon_compound": {
+      "lines": [
+        "okon.compound.1",
+        "okon.compound.2",
+        "okon.compound.3",
+        "okon.compound.4"
+      ],
+      "effects": {
+        "setFlag": "compound_given"
+      }
+    },
+    "eno_first": {
+      "lines": [
+        "eno.first.1",
+        "eno.first.2",
+        "eno.first.3",
+        "eno.first.4"
+      ],
+      "effects": {
+        "give": {
+          "yam": 2
+        },
+        "teach": "yam_fish_pottage"
+      }
+    },
+    "eno_feed": {
+      "lines": [
+        "eno.feed.1",
+        "eno.feed.2"
+      ],
+      "effects": {
+        "give": {
+          "roast_yam": 1
+        }
+      }
+    },
+    "asuquo_first": {
+      "lines": [
+        "asuquo.first.1",
+        "asuquo.first.2",
+        "asuquo.first.3"
+      ]
+    },
+    "bassey_first": {
+      "lines": [
+        "bassey.first.1",
+        "bassey.first.2",
+        "bassey.first.3",
+        "bassey.first.4"
+      ],
+      "effects": {
+        "setFlag": "fishing_learned"
+      }
+    },
+    "affiong_first": {
+      "lines": [
+        "affiong.first.1",
+        "affiong.first.2",
+        "affiong.first.3",
+        "affiong.first.4"
+      ],
+      "effects": {
+        "setFlag": "barter_learned"
+      }
+    },
+    "nkoyo_first": {
+      "lines": [
+        "nkoyo.first.1",
+        "nkoyo.first.2"
+      ]
+    },
+    "ini_first": {
+      "lines": [
+        "ini.first.1",
+        "ini.first.2",
+        "ini.first.3",
+        "ini.first.4",
+        "ini.first.5"
+      ],
+      "effects": {
+        "relationship": {
+          "ini": 5
+        }
+      }
+    }
+  },
+  "talk": {
+    "okon": {
+      "idle": [
+        "okon.idle.1",
+        "okon.idle.2",
+        "okon.idle.3"
+      ]
+    },
+    "eno": {
+      "first": "eno_first",
+      "idle": [
+        "eno.idle.1",
+        "eno.idle.2",
+        "eno.idle.3"
+      ],
+      "feedWhenHungerBelow": 15,
+      "feed": "eno_feed"
+    },
+    "asuquo": {
+      "first": "asuquo_first",
+      "idle": [
+        "asuquo.idle.1",
+        "asuquo.idle.2"
+      ]
+    },
+    "bassey": {
+      "first": "bassey_first",
+      "idle": [
+        "bassey.idle.1",
+        "bassey.idle.2",
+        "bassey.idle.3"
+      ]
+    },
+    "affiong": {
+      "first": "affiong_first",
+      "idle": [
+        "affiong.idle.1"
+      ]
+    },
+    "nkoyo": {
+      "first": "nkoyo_first",
+      "idle": [
+        "nkoyo.first.2"
+      ]
+    },
+    "ini": {
+      "first": "ini_first",
+      "idle": [
+        "ini.idle.home"
+      ],
+      "byActivity": {
+        "fetching water": "ini.idle.water",
+        "at the market": "ini.idle.market",
+        "weaving with Ekaete": "ini.idle.busy",
+        "at the gathering": "ini.idle.gathering"
+      }
+    },
+    "ekaete": {
+      "idle": [
+        "ekaete.idle.1",
+        "ekaete.idle.2"
+      ]
+    },
+    "etim": {
+      "idle": [
+        "etim.idle.1",
+        "etim.idle.2"
+      ]
+    }
+  }
+}

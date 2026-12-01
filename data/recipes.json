@@ -1,0 +1,30 @@
+{
+  "_note": "Ingredients use either an item id or a category. TODO: check every dish with a cook from the area; names here are plain English placeholders.",
+  "recipes": {
+    "roast_fish": {
+      "name": "Roast fish",
+      "ingredients": [{ "category": "fish", "qty": 1 }, { "item": "wood", "qty": 1 }],
+      "makes": "roast_fish",
+      "minutes": 20,
+      "known": true
+    },
+    "roast_yam": {
+      "name": "Roast yam",
+      "ingredients": [{ "item": "yam", "qty": 1 }, { "item": "wood", "qty": 1 }],
+      "makes": "roast_yam",
+      "minutes": 25,
+      "known": true
+    },
+    "yam_fish_pottage": {
+      "name": "Yam and fish pottage",
+      "ingredients": [{ "category": "fish", "qty": 1 }, { "item": "yam", "qty": 1 }, { "item": "wood", "qty": 1 }],
+      "tool": "clay_pot",
+      "makes": "yam_fish_pottage",
+      "minutes": 40,
+      "known": false,
+      "taughtBy": "eno"
+    }
+  },
+  "fire": { "zoneLow": 45, "zoneHigh": 75, "needSeconds": 3, "timeLimit": 12, "riseRate": 38, "fallRate": 22 },
+  "quality": { "burntBelow": 0.0, "goodAbove": 0.7, "goodBonus": 10 }
+}

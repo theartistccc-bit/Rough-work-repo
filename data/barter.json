@@ -1,0 +1,111 @@
+{
+  "_note": "All numbers here are illustrative game balance, NOT historical exchange rates. Value = base x scarcity x season x need x relationship, limited by the trader's stock and willingness.",
+  "defaultTypicalStock": 3,
+  "scarcity": {
+    "min": 0.5,
+    "max": 2
+  },
+  "relationship": {
+    "perPoint": 0.005,
+    "max": 1.5
+  },
+  "generousRatio": 1.5,
+  "seasons": {
+    "dry": {
+      "fish_tilapia": 1.1,
+      "fish_mudfish": 1.1,
+      "fish_mullet": 1.1,
+      "yam": 1.2,
+      "palm_oil": 0.9,
+      "wood": 0.9
+    },
+    "rainy": {
+      "fish_tilapia": 0.9,
+      "fish_mudfish": 0.9,
+      "fish_mullet": 0.9,
+      "yam": 0.9,
+      "wood": 1.3
+    }
+  },
+  "traders": {
+    "affiong": {
+      "stall": "market_a",
+      "margin": 1.1,
+      "tradesPerDay": 4,
+      "stock": {
+        "yam": 6,
+        "leaves": 5,
+        "palm_oil": 2
+      },
+      "typical": {
+        "yam": 6,
+        "leaves": 5,
+        "palm_oil": 2,
+        "fish_tilapia": 2,
+        "fish_mudfish": 2,
+        "fish_mullet": 2,
+        "wood": 4
+      },
+      "restock": {
+        "yam": 2,
+        "leaves": 2,
+        "palm_oil": 1
+      },
+      "wants": {
+        "fish_tilapia": 1.5,
+        "fish_mudfish": 1.6,
+        "fish_mullet": 1.4,
+        "wood": 1.2,
+        "labour": 1.0
+      },
+      "refuses": [
+        "clay",
+        "palm_frond"
+      ],
+      "refuseReason": "affiong.refuse.item"
+    },
+    "nkoyo": {
+      "stall": "market_b",
+      "margin": 1.25,
+      "tradesPerDay": 3,
+      "stock": {
+        "palm_oil": 4,
+        "raffia_mat": 1,
+        "leaves": 2,
+        "fish_tilapia": 5
+      },
+      "typical": {
+        "palm_oil": 4,
+        "raffia_mat": 1,
+        "leaves": 2,
+        "palm_frond": 6,
+        "wood": 6,
+        "fish_tilapia": 3,
+        "fish_mudfish": 3,
+        "fish_mullet": 3
+      },
+      "restock": {
+        "palm_oil": 1,
+        "leaves": 1
+      },
+      "wants": {
+        "palm_frond": 1.4,
+        "wood": 1.5,
+        "fish_tilapia": 0.6,
+        "fish_mudfish": 0.6,
+        "fish_mullet": 0.6
+      },
+      "refuses": [
+        "labour",
+        "clay"
+      ],
+      "refuseReason": "nkoyo.refuse.item",
+      "_why": "Her household fishes, so she already has fish and values more of it low."
+    }
+  },
+  "labour": {
+    "minutes": 60,
+    "hungerCost": 5,
+    "maxUnitsPerTrade": 2
+  }
+}

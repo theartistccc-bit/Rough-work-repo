@@ -1,0 +1,110 @@
+{
+  "_note": "The moonlight gathering happens every night whether or not the player comes. Each night the featured activity and small scenes are drawn at random (seeded by day) so evenings differ.",
+  "moonlight": {
+    "place": "square",
+    "from": 1170,
+    "to": 1380,
+    "featured": [
+      {
+        "id": "storytelling",
+        "weight": 3,
+        "label": "Storytelling night",
+        "desc": "Elder Asuquo has the crowd tonight. Even the children are quiet."
+      },
+      {
+        "id": "wrestling",
+        "weight": 3,
+        "label": "Wrestling night",
+        "desc": "A ring has been scraped in the sand. The young men are loosening their shoulders."
+      },
+      {
+        "id": "dancing",
+        "weight": 2,
+        "label": "Dancing night",
+        "desc": "The drummers have come early. Feet are already moving."
+      },
+      {
+        "id": "games",
+        "weight": 2,
+        "label": "Games night",
+        "desc": "Children have taken over the square with clapping games."
+      }
+    ],
+    "vignettes": [
+      {
+        "en": "Bassey and Etim argue loudly over who caught the bigger fish this week.",
+        "needs": [
+          "bassey",
+          "etim"
+        ]
+      },
+      {
+        "en": "Ekaete whispers something to Ini, and they both burst out laughing.",
+        "needs": [
+          "ini",
+          "ekaete"
+        ]
+      },
+      {
+        "en": "Uncle Okon is telling a story about a crocodile that he swears is true.",
+        "needs": [
+          "okon"
+        ]
+      },
+      {
+        "en": "Your mother sits with the older women, pretending not to watch you.",
+        "needs": [
+          "eno"
+        ]
+      },
+      {
+        "en": "A small boy tries to sneak a roast yam from the fire and burns his fingers.",
+        "needs": []
+      },
+      {
+        "en": "Nkoyo complains that someone has been taking fronds from her palms.",
+        "needs": [
+          "nkoyo"
+        ]
+      }
+    ],
+    "vignettesPerNight": 2,
+    "iniJoinsChance": 0.75,
+    "iniSitsWithFriendsBelow": 10,
+    "wrestlers": [
+      "bassey",
+      "etim"
+    ],
+    "tales": [
+      {
+        "id": "tortoise_feast",
+        "title": "Tortoise and the feast in the sky",
+        "teller": "asuquo",
+        "status": "needs-verification",
+        "todo": "This tale is told across southern Nigeria. Confirm the Efik telling (and any Efik title or song) with a storyteller before recording.",
+        "efik": null,
+        "en": [
+          "Long ago the birds were invited to a feast in the sky. Tortoise had no wings, but he talked so sweetly that every bird lent him a feather.",
+          "On the way he told them: at a feast, each guest takes a new name. Mine is 'All of you'.",
+          "When the food came, Tortoise asked the hosts, 'Who is this feast for?' They said, 'For all of you.' So Tortoise ate the best of it himself.",
+          "The angry birds took back their feathers and flew home. Tortoise had to jump. He fell onto the hard ground and his shell cracked into pieces.",
+          "That is why, to this day, the tortoise's shell looks patched together."
+        ]
+      }
+    ],
+    "clapping": {
+      "beats": 4,
+      "zone": 18,
+      "speed": 140,
+      "passAt": 3
+    },
+    "wrestling": {
+      "decay": 22,
+      "push": 6,
+      "opponentPushPerSkill": 0.6
+    },
+    "companion": "ini",
+    "storyteller": "asuquo",
+    "closingLine": "asuquo.gathering.end"
+  }
+}

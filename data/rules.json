@@ -1,0 +1,78 @@
+{
+  "_note": "Tuning numbers for game rules. Edit freely; tests read the same file.",
+  "clock": {
+    "dayStart": 360,
+    "eveningStart": 1080,
+    "nightStart": 1170,
+    "collapseAt": 1560,
+    "realSecondsPerGameMinute": 0.6,
+    "season": "dry"
+  },
+  "hunger": {
+    "max": 100,
+    "start": 70,
+    "decayPerMinute": 0.04,
+    "states": [
+      {
+        "id": "starving",
+        "below": 1,
+        "label": "Starving",
+        "speed": 0.5,
+        "canWork": false
+      },
+      {
+        "id": "hungry",
+        "below": 25,
+        "label": "Hungry",
+        "speed": 0.8,
+        "canWork": true
+      },
+      {
+        "id": "peckish",
+        "below": 60,
+        "label": "Peckish",
+        "speed": 1,
+        "canWork": true
+      },
+      {
+        "id": "full",
+        "below": 101,
+        "label": "Well fed",
+        "speed": 1,
+        "canWork": true
+      }
+    ],
+    "minToWork": 10,
+    "collapsePenalty": 10,
+    "sleepCost": 8,
+    "leakySleepExtraCost": 4
+  },
+  "gather": {
+    "palm_grove": {
+      "item": "palm_frond",
+      "qty": 2,
+      "minutes": 25,
+      "hungerCost": 2,
+      "label": "Cut palm fronds"
+    },
+    "forest_edge": {
+      "item": "wood",
+      "qty": 2,
+      "minutes": 25,
+      "hungerCost": 2,
+      "label": "Gather wood",
+      "counter": "wood_gathered"
+    },
+    "clay_bank": {
+      "item": "clay",
+      "qty": 1,
+      "minutes": 20,
+      "hungerCost": 2,
+      "label": "Dig clay"
+    }
+  },
+  "rest": {
+    "waitUntil": 1080,
+    "label": "Rest until evening"
+  }
+}

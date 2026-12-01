@@ -1,0 +1,11 @@
+{
+  "hut": {
+    "name": "Family hut",
+    "parts": {
+      "roof": { "label": "Roof thatch", "needs": { "palm_frond": 4 }, "work": 6, "minutes": 45, "hungerCost": 6, "hint": "Cut palm fronds in the palm grove (west)." },
+      "walls": { "label": "Mud walls", "needs": { "clay": 3 }, "work": 5, "minutes": 40, "hungerCost": 5, "hint": "Dig clay on the creek bank (south-east)." },
+      "door": { "label": "Door frame", "needs": { "wood": 2 }, "work": 4, "minutes": 30, "hungerCost": 4, "hint": "Gather wood at the forest edge (north-west)." }
+    },
+    "completeFlag": "hut_repaired"
+  }
+}

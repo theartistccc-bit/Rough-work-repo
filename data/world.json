@@ -1,0 +1,443 @@
+{
+  "_note": "Obio Nku is a fictional village. Positions are in world pixels. Sprite keys are loaded from assets/ by name (see assets/manifest.json).",
+  "name": "Obio Nku",
+  "width": 1920,
+  "height": 1280,
+  "riverY": 1110,
+  "playerSpawn": {
+    "x": 330,
+    "y": 1060
+  },
+  "canoeStart": {
+    "x": -120,
+    "y": 1190
+  },
+  "canoeLanding": {
+    "x": 300,
+    "y": 1170
+  },
+  "places": {
+    "riverbank": {
+      "x": 330,
+      "y": 1060,
+      "label": "Riverbank"
+    },
+    "dock": {
+      "x": 780,
+      "y": 1080,
+      "label": "Fishing dock"
+    },
+    "player_hut": {
+      "x": 540,
+      "y": 890,
+      "label": "Your family hut"
+    },
+    "hearth": {
+      "x": 700,
+      "y": 870,
+      "label": "Your hearth"
+    },
+    "mother_compound": {
+      "x": 900,
+      "y": 760,
+      "label": "Your mother's compound"
+    },
+    "uncle_compound": {
+      "x": 330,
+      "y": 630,
+      "label": "Uncle Okon's compound"
+    },
+    "elder_compound": {
+      "x": 1000,
+      "y": 440,
+      "label": "Elder Asuquo's compound"
+    },
+    "square": {
+      "x": 1420,
+      "y": 470,
+      "label": "Village square"
+    },
+    "market_a": {
+      "x": 1560,
+      "y": 830,
+      "label": "Affiong's stall"
+    },
+    "market_b": {
+      "x": 1720,
+      "y": 840,
+      "label": "Nkoyo's stall"
+    },
+    "ini_compound": {
+      "x": 1260,
+      "y": 830,
+      "label": "Ini's family compound"
+    },
+    "creek": {
+      "x": 1330,
+      "y": 1070,
+      "label": "The creek"
+    },
+    "palm_grove": {
+      "x": 210,
+      "y": 860,
+      "label": "Palm grove"
+    },
+    "forest_edge": {
+      "x": 560,
+      "y": 290,
+      "label": "Forest edge"
+    },
+    "clay_bank": {
+      "x": 1560,
+      "y": 1070,
+      "label": "Clay bank"
+    },
+    "away": {
+      "x": 1990,
+      "y": 640,
+      "label": "Away"
+    },
+    "market_front": {
+      "x": 1640,
+      "y": 930,
+      "label": "The market"
+    }
+  },
+  "buildings": [
+    {
+      "id": "player_hut",
+      "kind": "player_hut",
+      "x": 540,
+      "y": 770
+    },
+    {
+      "id": "mother_hut",
+      "kind": "hut",
+      "x": 900,
+      "y": 650
+    },
+    {
+      "id": "uncle_hut",
+      "kind": "hut",
+      "x": 330,
+      "y": 520
+    },
+    {
+      "id": "elder_hut",
+      "kind": "hut_large",
+      "x": 1000,
+      "y": 320
+    },
+    {
+      "id": "ini_hut",
+      "kind": "hut",
+      "x": 1260,
+      "y": 720
+    },
+    {
+      "id": "neighbour_hut_1",
+      "kind": "hut",
+      "x": 1180,
+      "y": 470
+    },
+    {
+      "id": "neighbour_hut_2",
+      "kind": "hut",
+      "x": 1680,
+      "y": 560
+    },
+    {
+      "id": "market_a",
+      "kind": "stall",
+      "x": 1560,
+      "y": 800
+    },
+    {
+      "id": "market_b",
+      "kind": "stall",
+      "x": 1720,
+      "y": 810
+    }
+  ],
+  "props": [
+    {
+      "sprite": "palm",
+      "x": 120,
+      "y": 780
+    },
+    {
+      "sprite": "palm",
+      "x": 240,
+      "y": 720
+    },
+    {
+      "sprite": "palm",
+      "x": 150,
+      "y": 950
+    },
+    {
+      "sprite": "palm",
+      "x": 300,
+      "y": 900
+    },
+    {
+      "sprite": "palm",
+      "x": 90,
+      "y": 1040
+    },
+    {
+      "sprite": "palm",
+      "x": 1860,
+      "y": 1000
+    },
+    {
+      "sprite": "palm",
+      "x": 1100,
+      "y": 960
+    },
+    {
+      "sprite": "palm",
+      "x": 1800,
+      "y": 420
+    },
+    {
+      "sprite": "palm",
+      "x": 700,
+      "y": 560
+    },
+    {
+      "sprite": "tree",
+      "x": 420,
+      "y": 240
+    },
+    {
+      "sprite": "tree",
+      "x": 660,
+      "y": 230
+    },
+    {
+      "sprite": "tree",
+      "x": 520,
+      "y": 190
+    },
+    {
+      "sprite": "tree",
+      "x": 760,
+      "y": 180
+    },
+    {
+      "sprite": "tree",
+      "x": 300,
+      "y": 200
+    },
+    {
+      "sprite": "tree",
+      "x": 180,
+      "y": 260
+    },
+    {
+      "sprite": "bush",
+      "x": 860,
+      "y": 860
+    },
+    {
+      "sprite": "bush",
+      "x": 1080,
+      "y": 620
+    },
+    {
+      "sprite": "bush",
+      "x": 1500,
+      "y": 660
+    },
+    {
+      "sprite": "firepit",
+      "x": 1420,
+      "y": 470,
+      "id": "square_fire"
+    },
+    {
+      "sprite": "hearth",
+      "x": 700,
+      "y": 872,
+      "id": "hearth"
+    },
+    {
+      "sprite": "dock",
+      "x": 780,
+      "y": 1062
+    },
+    {
+      "sprite": "clay_patch",
+      "x": 1560,
+      "y": 1085
+    },
+    {
+      "sprite": "woodpile",
+      "x": 560,
+      "y": 300
+    },
+    {
+      "sprite": "canoe_moored",
+      "x": 830,
+      "y": 1160
+    }
+  ],
+  "paths": [
+    [
+      [
+        330,
+        1060
+      ],
+      [
+        540,
+        860
+      ],
+      [
+        900,
+        740
+      ],
+      [
+        1260,
+        800
+      ],
+      [
+        1560,
+        860
+      ],
+      [
+        1720,
+        880
+      ]
+    ],
+    [
+      [
+        540,
+        860
+      ],
+      [
+        330,
+        600
+      ],
+      [
+        560,
+        300
+      ]
+    ],
+    [
+      [
+        900,
+        740
+      ],
+      [
+        1000,
+        400
+      ],
+      [
+        1420,
+        470
+      ]
+    ],
+    [
+      [
+        1260,
+        800
+      ],
+      [
+        1420,
+        470
+      ]
+    ],
+    [
+      [
+        540,
+        860
+      ],
+      [
+        780,
+        1060
+      ]
+    ],
+    [
+      [
+        1260,
+        800
+      ],
+      [
+        1330,
+        1060
+      ],
+      [
+        1560,
+        1070
+      ]
+    ],
+    [
+      [
+        330,
+        1060
+      ],
+      [
+        210,
+        870
+      ]
+    ]
+  ],
+  "spots": [
+    {
+      "id": "hut",
+      "type": "hut",
+      "x": 540,
+      "y": 868,
+      "label": "Your hut"
+    },
+    {
+      "id": "hearth",
+      "type": "hearth",
+      "x": 700,
+      "y": 880,
+      "label": "Cook at the hearth"
+    },
+    {
+      "id": "palm_grove",
+      "type": "gather",
+      "x": 210,
+      "y": 880,
+      "label": "Cut palm fronds"
+    },
+    {
+      "id": "forest_edge",
+      "type": "gather",
+      "x": 560,
+      "y": 320,
+      "label": "Gather wood"
+    },
+    {
+      "id": "clay_bank",
+      "type": "gather",
+      "x": 1560,
+      "y": 1060,
+      "label": "Dig clay"
+    },
+    {
+      "id": "dock",
+      "type": "fish",
+      "x": 780,
+      "y": 1135,
+      "label": "Fish"
+    },
+    {
+      "id": "square",
+      "type": "square",
+      "x": 1420,
+      "y": 520,
+      "label": "Village square"
+    }
+  ],
+  "dock": {
+    "x": 780,
+    "halfWidth": 34,
+    "maxY": 1168
+  },
+  "_layout": "Building sprites stand with their base 70px below the building y. NPCs stand at 'places', which are in front of each building."
+}

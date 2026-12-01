@@ -1,0 +1,14 @@
+{
+  "_note": "Fish here are common estuary fish named in plain English. TODO: confirm which species are typical for the Calabar creeks and their local names with a fisher from the area.",
+  "bar": { "baseZone": 12, "zonePerSkill": 2, "maxZone": 26, "baseSpeed": 115, "speedPerSkill": -4, "minSpeed": 80 },
+  "minutesPerCast": 15,
+  "hungerPerCast": 1,
+  "skillPerCatch": 1,
+  "maxSkill": 10,
+  "fish": [
+    { "item": "fish_tilapia", "weight": 5, "times": ["morning", "afternoon", "evening"] },
+    { "item": "fish_mullet", "weight": 3, "times": ["morning", "afternoon"] },
+    { "item": "fish_mudfish", "weight": 2, "times": ["evening", "night", "morning"] }
+  ],
+  "goodQualityBonusWeight": { "fish_mudfish": 3 }
+}

@@ -1,0 +1,21 @@
+{
+  "_note": "Base values are illustrative game-balance numbers used by barter, not historical exchange rates. 'food' is how much hunger an item restores when eaten (0 = must be cooked first).",
+  "items": {
+    "fish_tilapia": { "name": "Tilapia", "category": "fish", "base": 3, "food": 0, "sprite": "item_fish" },
+    "fish_mudfish": { "name": "Mudfish", "category": "fish", "base": 4, "food": 0, "sprite": "item_fish" },
+    "fish_mullet": { "name": "Mullet", "category": "fish", "base": 3, "food": 0, "sprite": "item_fish" },
+    "yam": { "name": "Yam", "category": "food", "base": 4, "food": 0, "sprite": "item_yam" },
+    "leaves": { "name": "Cooking leaves", "category": "food", "base": 1, "food": 0, "sprite": "item_leaves", "todo": "Name the specific leaf with a cook from the area; generic until then." },
+    "palm_oil": { "name": "Palm oil", "category": "food", "base": 4, "food": 0, "sprite": "item_palm_oil" },
+    "wood": { "name": "Wood", "category": "material", "base": 1, "food": 0, "sprite": "item_wood" },
+    "palm_frond": { "name": "Palm fronds", "category": "material", "base": 1, "food": 0, "sprite": "item_frond" },
+    "clay": { "name": "Clay", "category": "material", "base": 1, "food": 0, "sprite": "item_clay" },
+    "raffia_mat": { "name": "Raffia mat", "category": "household", "base": 6, "food": 0, "sprite": "item_mat" },
+    "clay_pot": { "name": "Clay cooking pot", "category": "tool", "base": 5, "food": 0, "sprite": "item_pot", "keep": true },
+    "roast_fish": { "name": "Roast fish", "category": "dish", "base": 4, "food": 30, "sprite": "item_dish" },
+    "roast_yam": { "name": "Roast yam", "category": "dish", "base": 5, "food": 28, "sprite": "item_dish" },
+    "yam_fish_pottage": { "name": "Yam and fish pottage", "category": "dish", "base": 9, "food": 65, "sprite": "item_dish", "todo": "Confirm a dish name and recipe that fits the period with a cook from the area." },
+    "labour": { "name": "A few hours' work", "category": "service", "base": 2, "food": 0, "sprite": "item_labour", "service": true }
+  },
+  "startingInventory": { "clay_pot": 1, "yam": 0 }
+}

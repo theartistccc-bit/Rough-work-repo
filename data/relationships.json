@@ -1,0 +1,19 @@
+{
+  "stages": [
+    { "id": "strangers", "label": "Strangers", "min": 0 },
+    { "id": "familiar", "label": "Familiar faces", "min": 10 },
+    { "id": "friendship", "label": "Friendship", "min": 30 },
+    { "id": "courtship", "label": "Courtship", "min": 60 },
+    { "id": "commitment", "label": "Commitment", "min": 80 },
+    { "id": "marriage", "label": "Marriage", "min": 95 }
+  ],
+  "gifts": {
+    "perDay": 1,
+    "like": 8,
+    "neutral": 3,
+    "dislike": -2,
+    "tooMuchValueForStage": { "strangers": 5, "familiar": 8 }
+  },
+  "talk": { "firstMeeting": 5, "dailyChat": 1 },
+  "trade": 2
+}

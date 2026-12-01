@@ -1,0 +1,434 @@
+{
+  "_note": "Names are common Efik/Ibibio personal names. TODO: ask a speaker to confirm each name suits the character's age and role. Times are minutes after midnight. 'place' keys come from world.json.",
+  "npcs": {
+    "okon": {
+      "name": "Uncle Okon",
+      "role": "Your mother's brother",
+      "sprite": "npc_okon",
+      "look": {
+        "wrapper": "#6b4a2a",
+        "top": "#3f2a18",
+        "hair": "short",
+        "height": 1.05
+      },
+      "schedule": [
+        {
+          "from": 0,
+          "to": 420,
+          "place": "uncle_compound",
+          "activity": "sleeping",
+          "hidden": true
+        },
+        {
+          "from": 420,
+          "to": 720,
+          "place": "uncle_compound",
+          "activity": "mending a fish trap"
+        },
+        {
+          "from": 720,
+          "to": 1020,
+          "place": "palm_grove",
+          "activity": "checking his palms"
+        },
+        {
+          "from": 1020,
+          "to": 1170,
+          "place": "uncle_compound",
+          "activity": "resting"
+        },
+        {
+          "from": 1170,
+          "to": 1380,
+          "place": "square",
+          "activity": "at the gathering"
+        },
+        {
+          "from": 1380,
+          "to": 1600,
+          "place": "uncle_compound",
+          "activity": "sleeping",
+          "hidden": true
+        }
+      ]
+    },
+    "eno": {
+      "name": "Eno",
+      "role": "Your mother",
+      "sprite": "npc_eno",
+      "look": {
+        "wrapper": "#7a2f5e",
+        "top": "#7a2f5e",
+        "hair": "wrap",
+        "height": 0.95
+      },
+      "schedule": [
+        {
+          "from": 0,
+          "to": 390,
+          "place": "mother_compound",
+          "activity": "sleeping",
+          "hidden": true
+        },
+        {
+          "from": 390,
+          "to": 1170,
+          "place": "mother_compound",
+          "activity": "cooking and weaving"
+        },
+        {
+          "from": 1170,
+          "to": 1350,
+          "place": "square",
+          "activity": "at the gathering"
+        },
+        {
+          "from": 1350,
+          "to": 1600,
+          "place": "mother_compound",
+          "activity": "sleeping",
+          "hidden": true
+        }
+      ]
+    },
+    "asuquo": {
+      "name": "Elder Asuquo",
+      "role": "Village elder",
+      "sprite": "npc_asuquo",
+      "look": {
+        "wrapper": "#e8dcc0",
+        "top": "#e8dcc0",
+        "hair": "grey",
+        "height": 1.0,
+        "staff": true
+      },
+      "schedule": [
+        {
+          "from": 0,
+          "to": 420,
+          "place": "elder_compound",
+          "activity": "sleeping",
+          "hidden": true
+        },
+        {
+          "from": 420,
+          "to": 1140,
+          "place": "elder_compound",
+          "activity": "receiving visitors"
+        },
+        {
+          "from": 1140,
+          "to": 1380,
+          "place": "square",
+          "activity": "telling stories"
+        },
+        {
+          "from": 1380,
+          "to": 1600,
+          "place": "elder_compound",
+          "activity": "sleeping",
+          "hidden": true
+        }
+      ]
+    },
+    "bassey": {
+      "name": "Bassey",
+      "role": "Fisherman, your childhood friend",
+      "sprite": "npc_bassey",
+      "look": {
+        "wrapper": "#7a1f1f",
+        "top": null,
+        "hair": "short",
+        "height": 1.1
+      },
+      "schedule": [
+        {
+          "from": 0,
+          "to": 360,
+          "place": "riverbank",
+          "activity": "sleeping",
+          "hidden": true
+        },
+        {
+          "from": 360,
+          "to": 1020,
+          "place": "dock",
+          "activity": "fishing"
+        },
+        {
+          "from": 1020,
+          "to": 1170,
+          "place": "dock",
+          "activity": "mending nets"
+        },
+        {
+          "from": 1170,
+          "to": 1400,
+          "place": "square",
+          "activity": "at the gathering"
+        },
+        {
+          "from": 1400,
+          "to": 1600,
+          "place": "riverbank",
+          "activity": "sleeping",
+          "hidden": true
+        }
+      ]
+    },
+    "affiong": {
+      "name": "Affiong",
+      "role": "Market trader",
+      "sprite": "npc_affiong",
+      "look": {
+        "wrapper": "#c9772a",
+        "top": "#c9772a",
+        "hair": "wrap",
+        "height": 1.0
+      },
+      "trader": true,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 420,
+          "place": "away",
+          "activity": "at home",
+          "hidden": true
+        },
+        {
+          "from": 420,
+          "to": 1050,
+          "place": "market_a",
+          "activity": "trading"
+        },
+        {
+          "from": 1050,
+          "to": 1600,
+          "place": "away",
+          "activity": "at home",
+          "hidden": true
+        }
+      ]
+    },
+    "nkoyo": {
+      "name": "Nkoyo",
+      "role": "Market trader and mat weaver",
+      "sprite": "npc_nkoyo",
+      "look": {
+        "wrapper": "#4f6b2a",
+        "top": "#4f6b2a",
+        "hair": "bun",
+        "height": 0.98
+      },
+      "trader": true,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 480,
+          "place": "away",
+          "activity": "at home",
+          "hidden": true
+        },
+        {
+          "from": 480,
+          "to": 990,
+          "place": "market_b",
+          "activity": "trading"
+        },
+        {
+          "from": 990,
+          "to": 1170,
+          "place": "away",
+          "activity": "at home",
+          "hidden": true
+        },
+        {
+          "from": 1170,
+          "to": 1350,
+          "place": "square",
+          "activity": "at the gathering"
+        },
+        {
+          "from": 1350,
+          "to": 1600,
+          "place": "away",
+          "activity": "at home",
+          "hidden": true
+        }
+      ]
+    },
+    "ini": {
+      "name": "Ini",
+      "role": "A young woman of the village",
+      "sprite": "npc_ini",
+      "look": {
+        "wrapper": "#b43a22",
+        "top": "#b43a22",
+        "hair": "threaded",
+        "height": 0.97
+      },
+      "ambition": "She wants to be apprenticed to the best hairstylist in Obio Nku.",
+      "likes": [
+        "fish_mudfish",
+        "leaves",
+        "raffia_mat"
+      ],
+      "dislikes": [
+        "clay",
+        "wood"
+      ],
+      "busyActivities": [
+        "weaving with Ekaete"
+      ],
+      "schedule": [
+        {
+          "from": 0,
+          "to": 390,
+          "place": "ini_compound",
+          "activity": "sleeping",
+          "hidden": true
+        },
+        {
+          "from": 390,
+          "to": 570,
+          "place": "creek",
+          "activity": "fetching water"
+        },
+        {
+          "from": 570,
+          "to": 780,
+          "place": "market_front",
+          "activity": "at the market"
+        },
+        {
+          "from": 780,
+          "to": 1080,
+          "place": "ini_compound",
+          "activity": "weaving with Ekaete"
+        },
+        {
+          "from": 1080,
+          "to": 1180,
+          "place": "ini_compound",
+          "activity": "helping her mother"
+        },
+        {
+          "from": 1180,
+          "to": 1380,
+          "place": "square",
+          "activity": "at the gathering"
+        },
+        {
+          "from": 1380,
+          "to": 1600,
+          "place": "ini_compound",
+          "activity": "sleeping",
+          "hidden": true
+        }
+      ]
+    },
+    "ekaete": {
+      "name": "Ekaete",
+      "role": "Ini's closest friend",
+      "sprite": "npc_ekaete",
+      "look": {
+        "wrapper": "#8a4f9a",
+        "top": "#8a4f9a",
+        "hair": "bun",
+        "height": 0.95
+      },
+      "schedule": [
+        {
+          "from": 0,
+          "to": 600,
+          "place": "away",
+          "activity": "at home",
+          "hidden": true
+        },
+        {
+          "from": 600,
+          "to": 780,
+          "place": "market_front",
+          "activity": "at the market"
+        },
+        {
+          "from": 780,
+          "to": 1080,
+          "place": "ini_compound",
+          "activity": "weaving with Ini"
+        },
+        {
+          "from": 1080,
+          "to": 1180,
+          "place": "away",
+          "activity": "at home",
+          "hidden": true
+        },
+        {
+          "from": 1180,
+          "to": 1380,
+          "place": "square",
+          "activity": "at the gathering"
+        },
+        {
+          "from": 1380,
+          "to": 1600,
+          "place": "away",
+          "activity": "at home",
+          "hidden": true
+        }
+      ]
+    },
+    "etim": {
+      "name": "Etim",
+      "role": "Hunter and wrestler",
+      "sprite": "npc_etim",
+      "look": {
+        "wrapper": "#3a3a2a",
+        "top": null,
+        "hair": "short",
+        "height": 1.15
+      },
+      "wrestling": 7,
+      "schedule": [
+        {
+          "from": 0,
+          "to": 420,
+          "place": "away",
+          "activity": "at home",
+          "hidden": true
+        },
+        {
+          "from": 420,
+          "to": 960,
+          "place": "forest_edge",
+          "activity": "setting traps"
+        },
+        {
+          "from": 960,
+          "to": 1170,
+          "place": "square",
+          "activity": "practising holds"
+        },
+        {
+          "from": 1170,
+          "to": 1400,
+          "place": "square",
+          "activity": "at the gathering"
+        },
+        {
+          "from": 1400,
+          "to": 1600,
+          "place": "away",
+          "activity": "at home",
+          "hidden": true
+        }
+      ]
+    }
+  },
+  "wrestling": {
+    "bassey": 6,
+    "etim": 7,
+    "player": 3
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "chapters": {
+    "homecoming": {
+      "title": "Chapter One: The Homecoming",
+      "endTitle": "He has a home.",
+      "endText": "The roof keeps out the dew. There is food on your hearth. Your mother, the elder, Bassey and Ini know your face again. You are no longer just visiting Obio Nku.",
+      "quests": [
+        "come_home",
+        "follow_uncle",
+        "visit_mother",
+        "repair_hut",
+        "collect_firewood",
+        "learn_fishing",
+        "catch_dinner",
+        "cook_dinner",
+        "meet_elder",
+        "visit_market",
+        "first_trade",
+        "meet_ini",
+        "moonlight"
+      ],
+      "scripted": {
+        "_note": "Where story moments place an NPC, overriding the schedule.",
+        "positions": [
+          {
+            "npc": "okon",
+            "place": "riverbank",
+            "activity": "waiting at the riverbank",
+            "untilFlag": "arrived"
+          },
+          {
+            "npc": "okon",
+            "place": "player_hut",
+            "activity": "showing you the compound",
+            "afterFlag": "arrived",
+            "untilFlag": "compound_given",
+            "escort": true
+          }
+        ],
+        "arrivalConversation": "arrival",
+        "compoundConversation": "okon_compound",
+        "compoundTrigger": {
+          "npc": "okon",
+          "place": "player_hut",
+          "radius": 140
+        }
+      }
+    }
+  },
+  "quests": {
+    "come_home": {
+      "title": "Come home",
+      "desc": "Your canoe nears the riverbank of Obio Nku.",
+      "requires": [],
+      "complete": {
+        "type": "flag",
+        "flag": "arrived"
+      }
+    },
+    "follow_uncle": {
+      "title": "Follow Uncle Okon",
+      "desc": "Your uncle has something to show you. Walk with him to the old family compound.",
+      "requires": [
+        "come_home"
+      ],
+      "complete": {
+        "type": "flag",
+        "flag": "compound_given"
+      },
+      "target": "player_hut"
+    },
+    "visit_mother": {
+      "title": "Visit your mother",
+      "desc": "Your mother Eno is at her compound, east of yours.",
+      "requires": [
+        "follow_uncle"
+      ],
+      "complete": {
+        "type": "talk",
+        "npc": "eno"
+      },
+      "target": "mother_compound"
+    },
+    "repair_hut": {
+      "title": "Repair the family hut",
+      "desc": "Mend the roof, the walls and the door. Gather fronds, clay and wood, then work on the hut.",
+      "requires": [
+        "follow_uncle"
+      ],
+      "complete": {
+        "type": "flag",
+        "flag": "hut_repaired"
+      },
+      "target": "player_hut",
+      "progress": "hut"
+    },
+    "collect_firewood": {
+      "title": "Collect firewood",
+      "desc": "Gather wood at the forest edge, north-west of the village.",
+      "requires": [
+        "follow_uncle"
+      ],
+      "complete": {
+        "type": "counter",
+        "counter": "wood_gathered",
+        "min": 4
+      },
+      "target": "forest_edge"
+    },
+    "learn_fishing": {
+      "title": "Learn to fish",
+      "desc": "Bassey fishes from the dock by the river. Ask him to teach you.",
+      "requires": [
+        "follow_uncle"
+      ],
+      "complete": {
+        "type": "flag",
+        "flag": "fishing_learned"
+      },
+      "target": "dock"
+    },
+    "catch_dinner": {
+      "title": "Catch your dinner",
+      "desc": "Catch a fish at the dock.",
+      "requires": [
+        "learn_fishing"
+      ],
+      "complete": {
+        "type": "counter",
+        "counter": "fish_caught",
+        "min": 1
+      },
+      "target": "dock"
+    },
+    "cook_dinner": {
+      "title": "Cook and eat your dinner",
+      "desc": "Cook your fish at your own hearth and eat it.",
+      "requires": [
+        "catch_dinner"
+      ],
+      "complete": {
+        "type": "flag",
+        "flag": "ate_own_fish"
+      },
+      "target": "hearth"
+    },
+    "meet_elder": {
+      "title": "Greet the village elder",
+      "desc": "Elder Asuquo receives visitors at his compound in the north.",
+      "requires": [
+        "follow_uncle"
+      ],
+      "complete": {
+        "type": "talk",
+        "npc": "asuquo"
+      },
+      "target": "elder_compound"
+    },
+    "visit_market": {
+      "title": "Visit the market",
+      "desc": "Affiong keeps a stall at the market in the east.",
+      "requires": [
+        "follow_uncle"
+      ],
+      "complete": {
+        "type": "talk",
+        "npc": "affiong"
+      },
+      "target": "market_a"
+    },
+    "first_trade": {
+      "title": "Learn to barter",
+      "desc": "Make a trade. Goods, labour and favours only. What a trader gives depends on what she has and what she needs.",
+      "requires": [
+        "visit_market"
+      ],
+      "complete": {
+        "type": "counter",
+        "counter": "trades",
+        "min": 1
+      },
+      "target": "market_a"
+    },
+    "meet_ini": {
+      "title": "Reconnect with Ini",
+      "desc": "Ini fetches water at the creek in the morning. Later she is at the market, then at her family compound.",
+      "requires": [
+        "follow_uncle"
+      ],
+      "complete": {
+        "type": "talk",
+        "npc": "ini"
+      }
+    },
+    "moonlight": {
+      "title": "Attend the moonlight gathering",
+      "desc": "When night falls, the village gathers around the fire in the square.",
+      "requires": [
+        "meet_elder",
+        "learn_fishing",
+        "meet_ini"
+      ],
+      "complete": {
+        "type": "flag",
+        "flag": "attended_gathering"
+      },
+      "target": "square",
+      "night": true
+    }
+  }
+}
