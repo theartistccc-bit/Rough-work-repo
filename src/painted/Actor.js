@@ -1,0 +1,125 @@
+// A painted person: depth-scaled sprite, soft shadow under the feet, idle breathing, a walking bob,
+// and light that matches the painting (warm on the side facing a fire).
+import Phaser from 'phaser';
+import { depthScale } from '../systems/walk/walkarea.js';
+
+const hex = (c) => Phaser.Display.Color.HexStringToColor(c);
+const lerpColour = (a, b, t) => {
+  const c = Phaser.Display.Color.Interpolate.ColorWithColor(a, b, 100, Math.round(t * 100));
+  return Phaser.Display.Color.GetColor(c.r, c.g, c.b);
+};
+
+export class Actor {
+  constructor(scene, { id, key, x, y, depth, light, name, face = 1 }) {
+    Object.assign(this, { scene, id, depth, light, name });
+    this.shadow = scene.add.image(x, y, 'shadow').setOrigin(0.5, 0.5);
+    this.sprite = scene.add.image(x, y, key).setOrigin(0.5, 1);
+    this.sprite.setFlipX(face < 0);
+    this.x = x; this.y = y;
+    this.phase = Math.random() * 10;
+    this.walking = false;
+    this.path = [];
+    this.lean = 0; // used by wrestling
+    this.extraScale = 1;
+    this.offsetY = 0;
+    this.night = 0;
+    this.update(0, 0);
+  }
+
+  get height() { return this.sprite.displayHeight; }
+  get scale() { return depthScale(this.depth, this.y) * this.extraScale; }
+
+  /** Walk a list of points. speed is in painting px/s at scale 0.3, scaled by depth. */
+  walkTo(path, speed = 150) {
+    this.path = path.map((p) => [p[0], p[1]]);
+    this.speed = speed;
+    this.walking = this.path.length > 0;
+    return new Promise((resolve) => { this.arrive = resolve; if (!this.walking) resolve(); });
+  }
+
+  stop() {
+    this.path = [];
+    this.walking = false;
+    const a = this.arrive; this.arrive = null; a?.();
+  }
+
+  face(dx) { if (dx) this.sprite.setFlipX(dx < 0); }
+  faceTowards(x) { this.face(x - this.x); }
+
+  update(dt, t) {
+    if (this.walking && this.path.length) {
+      const [tx, ty] = this.path[0];
+      const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy);
+      const step = this.speed * (this.scale / 0.3) * dt;
+      if (d <= step) { this.x = tx; this.y = ty; this.path.shift(); }
+      else { this.x += (dx / d) * step; this.y += (dy / d) * step; }
+      if (Math.abs(dx) > 1) this.face(dx);
+      if (!this.path.length) this.stop();
+    }
+    const s = this.scale;
+    const breathe = Math.sin(t * 2.1 + this.phase);
+    let bob = 0, rot = 0;
+    if (this.walking) {
+      const k = t * 9.5 + this.phase;
+      bob = Math.abs(Math.sin(k)) * 0.028;
+      rot = Math.sin(k) * 0.035;
+    }
+    const spr = this.sprite;
+    spr.setScale(s * (1 - breathe * 0.004), s * (1 + breathe * 0.009 - bob * 0.3));
+    spr.setPosition(this.x + this.lean, this.y - bob * spr.height * s + this.offsetY);
+    spr.setRotation(rot + this.lean * 0.004 + (this.tilt ?? 0));
+    spr.setDepth(this.y);
+
+    // shadow: wider than tall; at night, stretched away from the fire
+    const L = this.light ?? {};
+    const w = spr.width * s * 0.95;
+    this.shadow.setDepth(this.y - 0.5).setAlpha((L.shadow ?? 0.35) * (this.walking ? 0.85 + bob * 3 : 1) * (this.hidden ? 0 : 1));
+    if (L.fire) {
+      const ang = Math.atan2(this.y - L.fire[1], this.x - L.fire[0]);
+      const far = Math.min(1, Phaser.Math.Distance.Between(this.x, this.y, L.fire[0], L.fire[1]) / 500);
+      this.shadow.setPosition(this.x + Math.cos(ang) * w * 0.45, this.y + Math.sin(ang) * w * 0.12)
+        .setRotation(ang).setScale((w * (1.5 + far)) / 128, (w * 0.32) / 128);
+    } else {
+      this.shadow.setPosition(this.x + w * 0.06, this.y).setRotation(0).setScale(w / 128, (w * 0.26) / 128);
+    }
+    this.applyLight(t);
+    this.label?.setPosition(this.x, this.y - spr.displayHeight - 6).setDepth(9500);
+  }
+
+  applyLight(t) {
+    const L = this.light ?? {};
+    const spr = this.sprite;
+    const base = hex(L.tint ?? '#ffffff');
+    const tint = this.night && L.nightTint ? lerpColour(base, hex(L.nightTint), this.night) : base.color;
+    if (L.fire) {
+      // the side facing the fire is warm and flickers; the far side takes the moonlight
+      const fl = this.scene.fireFlicker ?? 1;
+      const warm = lerpColour(hex(L.warm), Phaser.Display.Color.ValueToColor(tint), 1 - Math.min(1, fl * 0.9));
+      const cool = lerpColour(hex(L.cool), Phaser.Display.Color.ValueToColor(tint), 0.5);
+      const fireLeft = L.fire[0] < this.x;
+      const near = fireLeft !== spr.flipX ? warm : warm; // the painted face is lit regardless of flip
+      const l = fireLeft ? near : cool, r = fireLeft ? cool : near;
+      spr.setTint(l, r, lerpColour(Phaser.Display.Color.ValueToColor(l), hex('#3a2a28'), 0.25), lerpColour(Phaser.Display.Color.ValueToColor(r), hex('#3a2a28'), 0.25));
+    } else {
+      spr.setTint(tint);
+    }
+  }
+
+  setHidden(h) {
+    this.hidden = h;
+    this.sprite.setVisible(!h);
+    this.shadow.setVisible(!h);
+  }
+
+  /** World-space hit box for taps. */
+  contains(x, y) {
+    const b = this.sprite.getBounds();
+    return !this.hidden && Phaser.Geom.Rectangle.Contains(b, x, y);
+  }
+
+  destroy() {
+    this.sprite.destroy();
+    this.shadow.destroy();
+    this.label?.destroy();
+  }
+}

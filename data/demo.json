@@ -1,0 +1,105 @@
+{
+  "_note": "The presentation demo (about five minutes). Steps run in order; 'say' takes line ids from dialogue.json. Scene 'minutes' set the clock, so who appears comes from each person's schedule in npcs.json; 'place' is a story override (null = not in this scene). Choice 'effects' use the same effect keys as conversations.",
+  "title": {
+    "kicker": "Obio Nku · the Calabar coast",
+    "name": "Ọfiọñ",
+    "tag": "A homecoming",
+    "begin": "Begin",
+    "freeRoam": "Free roam (Chapter One)",
+    "note": "Spoken lines are English subtitles until an Efik speaker supplies and checks each one."
+  },
+  "end": {
+    "title": "Ọfiọñ",
+    "text": "The village goes on living, with or without you. Thank you for playing the demo.",
+    "again": "Play again",
+    "freeRoam": "Keep living in Obio Nku"
+  },
+  "minigames": {
+    "braid": { "beats": 5, "first": 1.6, "gapMin": 1.1, "gapMax": 1.9, "window": 0.42, "smoothAt": 0.8, "fineAt": 0.4 }
+  },
+  "steps": [
+    { "do": "scene", "scene": "creek", "minutes": 400, "intro": "dawn", "place": { "bassey": null } },
+    { "do": "cinematic", "shot": "creekDawn" },
+    { "do": "say", "lines": ["arrival.1", "arrival.2"] },
+
+    { "do": "scene", "scene": "village", "minutes": 420, "title": "Obio Nku", "place": { "okon": "dock" } },
+    { "do": "cinematic", "shot": "canoeArrival" },
+    { "do": "walk", "who": "okon", "to": [1030, 548] },
+    { "do": "conversation", "id": "demo_okon_dock" },
+    { "do": "choose", "who": "okon", "options": [
+      { "line": "demo.p.dock.missed", "effects": { "relationship": { "okon": 2 } }, "then": [{ "do": "say", "lines": ["demo.okon.dock.missed"] }] },
+      { "line": "demo.p.dock.house", "effects": { "relationship": { "okon": 2 } }, "then": [{ "do": "say", "lines": ["demo.okon.dock.house"] }] }
+    ] },
+    { "do": "say", "lines": ["demo.okon.dock.go"] },
+    { "do": "objective", "text": "Greet your mother", "target": { "npc": "eno" } },
+    { "do": "talk", "npc": "eno" },
+    { "do": "choose", "who": "eno", "options": [
+      { "line": "demo.p.eno.sorry", "effects": { "relationship": { "eno": 3 } }, "then": [{ "do": "say", "lines": ["demo.eno.sorry"] }] },
+      { "line": "demo.p.eno.work", "effects": { "relationship": { "eno": 1 } }, "then": [{ "do": "say", "lines": ["demo.eno.work"] }] }
+    ] },
+    { "do": "say", "lines": ["demo.eno.creek"] },
+    { "do": "objective", "text": "Go fishing with Bassey", "target": { "hotspot": "to_creek" } },
+
+    { "do": "scene", "scene": "creek", "minutes": 470, "title": "The creek, morning" },
+    { "do": "say", "lines": ["demo.creek.1"] },
+    { "do": "talk", "npc": "bassey" },
+    { "do": "fish", "want": 2, "maxCasts": 5, "helpGift": { "fish_tilapia": 1 }, "helpLines": ["demo.bassey.help"] },
+    { "do": "say", "lines": ["demo.bassey.after"] },
+    { "do": "choose", "who": "bassey", "options": [
+      { "line": "demo.p.bassey.wrestle", "then": [{ "do": "say", "lines": ["demo.bassey.wrestle"] }] },
+      { "line": "demo.p.bassey.ini", "then": [{ "do": "say", "lines": ["demo.bassey.ini"] }] }
+    ] },
+
+    { "do": "scene", "scene": "market", "minutes": 610, "title": "The market, late morning" },
+    { "do": "say", "lines": ["demo.market.1"] },
+    { "do": "objective", "text": "Trade your fish with Affiong", "target": { "npc": "affiong" } },
+    { "do": "talk", "npc": "affiong" },
+    { "do": "barter", "trader": "affiong", "atLeast": 1, "nudge": ["demo.affiong.nudge"] },
+    { "do": "say", "lines": ["demo.affiong.after", "demo.market.ini"] },
+    { "do": "objective", "text": "Someone is watching from the bead stall", "target": { "npc": "ini" } },
+    { "do": "talk", "npc": "ini" },
+    { "do": "choose", "who": "ini", "options": [
+      { "line": "demo.p.ini.gift", "ifItem": "fish", "then": [{ "do": "gift", "npc": "ini", "item": "any_fish" }] },
+      { "line": "demo.p.ini.beads", "then": [{ "do": "say", "lines": ["ini.idle.market"] }] }
+    ] },
+    { "do": "say", "lines": ["demo.ini.compound", "demo.market.leave"] },
+
+    { "do": "scene", "scene": "hair", "minutes": 840, "title": "Ini's family compound, afternoon" },
+    { "do": "say", "lines": ["demo.hair.1", "ekaete.idle.2", "demo.ini.hair.ask"] },
+    { "do": "braid", "relationship": { "smooth": { "ini": 3 }, "fine": { "ini": 2 }, "clumsy": { "ini": 1 } },
+      "then": { "smooth": [{ "do": "say", "lines": ["demo.ini.braid.smooth"] }], "fine": [{ "do": "say", "lines": ["demo.ini.braid.fine"] }], "clumsy": [{ "do": "say", "lines": ["demo.ini.braid.clumsy"] }] } },
+    { "do": "say", "lines": ["demo.hair.done"] },
+    { "do": "choose", "who": "ini", "prompt": "demo.ini.hair.opinion", "options": [
+      { "line": "demo.p.hair.beautiful", "effects": { "relationship": { "ini": 1 } }, "then": [{ "do": "say", "lines": ["demo.ini.hair.beautiful"] }] },
+      { "line": "demo.p.hair.uneven", "effects": { "relationship": { "ini": 3 } }, "then": [{ "do": "say", "lines": ["demo.ini.hair.uneven"] }] },
+      { "line": "demo.p.hair.dunno", "effects": { "relationship": { "ini": 2 } }, "then": [{ "do": "say", "lines": ["demo.ini.hair.dunno"] }] }
+    ] },
+    { "do": "say", "lines": ["ekaete.idle.1", "demo.ini.hair.bye"] },
+
+    { "do": "scene", "scene": "village", "minutes": 1100, "title": "Evening", "playerAt": "to_hair" },
+    { "do": "nightfall", "minutes": 1185 },
+    { "do": "say", "lines": ["demo.night.1"] },
+    { "do": "objective", "text": "Join the moonlight gathering", "target": { "hotspot": "to_square" } },
+
+    { "do": "scene", "scene": "square", "minutes": 1200, "title": "The moonlight gathering" },
+    { "do": "gathering" },
+    { "do": "say", "lines": ["asuquo.first.1", "asuquo.first.3", "demo.bassey.challenge"] },
+    { "do": "choose", "who": "bassey", "options": [
+      { "line": "demo.p.wrestle.yes", "then": [{ "do": "wrestle", "opponent": "bassey",
+        "ifWon": [{ "do": "say", "lines": ["demo.bassey.lost"] }], "ifLost": [{ "do": "say", "lines": ["demo.bassey.won"] }] }] },
+      { "line": "demo.p.wrestle.no", "then": [{ "do": "say", "lines": ["demo.bassey.watch"] }] }
+    ] },
+    { "do": "objective", "text": "Find Ini by the fire", "target": { "npc": "ini" } },
+    { "do": "companion",
+      "sit": [{ "do": "choose", "who": "ini", "options": [
+        { "line": "demo.p.ini.dream", "effects": { "relationship": { "ini": 3 } }, "then": [{ "do": "say", "lines": ["demo.ini.dream.1", "demo.ini.dream.2"] }] },
+        { "line": "demo.p.ini.walk", "effects": { "relationship": { "ini": 1 } }, "then": [{ "do": "say", "lines": ["demo.ini.walk.no"] }] },
+        { "line": "demo.p.ini.quiet", "effects": { "relationship": { "ini": 2 } }, "then": [{ "do": "say", "lines": ["demo.ini.quiet"] }] }
+      ] }],
+      "friends": [{ "do": "say", "lines": ["demo.ini.friends"] }],
+      "absent": []
+    },
+    { "do": "say", "lines": ["asuquo.gathering.end", "demo.end.1"] },
+    { "do": "end" }
+  ]
+}

@@ -15,6 +15,7 @@ import { createTouchControls } from './ui/touch.js';
 import { Controller } from './game/controller.js';
 import { newGame } from './state/game.js';
 import { loadGame, clearSave } from './systems/save/save.js';
+import { startPresentation } from './demo.js';
 
 const ui = new UI(document.getElementById('ui'));
 const isTouch = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
@@ -69,4 +70,6 @@ function title() {
   s.querySelector('[data-a=continue]')?.addEventListener('click', () => start(saved));
 }
 
-title();
+// The painted presentation demo opens by default; ?classic goes straight to the Chapter One free roam.
+if (new URLSearchParams(location.search).has('classic')) title();
+else startPresentation({ onFreeRoam: title });

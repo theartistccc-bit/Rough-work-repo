@@ -641,6 +641,348 @@
       "speaker": "narrator",
       "en": "You are too hungry to work for anyone right now.",
       "narration": true
+    },
+    "demo.p.dock.missed": {
+      "speaker": "player",
+      "efik": null,
+      "en": "I've missed the smell of this creek, Uncle.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.p.dock.house": {
+      "speaker": "player",
+      "efik": null,
+      "en": "They told me there might be a place for me here.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.okon.dock.missed": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "Smoke, mud and fish. Nothing else smells like home.",
+      "status": "needs-verification"
+    },
+    "demo.okon.dock.house": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "Your father's old compound is still standing, more or less. But your mother first, or she will never forgive either of us.",
+      "status": "needs-verification"
+    },
+    "demo.okon.dock.go": {
+      "speaker": "okon",
+      "efik": null,
+      "en": "Go on, she is at her compound up the path. She has been watching the river since the rains.",
+      "status": "needs-verification"
+    },
+    "demo.p.eno.sorry": {
+      "speaker": "player",
+      "efik": null,
+      "en": "I'm sorry I stayed away so long.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.p.eno.work": {
+      "speaker": "player",
+      "efik": null,
+      "en": "Where can I find work? I can't live on your yams.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.eno.sorry": {
+      "speaker": "eno",
+      "efik": null,
+      "en": "You are here now. That is what I asked the river for.",
+      "status": "needs-verification"
+    },
+    "demo.eno.work": {
+      "speaker": "eno",
+      "efik": null,
+      "en": "Listen to him. One morning home and already worrying about work.",
+      "status": "needs-verification"
+    },
+    "demo.eno.creek": {
+      "speaker": "eno",
+      "efik": null,
+      "en": "Bassey fishes the creek every morning. Go out with him. A man with fish in his basket is welcome at any stall.",
+      "status": "needs-verification"
+    },
+    "demo.creek.1": {
+      "speaker": "narrator",
+      "en": "Bassey's canoe noses out past the mangroves. The village sounds fade into birdsong and slow water.",
+      "narration": true
+    },
+    "demo.bassey.help": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Here, take one of mine. You can owe me a story tonight.",
+      "status": "needs-verification"
+    },
+    "demo.bassey.after": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Not bad for soft inland hands. Take them to the market. Affiong always wants fish.",
+      "status": "needs-verification"
+    },
+    "demo.p.bassey.wrestle": {
+      "speaker": "player",
+      "efik": null,
+      "en": "Who wrestles at the square tonight?",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.p.bassey.ini": {
+      "speaker": "player",
+      "efik": null,
+      "en": "Does Ini still come down to the creek?",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.bassey.wrestle": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Me, and anyone foolish enough to step into the ring with me. Maybe you?",
+      "status": "needs-verification"
+    },
+    "demo.bassey.ini": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Every morning, for water. She was here before us today. Don't make that face, I saw it.",
+      "status": "needs-verification"
+    },
+    "demo.market.1": {
+      "speaker": "narrator",
+      "en": "The market is loud with talk. People weigh, argue, laugh and agree. Nothing here has one fixed worth.",
+      "narration": true
+    },
+    "demo.affiong.nudge": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "Nothing? Look again. I am not getting any younger.",
+      "status": "needs-verification"
+    },
+    "demo.affiong.after": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "Good fish. Tell Bassey I said so. It will make his head even bigger.",
+      "status": "needs-verification"
+    },
+    "demo.market.ini": {
+      "speaker": "narrator",
+      "en": "Someone at the bead stall has been watching you trade.",
+      "narration": true
+    },
+    "demo.p.ini.gift": {
+      "speaker": "player",
+      "efik": null,
+      "en": "Offer her a fish from your basket.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.p.ini.beads": {
+      "speaker": "player",
+      "efik": null,
+      "en": "Are those beads for you?",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.ini.compound": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Ekaete and I are practising at my mother's compound this afternoon. If you have nothing better to do, you can carry the beads.",
+      "status": "needs-verification"
+    },
+    "demo.market.leave": {
+      "speaker": "narrator",
+      "en": "You carry the beads. Ini does not thank you, but she walks slowly enough for you to keep up.",
+      "narration": true
+    },
+    "demo.hair.1": {
+      "speaker": "narrator",
+      "en": "In the shade of the compound, Ekaete sits very still while Ini works on her hair.",
+      "narration": true
+    },
+    "demo.ini.hair.ask": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Make yourself useful. When I reach back, put the thread in my hand. Not before. Not after.",
+      "status": "needs-verification"
+    },
+    "demo.ini.braid.smooth": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "...You did that like you've done it before. Have you?",
+      "status": "needs-verification"
+    },
+    "demo.ini.braid.fine": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Not bad. Ekaete, your head is still attached.",
+      "status": "needs-verification"
+    },
+    "demo.ini.braid.clumsy": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Give me that. No, sit. Watch first.",
+      "status": "needs-verification"
+    },
+    "demo.hair.done": {
+      "speaker": "narrator",
+      "en": "Ini ties off the last row and steps back to look.",
+      "narration": true
+    },
+    "demo.ini.hair.opinion": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Well? Say something.",
+      "status": "needs-verification"
+    },
+    "demo.p.hair.beautiful": {
+      "speaker": "player",
+      "efik": null,
+      "en": "It's beautiful.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.p.hair.uneven": {
+      "speaker": "player",
+      "efik": null,
+      "en": "The left side sits a little higher.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.p.hair.dunno": {
+      "speaker": "player",
+      "efik": null,
+      "en": "I know nothing about hair.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.ini.hair.beautiful": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "You'd say that about a basket of yams. Look properly.",
+      "status": "needs-verification"
+    },
+    "demo.ini.hair.uneven": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "...It does. Ekaete, stop laughing and hold still.",
+      "status": "needs-verification"
+    },
+    "demo.ini.hair.dunno": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Then watch, and next time you will know something.",
+      "status": "needs-verification"
+    },
+    "demo.ini.hair.bye": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Ekaete! ...Go on. I'll see you at the square. Maybe.",
+      "status": "needs-verification"
+    },
+    "demo.night.1": {
+      "speaker": "narrator",
+      "en": "The light turns gold, then blue. Cooking fires are banked, and in the square the big fire is lit.",
+      "narration": true
+    },
+    "demo.bassey.challenge": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Inland man! The ring is empty. Or are your hands still soft?",
+      "status": "needs-verification"
+    },
+    "demo.p.wrestle.yes": {
+      "speaker": "player",
+      "efik": null,
+      "en": "Step into the ring.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.p.wrestle.no": {
+      "speaker": "player",
+      "efik": null,
+      "en": "Not tonight. I'll watch.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.bassey.lost": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Again! No, not again, my back. Well thrown.",
+      "status": "needs-verification"
+    },
+    "demo.bassey.won": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Up you get. By the next moon you'll be dangerous.",
+      "status": "needs-verification"
+    },
+    "demo.bassey.watch": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Next moon, then. I'll remember.",
+      "status": "needs-verification"
+    },
+    "demo.p.ini.dream": {
+      "speaker": "player",
+      "efik": null,
+      "en": "Tell me about the hairstylist you want to learn from.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.p.ini.walk": {
+      "speaker": "player",
+      "efik": null,
+      "en": "Walk with me down to the creek?",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.p.ini.quiet": {
+      "speaker": "player",
+      "efik": null,
+      "en": "Say nothing. Watch the fire with her.",
+      "status": "needs-verification",
+      "player": true
+    },
+    "demo.ini.dream.1": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "She lives two compounds from the creek. She takes one apprentice a year, and never anyone who asks twice.",
+      "status": "needs-verification"
+    },
+    "demo.ini.dream.2": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "So I won't ask twice. I'll be so good that she asks me.",
+      "status": "needs-verification"
+    },
+    "demo.ini.walk.no": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Not tonight. My mother is watching, and so is yours. Sit with me here instead.",
+      "status": "needs-verification"
+    },
+    "demo.ini.quiet": {
+      "speaker": "narrator",
+      "en": "Neither of you speaks. After a while Ini's shoulder rests against yours, just for a moment.",
+      "narration": true
+    },
+    "demo.ini.friends": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "I'm sitting with my friends tonight. Don't sulk. There will be other moons.",
+      "status": "needs-verification"
+    },
+    "demo.end.1": {
+      "speaker": "narrator",
+      "en": "The drums go on long after you leave. By morning the village will be talking about tonight, whether or not you were there.",
+      "narration": true
+    },
+    "demo.notyet": {
+      "speaker": "narrator",
+      "en": "Not yet. First: {goal}.",
+      "narration": true
     }
   },
   "conversations": {
@@ -739,6 +1081,14 @@
         "relationship": {
           "ini": 5
         }
+      }
+    },
+    "demo_okon_dock": {
+      "lines": [
+        "okon.arrival.1"
+      ],
+      "effects": {
+        "setFlag": "arrived"
       }
     }
   },

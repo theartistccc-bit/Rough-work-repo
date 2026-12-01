@@ -255,6 +255,12 @@ function applyEffects(state, D, effects = {}) {
   }
 }
 
+/** Effects of a dialogue choice or story beat: flags, gifts, recipes, relationship points. */
+export function applyChoice(state, D, effects = {}) {
+  applyEffects(state, D, effects);
+  return done(state, D, { ok: true, msgs: [] });
+}
+
 /** Play a scripted conversation by id (also used by cutscenes). */
 export function runConversation(state, D, convId) {
   const conv = D.dialogue.conversations[convId];

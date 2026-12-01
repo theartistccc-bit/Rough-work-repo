@@ -36,5 +36,38 @@
     "marker": null,
     "ripple": null,
     "mist": null
+  },
+  "_paintedNote": "Painted scenes (presentation demo): key -> file under assets/. Made from assets/raw/ by scripts/build_assets.py. Item icons: assets/icons/<item or category>.png.",
+  "painted": {
+    "bg_creek": "bg/bg_creek.jpg",
+    "bg_hair_compound": "bg/bg_hair_compound.jpg",
+    "bg_market": "bg/bg_market.jpg",
+    "bg_square_night": "bg/bg_square_night.jpg",
+    "bg_village_day": "bg/bg_village_day.jpg",
+    "bg_village_night": "bg/bg_village_night.jpg",
+    "chr_bassey": "sprites/chr_bassey.webp",
+    "chr_ekaete": "sprites/chr_ekaete.webp",
+    "chr_elder": "sprites/chr_elder.webp",
+    "chr_ini": "sprites/chr_ini.webp",
+    "chr_mother": "sprites/chr_mother.webp",
+    "chr_player": "sprites/chr_player.webp",
+    "chr_trader": "sprites/chr_trader.webp",
+    "chr_uncle": "sprites/chr_uncle.webp",
+    "por_bassey": "portraits/por_bassey.webp",
+    "por_ekaete": "portraits/por_ekaete.webp",
+    "por_elder": "portraits/por_elder.webp",
+    "por_ini": "portraits/por_ini.webp",
+    "por_mother": "portraits/por_mother.webp",
+    "por_player": "portraits/por_player.webp",
+    "por_trader": "portraits/por_trader.webp",
+    "por_uncle": "portraits/por_uncle.webp",
+    "canoe": "props/canoe.webp"
+  },
+  "icons": {
+    "yam": "icons/yam.webp",
+    "fish": "icons/fish.webp",
+    "palm_oil": "icons/palm_oil.webp",
+    "clay_pot": "icons/clay_pot.webp",
+    "raffia_mat": "icons/raffia_mat.webp"
   }
 }
