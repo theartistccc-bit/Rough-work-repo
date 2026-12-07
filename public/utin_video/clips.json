@@ -1,0 +1,19 @@
+{
+  "note": "All clips 1280x720, 24fps, H.264 + AAC, no HUD baked in (the game draws its own HUD). Speech removed. Placeholders = clips not made yet.",
+  "clips": {
+    "intro_paddle":          { "file": "video/intro_paddle.mp4",          "dur": 7.92, "loop": false, "role": "Chapter intro: player paddles home at dawn. Paddle strokes at ~0.8, 2.1, 4.45, 6.75s." },
+    "village_arrival":       { "file": "video/village_arrival.mp4",       "dur": 7.92, "loop": false, "role": "Cutscene: player walks into Obio Utịn carrying baskets." },
+    "fish_cast_success":     { "file": "video/fish_cast_success.mp4",     "dur": 7.92, "loop": false, "role": "Fishing success: throw ~0.3s, net lands ~1.6s, haul from ~4.2s, fish visible ~5.6s." },
+    "fish_cast_fail":        { "file": null, "placeholder": true,           "role": "Fishing fail: net comes up empty. Use fish_cast_success first 2.5s + 'The fish got away' until made." },
+    "market_trade_success":  { "file": "video/market_trade_success.mp4",  "dur": 5.53, "loop": false, "role": "Esuk Mba Market: offers fish (0-3.4s), cut, holds 2 yams (3.5s+)." },
+    "market_trade_refused":  { "file": null, "placeholder": true,           "role": "Trader refuses. Not made yet." },
+    "hair_braid":            { "file": "video/hair_braid.mp4",            "dur": 3.0,  "loop": false, "role": "Hair contest braiding. Hand pulls ~0.4, 1.3, 2.4s." },
+    "nightfall":             { "file": "video/nightfall.mp4",             "dur": 7.92, "loop": false, "role": "Day turns to night over the village (player holds Rest)." },
+    "wrestle_grapple_loop":  { "file": "video/wrestle_grapple_loop.mp4",  "dur": 3.0,  "loop": true,  "role": "Struggle loop, plays while waiting for player input. Seam already cross-faded." },
+    "wrestle_lose":          { "file": "video/wrestle_lose.mp4",          "dur": 6.33, "loop": false, "role": "Bassey lifts and throws the player; Bassey celebrates." },
+    "wrestle_win":           { "file": null, "placeholder": true,           "role": "Player throws Bassey. Not made yet." },
+    "ini_fire":              { "file": "video/ini_fire.mp4",              "dur": 7.92, "loop": false, "role": "Ini by the fire turns and smiles (~3.4-6s), looks down shyly ~6.2s." }
+  },
+  "posters": "posters/<clip>.jpg = first frame of each clip, show while the video loads. posters/title.png = title screen.",
+  "hud_reference": "hud_reference/*.jpg = frames from the trailer showing the HUD style to copy."
+}
