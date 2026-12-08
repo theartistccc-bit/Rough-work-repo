@@ -16,6 +16,11 @@ class ExploreScene extends PaintedScene {
     for (const key of this.ctx.walkSprites ?? []) {
       const d = drawnStripFor(this.ctx.manifest, key);
       if (d) { this.load.image(`${key}_walk`, d.url); STRIPS[`${key}_walk`] = d.frames; }
+      // drawn strips for each direction: <sprite>_walk_side / _front / _back
+      for (const v of ['side', 'front', 'back']) {
+        const url = this.ctx.manifest.painted?.[`${key}_walk_${v}`];
+        if (url) this.load.image(`${key}_walk_${v}`, url);
+      }
     }
   }
 

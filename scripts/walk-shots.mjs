@@ -62,7 +62,8 @@ await page.evaluate(() => window.__step(30)); // get going
 const p0 = (await state()).phase;
 await page.evaluate(() => window.__step(10));
 const p1 = (await state()).phase;
-const perStride = (2 * Math.PI) / ((p1 - p0) / 10);
+// drawn strips have no gait phase: STRIDE_FRAMES (default 40) game frames per cycle
+const perStride = p1 !== p0 ? (2 * Math.PI) / ((p1 - p0) / 10) : Number(process.env.STRIDE_FRAMES ?? 40);
 console.log('frames per stride', perStride.toFixed(1), 'steps/s', (120 / perStride).toFixed(2));
 for (let i = 1; i <= SHOTS; i++) {
   const c = await crop();

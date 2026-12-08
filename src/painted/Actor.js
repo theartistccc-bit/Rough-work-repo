@@ -12,6 +12,26 @@ const lerpColour = (a, b, t) => {
   return Phaser.Display.Color.GetColor(c.r, c.g, c.b);
 };
 
+/** Drawn walk strips for a sprite, one per direction, cut into frames (null if it has none). */
+function makeStrips(scene, key, cfg) {
+  const T = scene.textures;
+  const keys = { side: `${key}_walk_side`, front: `${key}_walk_front`, back: `${key}_walk_back` };
+  if (!cfg || !T.exists(keys.side)) return null;
+  const n = cfg.frames ?? 8;
+  const views = {};
+  for (const [v, k] of Object.entries(keys)) {
+    if (!T.exists(k)) { views[v] = keys.side; continue; }
+    const tex = T.get(k);
+    if (!tex.has(0)) {
+      const img = tex.getSourceImage();
+      const fw = Math.floor(img.width / n);
+      for (let i = 0; i < n; i++) tex.add(i, 0, i * fw, 0, fw, img.height);
+    }
+    views[v] = k;
+  }
+  return { views, frames: n, stride: cfg.stride ?? 0.8, idle: cfg.idle ?? {} };
+}
+
 export class Actor {
   constructor(scene, { id, key, x, y, depth, light, name, face = 1 }) {
     Object.assign(this, { scene, id, depth, light, name });
@@ -29,6 +49,10 @@ export class Actor {
     // "step": a front-facing walk (feet lift in turn, hips rise and shift), for people with a rig entry
     this.step = style === 'step' ? makeStepWalk(scene, key, scene.ctx?.D?.rigs?.[key], this.walkCfg.step) : null;
     this.stepU = 0;
+    this.strips = this.walkCfg ? makeStrips(scene, key, this.walkCfg.strips) : null;
+    if (this.strips) { this.walk = null; this.step = null; }
+    this.stripView = 'front';
+    this.facing = face < 0 ? -1 : 1;
     this.stepAmp = 0;
     this.view = 'side';
     this.gait = createGait();
@@ -62,7 +86,7 @@ export class Actor {
     const a = this.arrive; this.arrive = null; a?.();
   }
 
-  face(dx) { if (dx) this.sprite.setFlipX(dx < 0); }
+  face(dx) { if (dx) { this.facing = dx < 0 ? -1 : 1; if (!this.strips || this.stripView === 'side') this.sprite.setFlipX(dx < 0); } }
   faceTowards(x) { this.face(x - this.x); }
 
   update(dt, t) {
@@ -80,7 +104,30 @@ export class Actor {
     const breathe = Math.sin(t * 2.1 + this.phase);
     let bob = 0, rot = 0;
     const spr = this.sprite;
-    if (this.walk) {
+    if (this.strips) {
+      // drawn frames: pick the strip from the direction of travel, advance with the ground covered
+      const S = this.strips, ys = this.walkCfg.groundYScale ?? 1;
+      const mdx = this.x - this.prev[0], mdy = this.y - this.prev[1];
+      const moved = groundDistance(mdx, mdy, ys);
+      const stride = S.stride * this.baseH * s;
+      const going = moved > 1e-6 && moved < stride;
+      if (going) {
+        const v = viewFor(mdx, mdy, ys, this.stripView === 'side' ? 'side' : 'toward');
+        this.stripView = v === 'side' ? 'side' : v === 'toward' ? 'front' : 'back';
+        this.stripU = ((this.stripU ?? 0) + moved / stride) % 1;
+        this.stripIdle = 0;
+      } else this.stripIdle = (this.stripIdle ?? 0) + dt;
+      const v = S.views[this.stripView] ?? S.views.side;
+      // a short pause (a frame or two between stick moves) keeps the stride going
+      const f = (this.stripIdle ?? 1) < 0.12 ? Math.floor((this.stripU ?? 0) * S.frames) % S.frames : S.idle[this.stripView] ?? 0;
+      const standFront = (this.stripIdle ?? 1) >= 0.12 && this.stripView === 'front';
+      if (this.stripView === 'side' || standFront) spr.setFlipX(this.facing < 0); else spr.setFlipX(false);
+      if (standFront) {
+        // standing still toward the camera: the painted standing picture
+        if (spr.texture.key !== this.baseKey) { spr.setTexture(this.baseKey); spr.setOrigin(0.5, 1); }
+      } else if (spr.texture.key !== v || spr.frame.name !== f) { spr.setTexture(v, f); spr.setOrigin(0.5, 1); }
+      this.texMul = 1;
+    } else if (this.walk) {
       // the stride follows the ground actually covered, so the feet never slide
       const W = this.walk, ys = this.walkCfg.groundYScale;
       const mdx = this.x - this.prev[0], mdy = this.y - this.prev[1];

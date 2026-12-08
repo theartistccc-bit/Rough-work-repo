@@ -4,6 +4,7 @@
   "player": { "sprite": "chr_player", "portrait": "por_player" },
   "walk": {
     "style": "step",
+    "strips": { "_note": "Drawn walk strips per direction (<sprite>_walk_side walking right, _front toward the camera, _back away), frames in one row; when a sprite has them they win over style. stride: ground covered per full cycle, in body heights. idle: the frame (feet together) shown when he stops.", "frames": 8, "stride": 0.8, "idle": { "side": 6, "front": 6, "back": 6 } },
     "_note": "Walk cycle (src/art/rig.js), from gait-lab norms: stride and speed in body heights; stance = part of a stride a foot is planted; footFlat/heelOff = when the foot lies flat and when the heel lifts; plant = where in the stance the ankle passes under the hip; pitch = foot angle at heel strike / toe-off (deg, + toes up); stanceKnee = least knee bend while planted [stride position, deg]; swing = hip/knee/ankle angles of the swinging leg (deg); arms swing with the opposite leg. Baked once into frames for each view: [how a step forward shows across, and down, the screen]. A drawn strip <sprite>_walk in assets/manifest.json painted (frames side by side) replaces all of this; drawnStride is its stride.",
     "stride": 0.78, "stance": 0.6, "footFlat": 0.1, "heelOff": 0.42, "plant": 0.28,
     "pitchStrike": 14, "pitchToeOff": -30,
