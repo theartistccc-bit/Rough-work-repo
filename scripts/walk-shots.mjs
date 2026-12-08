@@ -10,7 +10,7 @@ const [out = 'shots', prefix = 'walk', dir = 'right'] = process.argv.slice(2);
 const PORT = process.env.PORT ?? '5181';
 const SHOTS = Number(process.env.SHOTS ?? 8);
 mkdirSync(out, { recursive: true });
-const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ executablePath: process.env.CHROME ?? undefined, args: ['--autoplay-policy=no-user-gesture-required', '--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
 const page = await (await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));

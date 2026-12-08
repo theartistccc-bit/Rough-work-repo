@@ -20,9 +20,11 @@ export class Actor {
     this.baseKey = key;
     this.baseW = this.sprite.width;
     this.baseH = this.sprite.height;
-    // a real walk cycle (baked once per sprite, or a drawn strip); null = just a bob
+    // walk style (data/paintings.json walk.style): "bob" = the whole figure steps and sways, as in the
+    // first painted demo; "rig" = a cut-out walk cycle baked from the still (or a drawn strip)
     this.walkCfg = scene.ctx?.D?.walk ?? null;
-    this.walk = this.walkCfg ? makeWalk(scene, key, this.walkCfg, scene.ctx?.D?.rigs) : null;
+    const rig = this.walkCfg && this.walkCfg.style !== 'bob';
+    this.walk = rig ? makeWalk(scene, key, this.walkCfg, scene.ctx?.D?.rigs) : null;
     this.view = 'side';
     this.gait = createGait();
     this.texMul = 1;
