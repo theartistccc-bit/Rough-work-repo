@@ -4,6 +4,7 @@ import Phaser from 'phaser';
 import { depthScale } from '../systems/walk/walkarea.js';
 import { createGait, advanceGait, gaitFrame, groundDistance, viewFor } from '../systems/walk/gait.js';
 import { makeWalk } from './walkFrames.js';
+import { makeStepWalk } from './stepWalk.js';
 
 const hex = (c) => Phaser.Display.Color.HexStringToColor(c);
 const lerpColour = (a, b, t) => {
@@ -23,8 +24,12 @@ export class Actor {
     // walk style (data/paintings.json walk.style): "bob" = the whole figure steps and sways, as in the
     // first painted demo; "rig" = a cut-out walk cycle baked from the still (or a drawn strip)
     this.walkCfg = scene.ctx?.D?.walk ?? null;
-    const rig = this.walkCfg && this.walkCfg.style !== 'bob';
-    this.walk = rig ? makeWalk(scene, key, this.walkCfg, scene.ctx?.D?.rigs) : null;
+    const style = this.walkCfg?.style ?? 'rig';
+    this.walk = this.walkCfg && style === 'rig' ? makeWalk(scene, key, this.walkCfg, scene.ctx?.D?.rigs) : null;
+    // "step": a front-facing walk (feet lift in turn, hips rise and shift), for people with a rig entry
+    this.step = style === 'step' ? makeStepWalk(scene, key, scene.ctx?.D?.rigs?.[key], this.walkCfg.step) : null;
+    this.stepU = 0;
+    this.stepAmp = 0;
     this.view = 'side';
     this.gait = createGait();
     this.texMul = 1;
@@ -92,6 +97,27 @@ export class Actor {
         spr.setTexture(this.baseKey);
         spr.setOrigin(0.5, 1);
         this.texMul = 1;
+      }
+    } else if (this.step) {
+      // the cycle advances with the ground covered (two steps per cycle), so the feet don't slide
+      const St = this.step;
+      const moved = groundDistance(this.x - this.prev[0], this.y - this.prev[1], this.walkCfg.groundYScale ?? 1);
+      const stepLen = St.cfg.stepLength * this.baseH * s;
+      const going = moved > 1e-6 && moved < stepLen;
+      if (going) this.stepU = (this.stepU + moved / (2 * stepLen)) % 1;
+      else if (this.stepU % 0.5 > 1e-3) {
+        // finish the step in progress, then stand
+        const next = Math.ceil(this.stepU * 2 + 1e-6) / 2;
+        this.stepU = Math.min(next, this.stepU + dt * 1.6) % 1;
+      }
+      const moving = going || this.stepU % 0.5 > 1e-3;
+      const f = Math.floor(this.stepU * St.frames) % St.frames;
+      if (moving) {
+        if (spr.texture.key !== St.tex || spr.frame.name !== f) { spr.setTexture(St.tex, f); spr.setOrigin(0.5, 1); }
+        rot = St.rots[f] * (spr.flipX ? -1 : 1);
+      } else if (spr.texture.key !== this.baseKey) {
+        spr.setTexture(this.baseKey);
+        spr.setOrigin(0.5, 1);
       }
     } else if (this.walking) {
       const k = t * 9.5 + this.phase;

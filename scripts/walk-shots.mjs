@@ -28,11 +28,11 @@ await page.evaluate(async ([x, y]) => {
 await page.waitForTimeout(3000); // let the camera settle on him
 
 if (process.env.DUMP) {
-  const urls = await page.evaluate(async () => {
+  const urls = await page.evaluate(async (dumpKey) => {
     const sc = await window.__utin.slice.xp.ready;
-    return Object.fromEntries(sc.textures.getTextureKeys().filter((k) => k.includes('__walk'))
+    return Object.fromEntries(sc.textures.getTextureKeys().filter((k) => k.includes(dumpKey))
       .map((k) => [k, sc.textures.get(k).getSourceImage().toDataURL('image/png')]));
-  });
+  }, process.env.DUMPKEY ?? '__walk');
   for (const [k, u] of Object.entries(urls)) writeFileSync(`${out}/${k}.png`, Buffer.from(u.split(',')[1], 'base64'));
 }
 
