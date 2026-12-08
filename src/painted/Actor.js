@@ -38,6 +38,8 @@ export class Actor {
     this.shadow = scene.add.image(x, y, 'shadow').setOrigin(0.5, 0.5);
     this.sprite = scene.add.image(x, y, key).setOrigin(0.5, 1);
     this.sprite.setFlipX(face < 0);
+    // painted people are crisper and brighter than the scene; soften their colour to sit in it
+    if (light?.saturate && this.sprite.preFX) this.sprite.preFX.addColorMatrix().saturate(light.saturate);
     this.baseKey = key;
     this.baseW = this.sprite.width;
     this.baseH = this.sprite.height;
