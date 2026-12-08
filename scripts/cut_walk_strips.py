@@ -64,8 +64,23 @@ def cut(src):
     return rgba, figs
 
 
+def match_colours(rgba, ref_path):
+    """Give the drawn frames the standing picture's colour and contrast (per channel mean and spread
+    over the figure), so he doesn't change look between walking and standing."""
+    ref = np.asarray(Image.open(ref_path).convert('RGBA')).astype(float)
+    a = np.asarray(rgba).astype(float)
+    rm, am = ref[..., 3] > 200, a[..., 3] > 200
+    out = a.copy()
+    for c in range(3):
+        mu_r, sd_r = ref[..., c][rm].mean(), ref[..., c][rm].std()
+        mu_a, sd_a = a[..., c][am].mean(), a[..., c][am].std()
+        out[..., c] = np.clip((a[..., c] - mu_a) * (sd_r / sd_a) + mu_r, 0, 255)
+    return Image.fromarray(out.astype('uint8'), 'RGBA')
+
+
 def build(view, src):
     rgba, figs = cut(src)
+    rgba = match_colours(rgba, os.path.join(ROOT, 'assets', 'sprites', 'chr_player.png'))
     hmed = float(np.median([f['bot'] - f['top'] for f in figs]))
     s = TARGET_H / hmed
     left = max(f['cx'] - f['x0'] for f in figs)

@@ -88,6 +88,28 @@ export class Actor {
     const a = this.arrive; this.arrive = null; a?.();
   }
 
+  /** A small cloud of dust at the feet, sized to the person and coloured like the ground. */
+  kickDust(s) {
+    const L = this.light ?? {};
+    if (L.dust === false || this.hidden) return;
+    if (!this.dust) {
+      // sizes come from this.dustSize at the moment each puff is made, then grow as it spreads
+      this.dust = this.scene.add.particles(0, 0, 'soft', {
+        emitting: false, lifespan: { min: 450, max: 800 },
+        speedX: { onEmit: () => (Math.random() - 0.5) * this.dustSpeed * 2 },
+        speedY: { onEmit: () => -Math.random() * this.dustSpeed * 0.5 },
+        scale: { onEmit: () => this.dustSize * (0.7 + Math.random() * 0.5), onUpdate: (p, k, t, v) => v * 1.012 },
+        alpha: { start: 0.5, end: 0 }, tint: Phaser.Display.Color.HexStringToColor(L.dust ?? '#c99c72').color,
+      });
+    }
+    // 'soft' is 128 px across; a puff about the size of his foot
+    this.dustSize = (this.baseH * s * 0.16) / 128;
+    this.dustSpeed = this.baseH * s * 0.25;
+    const lead = this.stripView === 'side' ? this.facing * this.baseW * s * 0.12 : 0;
+    this.dust.setDepth(this.y + 0.2);
+    this.dust.explode(5, this.x + lead, this.y - 1);
+  }
+
   face(dx) { if (dx) { this.facing = dx < 0 ? -1 : 1; if (!this.strips || this.stripView === 'side') this.sprite.setFlipX(dx < 0); } }
   faceTowards(x) { this.face(x - this.x); }
 
@@ -122,12 +144,18 @@ export class Actor {
       const v = S.views[this.stripView] ?? S.views.side;
       // a short pause (a frame or two between stick moves) keeps the stride going
       const f = (this.stripIdle ?? 1) < 0.12 ? Math.floor((this.stripU ?? 0) * S.frames) % S.frames : S.idle[this.stripView] ?? 0;
-      const standFront = (this.stripIdle ?? 1) >= 0.12 && this.stripView === 'front';
-      if (this.stripView === 'side' || standFront) spr.setFlipX(this.facing < 0); else spr.setFlipX(false);
-      if (standFront) {
-        // standing still toward the camera: the painted standing picture
+      // standing still: the painted standing picture (turned the way he was going), except when he
+      // stopped walking away, where his back stays to us on a feet-together frame
+      const stand = (this.stripIdle ?? 1) >= 0.12 && this.stripView !== 'back';
+      if (this.stripView === 'side' || stand) spr.setFlipX(this.facing < 0); else spr.setFlipX(false);
+      if (stand) {
         if (spr.texture.key !== this.baseKey) { spr.setTexture(this.baseKey); spr.setOrigin(0.5, 1); }
-      } else if (spr.texture.key !== v || spr.frame.name !== f) { spr.setTexture(v, f); spr.setOrigin(0.5, 1); }
+      } else if (spr.texture.key !== v || spr.frame.name !== f) {
+        // a puff of dust as each foot comes down
+        if (going && (f === 0 || f === S.frames / 2) && f !== this.lastStripFrame) this.kickDust(s);
+        spr.setTexture(v, f); spr.setOrigin(0.5, 1);
+      }
+      this.lastStripFrame = f;
       this.texMul = 1;
     } else if (this.walk) {
       // the stride follows the ground actually covered, so the feet never slide
@@ -210,6 +238,9 @@ export class Actor {
       const near = fireLeft !== spr.flipX ? warm : warm; // the painted face is lit regardless of flip
       const l = fireLeft ? near : cool, r = fireLeft ? cool : near;
       spr.setTint(l, r, lerpColour(Phaser.Display.Color.ValueToColor(l), hex('#3a2a28'), 0.25), lerpColour(Phaser.Display.Color.ValueToColor(r), hex('#3a2a28'), 0.25));
+    } else if (L.ground) {
+      const bottom = lerpColour(Phaser.Display.Color.ValueToColor(tint), hex(L.ground), L.groundMix ?? 0.3);
+      spr.setTint(tint, tint, bottom, bottom);
     } else {
       spr.setTint(tint);
     }
@@ -230,6 +261,7 @@ export class Actor {
   destroy() {
     this.sprite.destroy();
     this.shadow.destroy();
+    this.dust?.destroy();
     this.label?.destroy();
   }
 }
