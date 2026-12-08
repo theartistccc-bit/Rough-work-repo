@@ -1,6 +1,6 @@
 {
-  "_note": "Obio Nku is a fictional village. Positions are in world pixels. Sprite keys are loaded from assets/ by name (see assets/manifest.json).",
-  "name": "Obio Nku",
+  "_note": "Obio Utịn is a fictional village. Positions are in world pixels. Sprite keys are loaded from assets/ by name (see assets/manifest.json).",
+  "name": "Obio Utịn",
   "width": 1920,
   "height": 1280,
   "riverY": 1110,
@@ -100,7 +100,7 @@
     "market_front": {
       "x": 1640,
       "y": 930,
-      "label": "The market"
+      "label": "Esuk Mba Market"
     }
   },
   "buildings": [

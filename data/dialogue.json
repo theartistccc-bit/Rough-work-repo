@@ -8,7 +8,7 @@
     },
     "arrival.2": {
       "speaker": "narrator",
-      "en": "Years with your relatives inland. Little to your name, no house of your own. Now you are back in Obio Nku, your mother's village.",
+      "en": "Years with your relatives inland. Little to your name, no house of your own. Now you are back in Obio Utịn, your mother's village.",
       "narration": true
     },
     "okon.arrival.1": {
@@ -70,54 +70,54 @@
       "en": "My palms are giving well this season. Good for the gatherings.",
       "status": "needs-verification"
     },
-    "eno.first.1": {
-      "speaker": "eno",
+    "ekanem.first.1": {
+      "speaker": "ekanem",
       "efik": null,
       "en": "My son! Come here, let me look at you.",
       "status": "needs-verification"
     },
-    "eno.first.2": {
-      "speaker": "eno",
+    "ekanem.first.2": {
+      "speaker": "ekanem",
       "efik": null,
       "en": "You are thin. Did they not feed you inland? Take these yams.",
       "status": "needs-verification"
     },
-    "eno.first.3": {
-      "speaker": "eno",
+    "ekanem.first.3": {
+      "speaker": "ekanem",
       "efik": null,
       "en": "When you have a fish, a yam and some wood, put them in your clay pot. Let me show you how I make pottage. You will never go to bed hungry.",
       "status": "needs-verification"
     },
-    "eno.first.4": {
+    "ekanem.first.4": {
       "speaker": "narrator",
       "en": "Your mother gives you 2 yams and shows you how to make Yam and fish pottage.",
       "narration": true
     },
-    "eno.idle.1": {
-      "speaker": "eno",
+    "ekanem.idle.1": {
+      "speaker": "ekanem",
       "efik": null,
       "en": "Eat before you work. An empty stomach carries nothing.",
       "status": "needs-verification"
     },
-    "eno.idle.2": {
-      "speaker": "eno",
+    "ekanem.idle.2": {
+      "speaker": "ekanem",
       "efik": null,
       "en": "Ini's mother asked about you at the creek. I said nothing. Ask her yourself.",
       "status": "needs-verification"
     },
-    "eno.idle.3": {
-      "speaker": "eno",
+    "ekanem.idle.3": {
+      "speaker": "ekanem",
       "efik": null,
       "en": "Your father mended that roof every dry season. You have his hands.",
       "status": "needs-verification"
     },
-    "eno.feed.1": {
-      "speaker": "eno",
+    "ekanem.feed.1": {
+      "speaker": "ekanem",
       "efik": null,
       "en": "Look at you, you are starving. Sit. Eat this before you fall down.",
       "status": "needs-verification"
     },
-    "eno.feed.2": {
+    "ekanem.feed.2": {
       "speaker": "narrator",
       "en": "Your mother gives you a roast yam.",
       "narration": true
@@ -125,7 +125,7 @@
     "asuquo.first.1": {
       "speaker": "asuquo",
       "efik": null,
-      "en": "Ah. Eno's son returns. I remember you running across this square with dust up to your knees.",
+      "en": "Ah. Ekanem's son returns. I remember you running across this square with dust up to your knees.",
       "status": "needs-verification"
     },
     "asuquo.first.2": {
@@ -203,7 +203,7 @@
     "affiong.first.1": {
       "speaker": "affiong",
       "efik": null,
-      "en": "A new face at my stall? Eno's son! I heard you were back.",
+      "en": "A new face at my stall? Ekanem's son! I heard you were back.",
       "status": "needs-verification"
     },
     "affiong.first.2": {
@@ -329,7 +329,7 @@
     "ini.first.1": {
       "speaker": "ini",
       "efik": null,
-      "en": "You're Eno's son. The one who left.",
+      "en": "You're Ekanem's son. The one who left.",
       "status": "needs-verification"
     },
     "ini.first.2": {
@@ -348,7 +348,7 @@
     "ini.first.4": {
       "speaker": "ini",
       "efik": null,
-      "en": "I can't stand here all day. I'm going to be apprenticed to the best hairstylist in Obio Nku, and that means practising every day.",
+      "en": "I can't stand here all day. I'm going to be apprenticed to the best hairstylist in Obio Utịn, and that means practising every day.",
       "status": "needs-verification"
     },
     "ini.first.5": {
@@ -674,34 +674,34 @@
       "en": "Go on, she is at her compound up the path. She has been watching the river since the rains.",
       "status": "needs-verification"
     },
-    "demo.p.eno.sorry": {
+    "demo.p.ekanem.sorry": {
       "speaker": "player",
       "efik": null,
       "en": "I'm sorry I stayed away so long.",
       "status": "needs-verification",
       "player": true
     },
-    "demo.p.eno.work": {
+    "demo.p.ekanem.work": {
       "speaker": "player",
       "efik": null,
       "en": "Where can I find work? I can't live on your yams.",
       "status": "needs-verification",
       "player": true
     },
-    "demo.eno.sorry": {
-      "speaker": "eno",
+    "demo.ekanem.sorry": {
+      "speaker": "ekanem",
       "efik": null,
       "en": "You are here now. That is what I asked the river for.",
       "status": "needs-verification"
     },
-    "demo.eno.work": {
-      "speaker": "eno",
+    "demo.ekanem.work": {
+      "speaker": "ekanem",
       "efik": null,
       "en": "Listen to him. One morning home and already worrying about work.",
       "status": "needs-verification"
     },
-    "demo.eno.creek": {
-      "speaker": "eno",
+    "demo.ekanem.creek": {
+      "speaker": "ekanem",
       "efik": null,
       "en": "Bassey fishes the creek every morning. Go out with him. A man with fish in his basket is welcome at any stall.",
       "status": "needs-verification"
@@ -983,6 +983,105 @@
       "speaker": "narrator",
       "en": "Not yet. First: {goal}.",
       "narration": true
+    },
+    "utin.ekanem.1": {
+      "speaker": "ekanem",
+      "efik": null,
+      "en": "My son! The river has given you back to me. Come here, let me look at you.",
+      "status": "needs-verification"
+    },
+    "utin.ekanem.2": {
+      "speaker": "ekanem",
+      "efik": null,
+      "en": "You brought smoked fish from inland? Good. Take some to Esuk Mba Market; yams are what this house needs.",
+      "status": "needs-verification"
+    },
+    "utin.ekanem.3": {
+      "speaker": "ekanem",
+      "efik": null,
+      "en": "But first, the creek is full this season. Go down and catch something fresh for tonight.",
+      "status": "needs-verification"
+    },
+    "utin.ekanem.4": {
+      "speaker": "narrator",
+      "en": "Take the path down to the creek.",
+      "narration": true
+    },
+    "utin.ekanem.idle": {
+      "speaker": "ekanem",
+      "efik": null,
+      "en": "Go on. The fish will not wait for you.",
+      "status": "needs-verification"
+    },
+    "utin.affiong.hello": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "Fish from the coast road? Let me see what you have.",
+      "status": "needs-verification"
+    },
+    "utin.affiong.accept": {
+      "speaker": "affiong",
+      "efik": null,
+      "en": "Well smoked. Two yams for it, and tell your mother I said welcome home.",
+      "status": "needs-verification"
+    },
+    "utin.hair.intro": {
+      "speaker": "narrator",
+      "en": "Ekaete is braiding a crest for tonight's contest. She hands you the strands: hold them firm each time she pulls.",
+      "narration": true
+    },
+    "utin.wrestle.intro": {
+      "speaker": "narrator",
+      "en": "Drums call the young men to the square. Bassey steps into the ring and grins at you.",
+      "narration": true
+    },
+    "utin.bassey.win": {
+      "speaker": "bassey",
+      "efik": null,
+      "en": "Soft inland hands! Come and train with me at dawn, and we'll see next time.",
+      "status": "needs-verification"
+    },
+    "utin.ini.fire.1": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "So the one who went inland came back. Are you staying this time?",
+      "status": "needs-verification"
+    },
+    "utin.ini.fire.quiet": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Mm. Most people talk too much at the fire. You can sit there.",
+      "status": "needs-verification"
+    },
+    "utin.ini.fire.boast": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Beat him? He has wrestled since he could walk. Train first, then boast.",
+      "status": "needs-verification"
+    },
+    "utin.ini.gift.like": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "For me? You remembered. Thank you.",
+      "status": "needs-verification"
+    },
+    "utin.ini.gift.neutral": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "A yam? My mother will ask who brought it. Thank you, I suppose.",
+      "status": "needs-verification"
+    },
+    "utin.ini.gift.no": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "Keep it. Your mother's pot needs it more than mine.",
+      "status": "needs-verification"
+    },
+    "utin.ini.gift.toomuch": {
+      "speaker": "ini",
+      "efik": null,
+      "en": "That is too much. We hardly know each other again yet.",
+      "status": "needs-verification"
     }
   },
   "conversations": {
@@ -1009,12 +1108,12 @@
         "setFlag": "compound_given"
       }
     },
-    "eno_first": {
+    "ekanem_first": {
       "lines": [
-        "eno.first.1",
-        "eno.first.2",
-        "eno.first.3",
-        "eno.first.4"
+        "ekanem.first.1",
+        "ekanem.first.2",
+        "ekanem.first.3",
+        "ekanem.first.4"
       ],
       "effects": {
         "give": {
@@ -1023,10 +1122,10 @@
         "teach": "yam_fish_pottage"
       }
     },
-    "eno_feed": {
+    "ekanem_feed": {
       "lines": [
-        "eno.feed.1",
-        "eno.feed.2"
+        "ekanem.feed.1",
+        "ekanem.feed.2"
       ],
       "effects": {
         "give": {
@@ -1090,6 +1189,14 @@
       "effects": {
         "setFlag": "arrived"
       }
+    },
+    "utin.mother": {
+      "lines": [
+        "utin.ekanem.1",
+        "utin.ekanem.2",
+        "utin.ekanem.3",
+        "utin.ekanem.4"
+      ]
     }
   },
   "talk": {
@@ -1100,15 +1207,15 @@
         "okon.idle.3"
       ]
     },
-    "eno": {
-      "first": "eno_first",
+    "ekanem": {
+      "first": "ekanem_first",
       "idle": [
-        "eno.idle.1",
-        "eno.idle.2",
-        "eno.idle.3"
+        "ekanem.idle.1",
+        "ekanem.idle.2",
+        "ekanem.idle.3"
       ],
       "feedWhenHungerBelow": 15,
-      "feed": "eno_feed"
+      "feed": "ekanem_feed"
     },
     "asuquo": {
       "first": "asuquo_first",

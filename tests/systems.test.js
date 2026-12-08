@@ -174,12 +174,12 @@ describe('Ini has agency', () => {
 
 describe('dialogue', () => {
   it('shows the English subtitle when Efik is missing', () => {
-    const l = displayLine(D.dialogue, 'eno.first.1');
-    expect(l.text).toBe(D.dialogue.lines['eno.first.1'].en);
+    const l = displayLine(D.dialogue, 'ekanem.first.1');
+    expect(l.text).toBe(D.dialogue.lines['ekanem.first.1'].en);
     expect(l.efikPending).toBe(true);
   });
   it('shows Efik with an English subtitle only once a line is verified', () => {
-    const fake = { lines: { x: { speaker: 'eno', efik: 'EFIK', en: 'English', status: 'verified' }, y: { speaker: 'eno', efik: 'EFIK', en: 'English', status: 'needs-verification' } } };
+    const fake = { lines: { x: { speaker: 'ekanem', efik: 'EFIK', en: 'English', status: 'verified' }, y: { speaker: 'ekanem', efik: 'EFIK', en: 'English', status: 'needs-verification' } } };
     expect(displayLine(fake, 'x')).toMatchObject({ text: 'EFIK', subtitle: 'English' });
     expect(displayLine(fake, 'y')).toMatchObject({ text: 'English', subtitle: null });
   });
@@ -191,8 +191,8 @@ describe('dialogue', () => {
     expect(chooseTalk(D.dialogue, 'ini', { talkedBefore: true, activity: 'weaving with Ekaete' }).line).toBe('ini.idle.busy');
   });
   it('your mother feeds you if you are starving, once a day', () => {
-    expect(chooseTalk(D.dialogue, 'eno', { talkedBefore: true, hunger: 5, fedToday: false }).conversation).toBe('eno_feed');
-    expect(chooseTalk(D.dialogue, 'eno', { talkedBefore: true, hunger: 5, fedToday: true }).line).toBeDefined();
+    expect(chooseTalk(D.dialogue, 'ekanem', { talkedBefore: true, hunger: 5, fedToday: false }).conversation).toBe('ekanem_feed');
+    expect(chooseTalk(D.dialogue, 'ekanem', { talkedBefore: true, hunger: 5, fedToday: true }).line).toBeDefined();
   });
 });
 

@@ -67,7 +67,7 @@ while (guard++ < 4000) {
   if (st.dialog) {
     if (st.typing) { await page.waitForTimeout(500); continue; }
     sceneLines += 1;
-    if (sceneLines <= 2 || /Ini|Eno|Asuquo/.test(st.speaker)) await shot(`${key}-talk-${st.speaker || 'narration'}`.replace(/\s+/g, '_'));
+    if (sceneLines <= 2 || /Ini|Ekanem|Asuquo/.test(st.speaker)) await shot(`${key}-talk-${st.speaker || 'narration'}`.replace(/\s+/g, '_'));
     await page.keyboard.press('Space');
     await page.waitForTimeout(120);
     continue;

@@ -13,7 +13,8 @@ import festivals from '../../data/festivals.json';
 import symbols from '../../data/symbols.json';
 import hairstyles from '../../data/hairstyles.json';
 import relationships from '../../data/relationships.json';
-import scenes from '../../data/scenes.json';
+import paintings from '../../data/paintings.json';
+import videoScenes from '../../data/scenes.json';
 import demo from '../../data/demo.json';
 
 export const DATA = {
@@ -22,5 +23,6 @@ export const DATA = {
   barter, rules, repairs, recipes, fishing, world,
   npcs: npcs.npcs, wrestlingSkill: npcs.wrestling,
   quests, dialogue, festivals, symbols, hairstyles, relationships,
-  scenes: scenes.scenes, sceneSize: scenes.size, playerArt: scenes.player, demo,
+  scenes: paintings.scenes, sceneSize: paintings.size, playerArt: paintings.player, demo,
+  video: videoScenes,
 };

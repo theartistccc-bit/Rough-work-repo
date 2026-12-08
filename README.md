@@ -1,4 +1,25 @@
-# Ọfiọñ: Milestone 1, "Homecoming" (Chapter One)
+# Utịn
+
+A pre-colonial village-life game set near the Calabar coast. See `docs/DESIGN.md` and `CLAUDE.md`.
+
+## The video slice (default)
+
+`npm run dev` opens Utịn: real video clips carry the picture; code draws the walking character, HUD and QTEs
+and picks which clip plays next. Landscape only.
+
+| Path | What |
+|---|---|
+| `public/utin_video/` | The video pack (clips, posters, `clips.json`). Served at `/utin_video/`, copied into `dist/` on build. After copying a new pack run `python3 scripts/compress_title.py`. |
+| `data/scenes.json` | The scene graph: nodes (clip, qte, choice, explore, title, end), branches, placeholder fallbacks, mini-map. |
+| `src/systems/scenegraph/` | Clip resolution (placeholders fall back to the nearest real clip + a card), preloading, graph checks. |
+| `src/systems/qte/` | Quick-time events: timing, mash, sequence, rhythm, hold. |
+| `src/systems/slice/` | Bag, barter, gifts and hearts for the slice (uses the barter and relationship systems). |
+| `src/utin/` | Browser side: video layer, input, HUD, subtitles, QTE widgets, explore (Phaser, loaded on demand), runner. |
+| `scripts/utin-shots.mjs` | Plays the whole slice headless and screenshots each beat (`fail` arg takes the fail branches). |
+
+Add `?debug` for `window.__utin`, `?debug&node=<id>` to jump to a node. The earlier builds: `?painted`, `?classic`.
+
+# Milestone 1, "Homecoming" (Chapter One)
 
 A pre-colonial village-life game set near the Calabar coast. See `docs/DESIGN.md` and `CLAUDE.md`.
 
@@ -42,7 +63,7 @@ The order is loose: everything after the compound unlocks at once except fishing
 ## Open cultural questions (TODO: need a speaker or expert)
 
 - **Efik dialogue:** every NPC line has `efik: null, status: "needs-verification"`. The game shows English and marks each line "Efik line awaiting a speaker".
-- **Names:** Okon, Eno, Asuquo, Bassey, Affiong, Nkoyo, Ini, Ekaete and Etim are common Efik/Ibibio names. Please confirm they suit each character's age and role.
+- **Names:** Okon, Ekanem, Asuquo, Bassey, Affiong, Nkoyo, Ini, Ekaete and Etim are common Efik/Ibibio names. Please confirm they suit each character's age and role.
 - **The tortoise tale** at the gathering is told across southern Nigeria. The Efik telling (title, song) needs confirming.
 - **Dish and leaf names:** "Yam and fish pottage" and "Cooking leaves" are plain-English placeholders.
 - **Fish species** for the Calabar creeks and their local names.

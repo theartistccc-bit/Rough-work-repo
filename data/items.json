@@ -15,6 +15,7 @@
     "roast_fish": { "name": "Roast fish", "category": "dish", "base": 4, "food": 30, "sprite": "item_dish" },
     "roast_yam": { "name": "Roast yam", "category": "dish", "base": 5, "food": 28, "sprite": "item_dish" },
     "yam_fish_pottage": { "name": "Yam and fish pottage", "category": "dish", "base": 9, "food": 65, "sprite": "item_dish", "todo": "Confirm a dish name and recipe that fits the period with a cook from the area." },
+    "fish_smoked": { "name": "Smoked fish", "category": "fish", "base": 5, "food": 0, "sprite": "item_fish", "todo": "Confirm how fish was smoked and carried along these creeks, and its local name, with someone from the area." },
     "labour": { "name": "A few hours' work", "category": "service", "base": 2, "food": 0, "sprite": "item_labour", "service": true }
   },
   "startingInventory": { "clay_pot": 1, "yam": 0 }

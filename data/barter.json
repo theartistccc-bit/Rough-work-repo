@@ -44,7 +44,8 @@
         "fish_tilapia": 2,
         "fish_mudfish": 2,
         "fish_mullet": 2,
-        "wood": 4
+        "wood": 4,
+        "fish_smoked": 2
       },
       "restock": {
         "yam": 2,
@@ -56,7 +57,8 @@
         "fish_mudfish": 1.6,
         "fish_mullet": 1.4,
         "wood": 1.2,
-        "labour": 1.0
+        "labour": 1.0,
+        "fish_smoked": 1.5
       },
       "refuses": [
         "clay",
@@ -82,7 +84,8 @@
         "wood": 6,
         "fish_tilapia": 3,
         "fish_mudfish": 3,
-        "fish_mullet": 3
+        "fish_mullet": 3,
+        "fish_smoked": 3
       },
       "restock": {
         "palm_oil": 1,
@@ -93,7 +96,8 @@
         "wood": 1.5,
         "fish_tilapia": 0.6,
         "fish_mudfish": 0.6,
-        "fish_mullet": 0.6
+        "fish_mullet": 0.6,
+        "fish_smoked": 0.7
       },
       "refuses": [
         "labour",

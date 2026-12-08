@@ -3,7 +3,7 @@
     "homecoming": {
       "title": "Chapter One: The Homecoming",
       "endTitle": "He has a home.",
-      "endText": "The roof keeps out the dew. There is food on your hearth. Your mother, the elder, Bassey and Ini know your face again. You are no longer just visiting Obio Nku.",
+      "endText": "The roof keeps out the dew. There is food on your hearth. Your mother, the elder, Bassey and Ini know your face again. You are no longer just visiting Obio Utịn.",
       "quests": [
         "come_home",
         "follow_uncle",
@@ -50,7 +50,7 @@
   "quests": {
     "come_home": {
       "title": "Come home",
-      "desc": "Your canoe nears the riverbank of Obio Nku.",
+      "desc": "Your canoe nears the riverbank of Obio Utịn.",
       "requires": [],
       "complete": {
         "type": "flag",
@@ -71,13 +71,13 @@
     },
     "visit_mother": {
       "title": "Visit your mother",
-      "desc": "Your mother Eno is at her compound, east of yours.",
+      "desc": "Your mother Ekanem is at her compound, east of yours.",
       "requires": [
         "follow_uncle"
       ],
       "complete": {
         "type": "talk",
-        "npc": "eno"
+        "npc": "ekanem"
       },
       "target": "mother_compound"
     },

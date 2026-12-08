@@ -56,10 +56,10 @@
         "portrait": "por_uncle"
       }
     },
-    "eno": {
-      "name": "Eno",
+    "ekanem": {
+      "name": "Ekanem",
       "role": "Your mother",
-      "sprite": "npc_eno",
+      "sprite": "npc_ekanem",
       "look": {
         "wrapper": "#7a2f5e",
         "top": "#7a2f5e",
@@ -287,7 +287,7 @@
         "hair": "threaded",
         "height": 0.97
       },
-      "ambition": "She wants to be apprenticed to the best hairstylist in Obio Nku.",
+      "ambition": "She wants to be apprenticed to the best hairstylist in Obio Utịn.",
       "likes": [
         "fish_mudfish",
         "leaves",

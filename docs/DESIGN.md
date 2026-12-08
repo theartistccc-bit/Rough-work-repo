@@ -1,4 +1,4 @@
-# Ọfiọñ — Storyline & Cultural World
+# Utịn — Storyline & Cultural World
 ### A pre-colonial South-South Nigerian village-life adventure
 
 The game should **not be about one competition, one romance, or one quest**. It should be about living in a world that existed before colonial rule—where people had families, skills, rivalries, beauty, art, spirituality, trade, entertainment, love, and ambitions.
@@ -9,7 +9,7 @@ The initial setting should focus on **Calabar and its surrounding communities**,
 
 ## 1. The setting
 
-The game begins in a fictional village called **Obio Nku** on the waterways near the Calabar coast. The village is fictional, but its environment and cultural influences draw from the real communities of the region.
+The game begins in a fictional village called **Obio Utịn** on the waterways near the Calabar coast. The village is fictional, but its environment and cultural influences draw from the real communities of the region.
 
 The surrounding world includes:
 
@@ -42,7 +42,7 @@ This should feel like a world people genuinely live in—not a museum.
 
 ---
 
-# 2. The main storyline — *The Return to Obio Nku*
+# 2. The main storyline — *The Return to Obio Utịn*
 
 The player is a young man returning to his mother's village near the Calabar waterways after spending several years away with relatives in an inland community.
 
@@ -614,7 +614,7 @@ The game has a central storyline, but it should never prevent the player from fr
 
 **Theme: Belonging**
 
-The player returns to Obio Nku.
+The player returns to Obio Utịn.
 
 He repairs his family compound, reconnects with the village, learns basic skills and discovers that he has a lot to learn.
 
@@ -743,7 +743,7 @@ Our first playable world.
 
 | Location | Gameplay focus |
 |---|---|
-| Obio Nku (fictional village) | Player home and core gameplay |
+| Obio Utịn (fictional village) | Player home and core gameplay |
 | Creek settlement | Fishing, canoes and trade |
 | Village market | Barter and social interactions |
 | Palm grove | Palm-wine tapping |
@@ -805,7 +805,7 @@ For marketing, we can call this expansion **"The Lands of Port Harcourt — Befo
 
 ---
 
-# 14. What makes Ọfiọñ different?
+# 14. What makes Utịn different?
 
 Most games introduce African culture through warfare, poverty, survival or stereotypical imagery.
 
@@ -834,7 +834,7 @@ The player isn't merely consuming cultural information. They're participating in
 
 ## The tagline
 
-> **Ọfiọñ — Live the stories of the old Calabar coast.**
+> **Utịn — Live the stories of the old Calabar coast.**
 
 Or a more emotional marketing line:
 

@@ -34,7 +34,7 @@ describe('Chapter One: The Homecoming', () => {
     const rng = makeRng(7);
 
     // Mother: yams + pottage recipe
-    G.talk(s, D, 'eno');
+    G.talk(s, D, 'ekanem');
     expect(s.inventory.yam).toBe(2);
     expect(s.recipesKnown).toContain('yam_fish_pottage');
 
@@ -141,11 +141,11 @@ describe('Chapter One: The Homecoming', () => {
 
   it('a starving player is fed by their mother once a day', () => {
     const s = startChapter();
-    G.talk(s, D, 'eno');
+    G.talk(s, D, 'ekanem');
     s.hunger = 3;
-    G.talk(s, D, 'eno');
+    G.talk(s, D, 'ekanem');
     expect(s.inventory.roast_yam).toBe(1);
-    G.talk(s, D, 'eno');
+    G.talk(s, D, 'ekanem');
     expect(s.inventory.roast_yam).toBe(1);
   });
 

@@ -1,6 +1,6 @@
-# Ọfiọñ — project rules for Claude Code
+# Utịn — project rules for Claude Code
 
-Ọfiọñ is a pre-colonial village-life game set near the Calabar coast (Efik, Efut, Qua and neighbours).
+Utịn is a pre-colonial village-life game set near the Calabar coast (Efik, Efut, Qua and neighbours).
 The full world and story are in `docs/DESIGN.md`. Read it before starting any milestone.
 `docs/prototype.html` is the first playable prototype: reuse its mechanics, not its code style.
 

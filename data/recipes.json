@@ -22,7 +22,7 @@
       "makes": "yam_fish_pottage",
       "minutes": 40,
       "known": false,
-      "taughtBy": "eno"
+      "taughtBy": "ekanem"
     }
   },
   "fire": { "zoneLow": 45, "zoneHigh": 75, "needSeconds": 3, "timeLimit": 12, "riseRate": 38, "fallRate": 22 },

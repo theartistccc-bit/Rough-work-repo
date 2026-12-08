@@ -1,0 +1,91 @@
+// Subtitles and choices along the bottom of the picture. Efik lines are shown only when a speaker has
+// supplied and verified them; until then the English subtitle shows, with a small note.
+import { esc } from './Hud.js';
+
+export class Talk {
+  constructor(parent, { input, D }) {
+    this.input = input;
+    this.D = D;
+    this.el = document.createElement('div');
+    this.el.className = 'u-talkbox';
+    this.el.hidden = true;
+    parent.append(this.el);
+    this.open = false;
+  }
+
+  speakerName(id) {
+    if (!id || id === 'narrator' || id === 'player') return null;
+    return this.D.npcs[id]?.name ?? id;
+  }
+
+  /** Show one line; resolves when the player taps or presses action. */
+  line(id) {
+    const l = this.D.dialogue.lines[id];
+    if (!l) return Promise.resolve();
+    const name = this.speakerName(l.speaker);
+    const pending = !l.narration && l.efik == null;
+    this.el.className = `u-talkbox${l.narration ? ' narr' : ''}`;
+    this.el.innerHTML = `${name ? `<b class="who">${esc(name)}</b>` : ''}
+      ${l.efik ? `<p class="efik">${esc(l.efik)}</p>` : ''}
+      <p class="en">${esc(l.en)}</p>
+      ${pending ? '<small class="pending">Efik line awaiting a speaker</small>' : ''}
+      <i class="more">▸</i>`;
+    this.el.hidden = false;
+    this.open = true;
+    return new Promise((resolve) => {
+      const t0 = performance.now();
+      const done = () => {
+        if (performance.now() - t0 < 250) return; // ignore the press that opened it
+        off(); this.el.onclick = null;
+        resolve();
+      };
+      const off = this.input.on('action', (phase) => { if (phase === 'down') done(); });
+      this.el.onclick = done;
+    });
+  }
+
+  async lines(ids = []) {
+    for (const id of ids) await this.line(id);
+    this.close();
+  }
+
+  close() { this.el.hidden = true; this.open = false; }
+
+  /**
+   * Choices: [{ label, disabled, why }]. Arrow keys / stick move, action picks; 1-9 and taps pick directly.
+   * Resolves with the chosen index.
+   */
+  choose(choices, { prompt = null } = {}) {
+    this.el.className = 'u-talkbox choices';
+    this.el.innerHTML = `${prompt ? `<p class="en">${esc(prompt)}</p>` : ''}<ol>${choices.map((c, i) => `
+      <li><button type="button" data-i="${i}" ${c.disabled ? 'aria-disabled="true"' : ''}>${esc(c.label)}${c.disabled && c.why ? `<small>${esc(c.why)}</small>` : ''}</button></li>`).join('')}</ol>`;
+    this.el.hidden = false;
+    this.open = true;
+    const btns = [...this.el.querySelectorAll('button')];
+    let sel = Math.max(0, choices.findIndex((c) => !c.disabled));
+    const mark = () => btns.forEach((b, i) => b.classList.toggle('sel', i === sel));
+    mark();
+    return new Promise((resolve) => {
+      const t0 = performance.now();
+      const pick = (i) => {
+        if (i == null || i < 0 || i >= choices.length || choices[i].disabled) return;
+        offs.forEach((f) => f());
+        this.close();
+        resolve(i);
+      };
+      const step = (d) => {
+        for (let k = 1; k <= choices.length; k++) {
+          const j = (sel + d * k + choices.length * 2) % choices.length;
+          if (!choices[j].disabled) { sel = j; break; }
+        }
+        mark();
+      };
+      const offs = [
+        this.input.on('dir', (d) => { if (d === 'up') step(-1); if (d === 'down') step(1); }),
+        this.input.on('action', (phase) => { if (phase === 'down' && performance.now() - t0 > 250) pick(sel); }),
+        this.input.on('pick', (i) => pick(i)),
+      ];
+      btns.forEach((b, i) => b.addEventListener('click', () => pick(i)));
+    });
+  }
+}

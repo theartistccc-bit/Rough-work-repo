@@ -1,0 +1,131 @@
+{
+  "_note": "Painted scenes. Each painting is the world: coordinates are pixels in the painting (1376 x 768). 'walk' is where people can stand (polys minus holes). 'depth' sets how tall a person is drawn at a given y (scale of a 700px sprite). 'places' are world.json places this painting shows: anyone whose schedule puts them there appears, at 'people' positions. Effects: water = shimmer, sway = wind in leaves, mist = drifting haze, fires = flame particles and glow, lights = small flickering lamps.",
+  "size": { "w": 1376, "h": 768 },
+  "player": { "sprite": "chr_player", "portrait": "por_player" },
+  "scenes": {
+    "creek": {
+      "label": "The creek",
+      "bg": "bg_creek",
+      "places": ["creek", "dock"],
+      "light": { "tint": "#b39a90", "shadow": 0.25, "rim": "#ffcf9a" },
+      "depth": { "y0": 440, "s0": 0.15, "y1": 620, "s1": 0.24 },
+      "walk": null,
+      "player": { "at": [905, 502], "face": 1, "sitIn": "canoe" },
+      "people": { "bassey": [708, 568] },
+      "props": [{ "key": "canoe", "x": 614, "y": 444, "front": true }],
+      "fishing": { "rod": [0.22, -0.62], "float": [1130, 655], "splashY": 640 },
+      "effects": {
+        "water": [[[372, 300], [1376, 306], [1376, 768], [440, 768], [430, 640], [400, 520], [380, 420]]],
+        "sway": [{ "poly": [[0, 0], [450, 0], [440, 150], [380, 330], [250, 380], [0, 360]], "amp": 0.8 },
+                 { "poly": [[620, 170], [1376, 140], [1376, 270], [620, 270]], "amp": 0.35 }],
+        "mist": { "band": [280, 440], "count": 7, "alpha": 0.32, "color": "#f6dccb", "speed": 6 },
+        "glints": { "poly": [[470, 300], [580, 300], [600, 480], [450, 480]], "count": 26, "color": "#ffe2b0" },
+        "sun": { "x": 520, "y": 266, "r": 120, "color": "#ffd9a0", "alpha": 0.45 },
+        "birds": { "count": 3, "y": [80, 200] }
+      }
+    },
+    "village": {
+      "label": "Obio Utịn",
+      "bg": "bg_village_day",
+      "night": "bg_village_night",
+      "places": ["mother_compound", "uncle_compound", "elder_compound", "square", "riverbank", "player_hut"],
+      "light": { "tint": "#fff4e6", "shadow": 0.35, "nightTint": "#7d84a8" },
+      "depth": { "y0": 300, "s0": 0.06, "y1": 720, "s1": 0.14 },
+      "walk": {
+        "polys": [[[555, 300], [608, 300], [618, 352], [645, 404], [760, 404], [880, 418], [936, 455], [960, 482], [1094, 500], [1062, 598], [905, 592], [880, 602], [820, 616], [700, 622], [600, 642], [520, 690], [474, 768], [392, 768], [428, 690], [468, 630], [420, 612], [330, 578], [296, 546], [330, 520], [420, 472], [462, 452], [530, 422], [570, 400], [575, 350]]],
+        "holes": [[[660, 452], [700, 440], [760, 446], [775, 470], [740, 486], [680, 484]]]
+      },
+      "people": {
+        "ekanem": [468, 458], "okon": [1012, 552], "asuquo": [842, 432], "bassey": [985, 560],
+        "ini": [690, 508], "ekaete": [655, 500], "affiong": [330, 560]
+      },
+      "nightPeople": { "ekanem": [630, 492], "okon": [655, 505], "asuquo": [700, 510], "bassey": [815, 482], "ini": [770, 504], "ekaete": [742, 506] },
+      "canoe": { "from": [1330, 330], "to": [1148, 470], "fromScale": 0.16, "toScale": 0.3, "land": [1076, 520] },
+      "hotspots": {
+        "to_creek": { "at": [1050, 560], "label": "Take the canoe to the creek", "approach": [1040, 560] },
+        "to_market": { "at": [318, 556], "label": "Esuk Mba Market", "approach": [340, 556] },
+        "to_hair": { "at": [736, 398], "label": "Ini's family compound", "approach": [736, 412] },
+        "to_square": { "at": [712, 500], "label": "The square", "approach": [712, 520] }
+      },
+      "effects": {
+        "water": [[[1000, 250], [1120, 236], [1376, 330], [1376, 768], [1240, 768], [1226, 560], [1200, 515], [1100, 498], [1040, 470], [985, 420], [998, 330]],
+                  [[878, 636], [1050, 622], [1056, 700], [1240, 700], [1244, 768], [878, 768]]],
+        "sway": [{ "poly": [[0, 30], [205, 30], [235, 200], [150, 330], [0, 300]], "amp": 1 },
+                 { "poly": [[745, 130], [835, 130], [835, 215], [745, 215]], "amp": 0.7 },
+                 { "poly": [[290, 220], [470, 220], [470, 300], [290, 300]], "amp": 0.6 },
+                 { "poly": [[460, 640], [720, 640], [720, 768], [460, 768]], "amp": 0.8 },
+                 { "poly": [[0, 100], [1376, 70], [1376, 160], [0, 190]], "amp": 0.3 }],
+        "mist": { "band": [150, 320], "xRange": [880, 1376], "count": 6, "alpha": 0.36, "color": "#eef0ec", "speed": 7 },
+        "glints": { "poly": [[1040, 300], [1376, 330], [1376, 520], [1110, 480]], "count": 22, "color": "#ffffff" },
+        "fires": [{ "x": 703, "y": 468, "scale": 0.35, "night": true }],
+        "lights": [{ "x": 851, "y": 383 }, { "x": 577, "y": 260 }, { "x": 744, "y": 226 }, { "x": 625, "y": 468 }, { "x": 776, "y": 484 }],
+        "fireflies": { "poly": [[300, 300], [1000, 300], [1000, 700], [300, 700]], "count": 30 },
+        "birds": { "count": 2, "y": [30, 120] }
+      }
+    },
+    "market": {
+      "label": "Esuk Mba Market",
+      "bg": "bg_market",
+      "places": ["market_a", "market_b", "market_front"],
+      "light": { "tint": "#fff1e2", "shadow": 0.45 },
+      "depth": { "y0": 330, "s0": 0.16, "y1": 740, "s1": 0.7 },
+      "walk": {
+        "polys": [[[560, 330], [760, 322], [800, 380], [860, 438], [990, 470], [1000, 520], [1120, 580], [1140, 740], [500, 740], [480, 640], [468, 560], [430, 470], [540, 420]]]
+      },
+      "player": { "at": [760, 735], "face": -1 },
+      "people": { "affiong": [990, 528], "ini": [618, 402], "ekaete": [570, 398] },
+      "effects": {
+        "sway": [{ "poly": [[200, 0], [700, 0], [700, 150], [200, 210]], "amp": 0.5 },
+                 { "poly": [[880, 30], [1060, 30], [1060, 120], [880, 120]], "amp": 0.5 }],
+        "motes": { "poly": [[420, 120], [900, 120], [950, 500], [420, 500]], "count": 40, "color": "#fff3d0" },
+        "rays": [{ "x": 720, "y": 0, "w": 260, "h": 620, "angle": 14, "alpha": 0.10 }]
+      }
+    },
+    "hair": {
+      "label": "Ini's family compound",
+      "bg": "bg_hair_compound",
+      "places": ["ini_compound"],
+      "light": { "tint": "#f4dcc4", "shadow": 0.45 },
+      "depth": { "y0": 450, "s0": 0.24, "y1": 750, "s1": 0.74 },
+      "walk": {
+        "polys": [[[450, 455], [1000, 450], [1130, 500], [1262, 590], [1320, 760], [80, 760], [140, 700], [300, 560], [380, 500]]],
+        "holes": [[[460, 600], [600, 556], [800, 556], [882, 620], [872, 700], [700, 756], [560, 756], [462, 700]],
+                  [[214, 512], [386, 500], [386, 648], [226, 660]]]
+      },
+      "player": { "at": [1010, 745], "face": -1 },
+      "people": { "ekaete": [420, 640], "ini": [500, 556] },
+      "effects": {
+        "sway": [{ "poly": [[110, 20], [170, 20], [170, 340], [110, 340]], "amp": 1.2 },
+                 { "poly": [[275, 90], [425, 90], [425, 340], [275, 340]], "amp": 1.2 },
+                 { "poly": [[1095, 130], [1230, 130], [1230, 340], [1095, 340]], "amp": 1.2 },
+                 { "poly": [[350, 0], [1250, 0], [1250, 140], [350, 140]], "amp": 0.35 }],
+        "motes": { "poly": [[420, 60], [1150, 60], [1050, 520], [520, 520]], "count": 46, "color": "#ffe6b8" },
+        "rays": [{ "x": 820, "y": 40, "w": 420, "h": 600, "angle": -8, "alpha": 0.12 }]
+      }
+    },
+    "square": {
+      "label": "The square, under the moon",
+      "bg": "bg_square_night",
+      "places": ["square"],
+      "light": { "tint": "#a07868", "shadow": 0.5, "fire": [690, 512], "warm": "#ffb070", "cool": "#5a6aa0" },
+      "depth": { "y0": 470, "s0": 0.2, "y1": 700, "s1": 0.55 },
+      "walk": {
+        "polys": [[[60, 482], [560, 470], [1000, 470], [1300, 500], [1300, 600], [980, 612], [830, 602], [540, 612], [330, 602], [90, 562]]],
+        "holes": [[[540, 500], [600, 478], [780, 478], [846, 504], [826, 566], [700, 586], [556, 566]]]
+      },
+      "player": { "at": [1180, 600], "face": -1 },
+      "people": { "asuquo": [330, 528], "ekanem": [222, 556], "okon": [430, 506], "ekaete": [1010, 530], "ini": [905, 548], "bassey": [1110, 566] },
+      "ring": { "me": [650, 606], "them": [735, 606], "watchers": [600, 640] },
+      "effects": {
+        "sway": [{ "poly": [[140, 0], [360, 0], [360, 200], [140, 200]], "amp": 0.8 },
+                 { "poly": [[470, 50], [610, 50], [610, 250], [470, 250]], "amp": 0.8 },
+                 { "poly": [[720, 120], [840, 120], [840, 270], [720, 270]], "amp": 0.6 }],
+        "mist": { "band": [210, 340], "xRange": [700, 1376], "count": 5, "alpha": 0.25, "color": "#9fb0d6", "speed": 4 },
+        "fires": [{ "x": 690, "y": 515, "scale": 1.15 }],
+        "lights": [{ "x": 142, "y": 447 }, { "x": 243, "y": 437 }, { "x": 1223, "y": 442 }, { "x": 459, "y": 411 }, { "x": 1290, "y": 466 }, { "x": 1040, "y": 418 }],
+        "stars": { "poly": [[0, 0], [1376, 0], [1376, 140], [0, 140]], "count": 40 },
+        "moon": { "x": 918, "y": 88, "r": 60 }
+      }
+    }
+  }
+}
