@@ -2,7 +2,7 @@
 // and light that matches the painting (warm on the side facing a fire).
 import Phaser from 'phaser';
 import { depthScale } from '../systems/walk/walkarea.js';
-import { createGait, advanceGait, gaitFrame, groundDistance } from '../systems/walk/gait.js';
+import { createGait, advanceGait, gaitFrame, groundDistance, viewFor } from '../systems/walk/gait.js';
 import { makeWalk } from './walkFrames.js';
 
 const hex = (c) => Phaser.Display.Color.HexStringToColor(c);
@@ -22,7 +22,8 @@ export class Actor {
     this.baseH = this.sprite.height;
     // a real walk cycle (baked once per sprite, or a drawn strip); null = just a bob
     this.walkCfg = scene.ctx?.D?.walk ?? null;
-    this.walk = this.walkCfg ? makeWalk(scene, key, this.walkCfg) : null;
+    this.walk = this.walkCfg ? makeWalk(scene, key, this.walkCfg, scene.ctx?.D?.rigs) : null;
+    this.view = 'side';
     this.gait = createGait();
     this.texMul = 1;
     this.x = x; this.y = y;
@@ -74,15 +75,20 @@ export class Actor {
     const spr = this.sprite;
     if (this.walk) {
       // the stride follows the ground actually covered, so the feet never slide
-      const moved = groundDistance(this.x - this.prev[0], this.y - this.prev[1], this.walkCfg.groundYScale);
-      const stride = this.walk.stride * this.baseH * s;
-      advanceGait(this.gait, { dist: moved, stride, dt, settle: this.walk.settle });
-      const f = gaitFrame(this.gait, this.walk.frames);
+      const W = this.walk, ys = this.walkCfg.groundYScale;
+      const mdx = this.x - this.prev[0], mdy = this.y - this.prev[1];
+      const moved = groundDistance(mdx, mdy, ys);
+      const stride = W.stride * this.baseH * s;
+      if (moved > 1e-6 && moved < stride) this.view = viewFor(mdx, mdy, ys, this.view);
+      advanceGait(this.gait, { dist: moved, stride, dt, settle: W.settle, ramp: this.walkCfg.rampTime });
+      const f = gaitFrame(this.gait, W.frames, W.ramp, W.settle, W.offset);
+      const v = W.views[this.view];
       if (f >= 0) {
-        if (spr.texture.key !== this.walk.tex || spr.frame.name !== f) spr.setTexture(this.walk.tex, f);
-        this.texMul = this.walk.texScale;
+        if (spr.texture.key !== v.tex || spr.frame.name !== f) { spr.setTexture(v.tex, f); spr.setOrigin(0.5, v.originY); }
+        this.texMul = v.texScale;
       } else if (spr.texture.key !== this.baseKey) {
         spr.setTexture(this.baseKey);
+        spr.setOrigin(0.5, 1);
         this.texMul = 1;
       }
     } else if (this.walking) {

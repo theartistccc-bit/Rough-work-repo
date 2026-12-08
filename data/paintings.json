@@ -3,10 +3,43 @@
   "size": { "w": 1376, "h": 768 },
   "player": { "sprite": "chr_player", "portrait": "por_player" },
   "walk": {
-    "_note": "Walk cycle for people cut from one still picture (src/art/rig.js), baked once into frames. Lengths are fractions of the person's height. hip/knee: joint heights at rest (knee is replaced by where the legs actually separate in the picture). reach: how far ahead of the hip the heel lands. stance: part of a stride a foot is planted. lift: swing foot height. speed: walking speed in heights per second (about 0.8 is an ordinary walk). groundYScale: how much shorter a step toward the camera looks in these angled paintings. A drawn strip <sprite>_walk in assets/manifest.json painted (frames side by side) replaces the cut-out; drawnStride is its stride.",
-    "hip": 0.5, "knee": 0.68, "reach": 0.2, "stance": 0.6, "lift": 0.035,
-    "narrow": 0.7, "frames": 10, "bakeHeight": 420,
-    "speed": 0.8, "groundYScale": 0.7, "drawnStride": 0.66
+    "_note": "Walk cycle (src/art/rig.js), from gait-lab norms: stride and speed in body heights; stance = part of a stride a foot is planted; footFlat/heelOff = when the foot lies flat and when the heel lifts; plant = where in the stance the ankle passes under the hip; pitch = foot angle at heel strike / toe-off (deg, + toes up); stanceKnee = least knee bend while planted [stride position, deg]; swing = hip/knee/ankle angles of the swinging leg (deg); arms swing with the opposite leg. Baked once into frames for each view: [how a step forward shows across, and down, the screen]. A drawn strip <sprite>_walk in assets/manifest.json painted (frames side by side) replaces all of this; drawnStride is its stride.",
+    "stride": 0.78, "stance": 0.6, "footFlat": 0.1, "heelOff": 0.42, "plant": 0.28,
+    "pitchStrike": 14, "pitchToeOff": -30,
+    "stanceKnee": [[0, 3], [0.12, 14], [0.3, 4], [0.45, 2], [0.6, 2]],
+    "foot": { "heel": 0.03, "toe": 0.1 },
+    "hipSmooth": 0.018,
+    "swing": [
+      { "u": 0.73, "x": -0.06, "lift": 0.07, "pitch": -28 },
+      { "u": 0.87, "x": 0.1, "lift": 0.025, "pitch": -2 }
+    ],
+    "clearance": 0.006, "softReach": 0.04,
+    "lean": 3, "leanBob": 0.6, "lowAt": 0.06,
+    "pelvisTurn": 0.006, "pelvisDrop": 0.004, "shoulderTurn": 0.004,
+    "armMean": -2, "armSwing": 15, "armLag": 0.04, "elbowBack": 8, "elbowFront": 28,
+    "clothFollow": 1.0, "clothBand": 0.18, "legNarrow": 0.2, "footShadow": 0.35,
+    "frames": 16, "ramp": 2, "rampTime": 0.15, "bakeHeight": 240,
+    "speed": 0.76, "groundYScale": 0.7, "drawnStride": 0.8,
+    "views": { "side": [1, 0], "toward": [0, 0.7], "away": [0, -0.7] }
+  },
+  "rigs": {
+    "_note": "Joints of each walking picture, in its own pixels (x right, y down). legs: near (drawn in front) first. heel/toe: where the sole touches the ground. arms: edge = [y, x] line between arm and body (side: which side of it the arm lies); below skinBelow only skin-coloured pixels count as arm (the hand over the cloth); fill = the cloth's outline hidden behind the hand. leg: the leg on the same side (the arm swings with the other one).",
+    "chr_player": {
+      "size": [218, 707], "hipY": 340, "split": 116, "legTop": 486, "hemBottom": 512,
+      "legs": [
+        { "knee": [61, 492], "ankle": [53, 657], "heel": [41, 690], "toe": [76, 702], "ground": 703, "footSide": 0.6 },
+        { "hipY": 318, "knee": [138, 488], "ankle": [138, 641], "heel": [124, 664], "toe": [199, 672], "ground": 676, "footSide": 1 }
+      ],
+      "legOrder": [1, 0],
+      "arms": [
+        { "front": true, "leg": 0, "side": "left", "shoulder": [30, 174], "elbow": [27, 288], "wrist": [45, 386], "top": 184, "bottom": 440, "skinBelow": 330, "restFlex": 8,
+          "edge": [[184, 50], [235, 50], [240, 46], [330, 46], [331, 72], [440, 72]],
+          "fill": { "from": 332, "to": 438, "edge": [[332, 42], [438, 39]] } },
+        { "front": false, "leg": 1, "side": "right", "shoulder": [180, 176], "elbow": [186, 294], "wrist": [196, 386], "top": 192, "bottom": 440, "skinBelow": 330, "restFlex": 8,
+          "edge": [[192, 164], [260, 165], [330, 170], [390, 174], [398, 181], [440, 181]],
+          "fill": { "from": 332, "to": 438, "edge": [[332, 180], [438, 178]] } }
+      ]
+    }
   },
   "scenes": {
     "creek": {
