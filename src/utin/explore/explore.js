@@ -5,10 +5,20 @@ import Phaser from 'phaser';
 import { PaintedScene } from '../../painted/PaintedScene.js';
 import { makeTextures } from '../../painted/effects.js';
 import { inside } from '../../systems/walk/walkarea.js';
+import { drawnStripFor, STRIPS } from '../../painted/walkFrames.js';
 
 const WALK_SPEED = 165; // painting px/s at scale 0.3; a node can set walkSpeed
 
 class ExploreScene extends PaintedScene {
+  preload() {
+    super.preload();
+    // a drawn walk strip in the manifest replaces the cut-out walk
+    for (const key of this.ctx.walkSprites ?? []) {
+      const d = drawnStripFor(this.ctx.manifest, key);
+      if (d) { this.load.image(`${key}_walk`, d.url); STRIPS[`${key}_walk`] = d.frames; }
+    }
+  }
+
   create() {
     makeTextures(this);
     this.makeMarker();
@@ -33,7 +43,8 @@ class ExploreScene extends PaintedScene {
     p.path = [];
     const sp = (this.walkSpeed ?? WALK_SPEED) * Math.min(1, len) * (p.scale / 0.3) * dt;
     const tryMove = (x, y) => (!this.nav || inside(this.nav.area, [x, y]) ? ((p.x = x), (p.y = y), true) : false);
-    const nx = p.x + (v.x / len) * sp, ny = p.y + (v.y / len) * sp * 0.7;
+    const ys = this.ctx.D.walk?.groundYScale ?? 0.7; // a step toward the camera covers fewer pixels
+    const nx = p.x + (v.x / len) * sp, ny = p.y + (v.y / len) * sp * ys;
     if (!tryMove(nx, ny)) { tryMove(nx, p.y) || tryMove(p.x, ny); }
     p.walking = true;
     this.keyWalking = true;
@@ -60,6 +71,7 @@ export function createExplore(parent, ctx) {
   const keys = [painting.bg, painting.night, ctx.D.playerArt.sprite, ...people.map((id) => ctx.D.npcs[id]?.art?.sprite)].filter(Boolean);
   const sceneCtx = {
     D: ctx.D, manifest: ctx.manifest, input: ctx.input, firstKeys: keys,
+    walkSprites: [ctx.D.playerArt.sprite, ...people.map((id) => ctx.D.npcs[id]?.art?.sprite)].filter(Boolean),
     blocked: () => ctx.talk.open,
     hud: { setPrompt: () => {} },
   };
@@ -95,7 +107,9 @@ export function createExplore(parent, ctx) {
     if (node.start) { s.player.x = node.start[0]; s.player.y = node.start[1]; }
     s.player.face(-1);
     s.camMul = node.zoom ?? 1;
-    s.walkSpeed = node.walkSpeed ?? WALK_SPEED;
+    // walking speed in his own heights per second, so he looks right at every depth (speed is in
+    // painting px at scale 0.3, which Actor scales by depth)
+    s.walkSpeed = node.walkSpeed ?? (D.walk.speed * 0.3 * s.player.baseH);
     s.fit(true);
     const allHotspots = def.hotspots ?? {};
     let taskIndex = 0;

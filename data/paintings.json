@@ -2,6 +2,12 @@
   "_note": "Painted scenes. Each painting is the world: coordinates are pixels in the painting (1376 x 768). 'walk' is where people can stand (polys minus holes). 'depth' sets how tall a person is drawn at a given y (scale of a 700px sprite). 'places' are world.json places this painting shows: anyone whose schedule puts them there appears, at 'people' positions. Effects: water = shimmer, sway = wind in leaves, mist = drifting haze, fires = flame particles and glow, lights = small flickering lamps.",
   "size": { "w": 1376, "h": 768 },
   "player": { "sprite": "chr_player", "portrait": "por_player" },
+  "walk": {
+    "_note": "Walk cycle for people cut from one still picture (src/art/rig.js), baked once into frames. Lengths are fractions of the person's height. hip/knee: joint heights at rest (knee is replaced by where the legs actually separate in the picture). reach: how far ahead of the hip the heel lands. stance: part of a stride a foot is planted. lift: swing foot height. speed: walking speed in heights per second (about 0.8 is an ordinary walk). groundYScale: how much shorter a step toward the camera looks in these angled paintings. A drawn strip <sprite>_walk in assets/manifest.json painted (frames side by side) replaces the cut-out; drawnStride is its stride.",
+    "hip": 0.5, "knee": 0.68, "reach": 0.2, "stance": 0.6, "lift": 0.035,
+    "narrow": 0.7, "frames": 10, "bakeHeight": 420,
+    "speed": 0.8, "groundYScale": 0.7, "drawnStride": 0.66
+  },
   "scenes": {
     "creek": {
       "label": "The creek",

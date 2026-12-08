@@ -50,7 +50,7 @@
     },
 
     "village": {
-      "type": "explore", "painting": "village", "time": "morning", "people": ["ekanem"], "start": [960, 540], "zoom": 1.35, "walkSpeed": 260,
+      "type": "explore", "painting": "village", "time": "morning", "people": ["ekanem"], "start": [960, 540], "zoom": 1.35,
       "prompt": "Walk with the stick or tap the ground",
       "tasks": [
         { "talk": "ekanem", "conversation": "utin.mother", "quest": { "title": "The Homecoming", "text": "Find your mother's compound" } },

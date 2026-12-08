@@ -23,6 +23,6 @@ export const DATA = {
   barter, rules, repairs, recipes, fishing, world,
   npcs: npcs.npcs, wrestlingSkill: npcs.wrestling,
   quests, dialogue, festivals, symbols, hairstyles, relationships,
-  scenes: paintings.scenes, sceneSize: paintings.size, playerArt: paintings.player, demo,
+  scenes: paintings.scenes, sceneSize: paintings.size, playerArt: paintings.player, walk: paintings.walk, demo,
   video: videoScenes,
 };

@@ -2,6 +2,8 @@
 // and light that matches the painting (warm on the side facing a fire).
 import Phaser from 'phaser';
 import { depthScale } from '../systems/walk/walkarea.js';
+import { createGait, advanceGait, gaitFrame, groundDistance } from '../systems/walk/gait.js';
+import { makeWalk } from './walkFrames.js';
 
 const hex = (c) => Phaser.Display.Color.HexStringToColor(c);
 const lerpColour = (a, b, t) => {
@@ -15,7 +17,16 @@ export class Actor {
     this.shadow = scene.add.image(x, y, 'shadow').setOrigin(0.5, 0.5);
     this.sprite = scene.add.image(x, y, key).setOrigin(0.5, 1);
     this.sprite.setFlipX(face < 0);
+    this.baseKey = key;
+    this.baseW = this.sprite.width;
+    this.baseH = this.sprite.height;
+    // a real walk cycle (baked once per sprite, or a drawn strip); null = just a bob
+    this.walkCfg = scene.ctx?.D?.walk ?? null;
+    this.walk = this.walkCfg ? makeWalk(scene, key, this.walkCfg) : null;
+    this.gait = createGait();
+    this.texMul = 1;
     this.x = x; this.y = y;
+    this.prev = [x, y];
     this.phase = Math.random() * 10;
     this.walking = false;
     this.path = [];
@@ -49,7 +60,8 @@ export class Actor {
   update(dt, t) {
     if (this.walking && this.path.length) {
       const [tx, ty] = this.path[0];
-      const dx = tx - this.x, dy = ty - this.y, d = Math.hypot(dx, dy);
+      const dx = tx - this.x, dy = ty - this.y;
+      const d = groundDistance(dx, dy, this.walkCfg?.groundYScale ?? 1);
       const step = this.speed * (this.scale / 0.3) * dt;
       if (d <= step) { this.x = tx; this.y = ty; this.path.shift(); }
       else { this.x += (dx / d) * step; this.y += (dy / d) * step; }
@@ -59,20 +71,35 @@ export class Actor {
     const s = this.scale;
     const breathe = Math.sin(t * 2.1 + this.phase);
     let bob = 0, rot = 0;
-    if (this.walking) {
+    const spr = this.sprite;
+    if (this.walk) {
+      // the stride follows the ground actually covered, so the feet never slide
+      const moved = groundDistance(this.x - this.prev[0], this.y - this.prev[1], this.walkCfg.groundYScale);
+      const stride = this.walk.stride * this.baseH * s;
+      advanceGait(this.gait, { dist: moved, stride, dt, settle: this.walk.settle });
+      const f = gaitFrame(this.gait, this.walk.frames);
+      if (f >= 0) {
+        if (spr.texture.key !== this.walk.tex || spr.frame.name !== f) spr.setTexture(this.walk.tex, f);
+        this.texMul = this.walk.texScale;
+      } else if (spr.texture.key !== this.baseKey) {
+        spr.setTexture(this.baseKey);
+        this.texMul = 1;
+      }
+    } else if (this.walking) {
       const k = t * 9.5 + this.phase;
       bob = Math.abs(Math.sin(k)) * 0.028;
       rot = Math.sin(k) * 0.035;
     }
-    const spr = this.sprite;
-    spr.setScale(s * (1 - breathe * 0.004), s * (1 + breathe * 0.009 - bob * 0.3));
+    this.prev[0] = this.x; this.prev[1] = this.y;
+    const m = s * this.texMul;
+    spr.setScale(m * (1 - breathe * 0.004), m * (1 + breathe * 0.009 - bob * 0.3));
     spr.setPosition(this.x + this.lean, this.y - bob * spr.height * s + this.offsetY);
     spr.setRotation(rot + this.lean * 0.004 + (this.tilt ?? 0));
     spr.setDepth(this.y);
 
     // shadow: wider than tall; at night, stretched away from the fire
     const L = this.light ?? {};
-    const w = spr.width * s * 0.95;
+    const w = this.baseW * s * 0.95;
     this.shadow.setDepth(this.y - 0.5).setAlpha((L.shadow ?? 0.35) * (this.walking ? 0.85 + bob * 3 : 1) * (this.hidden ? 0 : 1));
     if (L.fire) {
       const ang = Math.atan2(this.y - L.fire[1], this.x - L.fire[0]);
