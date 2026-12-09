@@ -44,7 +44,7 @@ describe('scene graph structure', () => {
       id = pick(V.nodes[id]);
     }
     expect(order).toEqual([
-      'title', 'intro', 'arrival', 'village', 'fishing', 'fish_haul', 'market_walk', 'market', 'market_ok',
+      'title', 'intro', 'arrival', 'village', 'fishing', 'fish_haul', 'market', 'market_ok',
       'hair', 'nightfall', 'wrestle_1', 'wrestle_2', 'wrestle_win', 'ini_fire', 'fire_talk', 'end',
     ]);
   });
