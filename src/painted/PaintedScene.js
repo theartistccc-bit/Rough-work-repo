@@ -299,8 +299,11 @@ export class PaintedScene extends Phaser.Scene {
     let best = null, bestD = this.player.height * REACH;
     for (const a of Object.values(this.actors)) {
       if (a === this.player || a.hidden) continue;
+      if (this.ctx.canTalk && !this.ctx.canTalk(a.id)) continue; // background people
       const d = Phaser.Math.Distance.Between(a.x, a.y, this.player.x, this.player.y);
-      if (d < bestD) { best = { npc: a.id }; bestD = d; }
+      // in reach by the smaller of the two (a big near player must not reach someone far back)
+      const reach = Math.min(this.player.height, a.height ?? this.player.height) * REACH;
+      if (d < Math.min(bestD, reach)) { best = { npc: a.id }; bestD = d; }
     }
     for (const [id, h] of Object.entries(this.def.hotspots ?? {})) {
       const d = Phaser.Math.Distance.Between(h.approach[0], h.approach[1], this.player.x, this.player.y);

@@ -108,6 +108,9 @@ export function createExplore(parent, ctx) {
     const s = await ready;
     const { D } = ctx;
     const def = D.scenes[node.painting];
+    // a later walk (e.g. the market) brings its own painting and people
+    await s.loadKeys([def.bg, def.night, ...(node.people ?? []).map((id) => D.npcs[id]?.art?.sprite)].filter(Boolean));
+    sceneCtx.canTalk = (id) => node.tasks.some((t) => t.talk === id) || !!node.idle?.[id];
     s.build(node.painting, { present: node.people ?? [] });
     if (node.start) { s.player.x = node.start[0]; s.player.y = node.start[1]; }
     s.player.face(-1);
@@ -128,7 +131,7 @@ export function createExplore(parent, ctx) {
       s.setTarget(t ? (t.talk ? { npc: t.talk } : { hotspot: t.go }) : null);
       if (t?.quest) onQuest(t.quest);
       const at = t?.talk ? s.actors[t.talk] : t?.go ? { x: allHotspots[t.go].at[0], y: allHotspots[t.go].at[1] } : null;
-      ctx.minimap.setTarget(at ? [(at.x / D.sceneSize.w) * 100, (at.y / D.sceneSize.h) * 100] : null);
+      if (node.minimap !== false) ctx.minimap.setTarget(at ? [(at.x / D.sceneSize.w) * 100, (at.y / D.sceneSize.h) * 100] : null);
     };
 
     sceneCtx.onInteract = async (target) => {
@@ -173,7 +176,7 @@ export function createExplore(parent, ctx) {
     let px = s.player.x, py = s.player.y, heading = 0;
     s.onFrame = () => {
       const p = s.player;
-      if (!p) return;
+      if (!p || node.minimap === false) return; // the mini-map is of the village
       const dx = p.x - px, dy = p.y - py;
       if (Math.hypot(dx, dy) > 0.5) heading = (Math.atan2(dx, -dy) * 180) / Math.PI;
       px = p.x; py = p.y;

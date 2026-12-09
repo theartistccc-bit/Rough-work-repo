@@ -74,22 +74,30 @@
       "action": { "kind": "mash", "button": "Haul", "label": "Net rising…", "color": "#4a90d9", "at": 3.6, "until": 5.6, "perPress": 0.2, "drain": 0.25 },
       "actionEffects": { "success": { "gain": { "fish_tilapia": 3 }, "result": { "fishing": "good haul" } },
                          "fail": { "gain": { "fish_tilapia": 2 }, "result": { "fishing": "small haul" } } },
-      "next": "market"
+      "next": "market_walk"
     },
     "fish_fail": { "type": "clip", "clip": "fish_cast_fail", "at": "creek", "next": "fish_retry" },
     "fish_retry": {
       "type": "choice", "still": "fish_cast_success", "at": "creek",
       "choices": [
         { "label": "Cast again", "next": "fishing" },
-        { "label": "Leave it and go to the market", "next": "market", "effects": { "result": { "fishing": "nothing" } } }
+        { "label": "Leave it and go to the market", "next": "market_walk", "effects": { "result": { "fishing": "nothing" } } }
       ]
+    },
+
+    "market_walk": {
+      "type": "explore", "painting": "market", "time": "midday", "at": "market",
+      "quest": { "title": "Learn to barter", "text": "Trade at Esuk Mba Market" },
+      "banner": { "title": "Esuk Mba Market", "sub": "Goods, labour and favours change hands" },
+      "people": ["affiong", "nkoyo", "ekaette"], "start": [600, 728], "zoom": 1, "minimap": false,
+      "prompt": "Walk to Affiong's stall",
+      "tasks": [{ "talk": "affiong", "conversation": "utin.market", "quest": { "title": "Learn to barter", "text": "Show Affiong your smoked fish" } }],
+      "next": "market"
     },
 
     "market": {
       "type": "choice", "still": "market_trade_success", "time": "midday", "at": "market",
       "quest": { "title": "Learn to barter", "text": "Trade at Esuk Mba Market" },
-      "banner": { "title": "Esuk Mba Market", "sub": "Goods, labour and favours change hands" },
-      "say": ["utin.affiong.hello"],
       "choices": [
         { "label": "Offer 1 smoked fish", "barter": { "trader": "affiong", "offer": { "fish_smoked": 1 }, "ask": { "yam": 2 } }, "next": "market_ok", "refused": "market_no" },
         { "label": "Keep your fish and walk on", "next": "hair" }

@@ -1190,6 +1190,7 @@
         "setFlag": "arrived"
       }
     },
+    "utin.market": { "lines": ["utin.affiong.hello"] },
     "utin.mother": {
       "lines": [
         "utin.ekanem.1",
