@@ -65,13 +65,13 @@
       "quest": { "title": "Feed yourself", "text": "Catch fish for dinner" },
       "prompt": "Tap Cast when the marker is in the green",
       "button": "Cast",
-      "qte": { "kind": "timing", "speed": 0.75, "zone": [0.44, 0.62], "attempts": 2, "timeLimit": 12 },
+      "qte": { "kind": "timing", "speed": 0.6, "zone": [0.38, 0.66], "attempts": 3, "timeLimit": 20 },
       "success": "fish_haul", "fail": "fish_fail"
     },
     "fish_haul": {
       "type": "clip", "clip": "fish_cast_success", "at": "creek",
       "prompt": "Haul! Tap fast to pull the net in",
-      "action": { "kind": "mash", "button": "Haul", "label": "Net rising…", "color": "#4a90d9", "at": 3.6, "until": 5.6, "perPress": 0.2, "drain": 0.25 },
+      "action": { "kind": "mash", "button": "Haul", "label": "Net rising…", "color": "#4a90d9", "at": 3.6, "until": 5.6, "perPress": 0.25, "drain": 0.18 },
       "actionEffects": { "success": { "gain": { "fish_tilapia": 3 }, "result": { "fishing": "good haul" } },
                          "fail": { "gain": { "fish_tilapia": 2 }, "result": { "fishing": "small haul" } } },
       "next": "market"
