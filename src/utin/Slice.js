@@ -215,8 +215,14 @@ export class Slice {
     }
 
     const path = node.path;
+    let stuck = 0;
     await this.every((dt) => {
       const ct = v.currentTime;
+      // a clip that should be playing but sits still (blocked start, slow network): nudge it every second
+      if (act?.kind !== 'hold' && !this.paused && v.paused && !ended && !v.ended) {
+        stuck += dt;
+        if (stuck > 1) { stuck = 0; this.video.tryPlay(v); }
+      } else stuck = 0;
       const dur = spec.to ?? v.duration ?? spec.dur ?? 1;
       if (path) {
         const k = Math.min(1, ct / dur) * (path.length - 1);

@@ -119,6 +119,7 @@ export class VideoLayer {
     v.loop = !!spec.loop && spec.to == null;
     v.muted = this.muted;
     if (Math.abs(v.currentTime - (spec.from ?? 0)) > 0.05) v.currentTime = spec.from ?? 0;
+    v.dataset.auto = autoplay ? '1' : ''; // meant to play: resumed after a pause even if it never started
     if (autoplay && !this.paused) await this.tryPlay(v);
     await VideoLayer.firstFrame(v, autoplay ? 2500 : 600);
     await this.swapTo(v);
@@ -157,8 +158,8 @@ export class VideoLayer {
     this.paused = p;
     const v = this.current;
     if (v?.tagName !== 'VIDEO') return;
-    if (p) { this.wasPlaying = !v.paused; v.pause(); }
-    else if (this.wasPlaying) this.tryPlay(v);
+    if (p) { this.wasPlaying = !v.paused || (v.dataset.auto === '1' && !v.ended); v.pause(); }
+    else if (this.wasPlaying && !v.ended) this.tryPlay(v);
   }
 
   /**
