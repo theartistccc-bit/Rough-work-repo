@@ -56,7 +56,7 @@ describe('barter: value factors', () => {
 
   it('the same goods are worth different amounts to different traders (no universal price list)', () => {
     const toAffiong = tradeValue('fish_tilapia', 1, { ...ctx('affiong'), side: 'offer' });
-    const toNkoyo = tradeValue('fish_tilapia', 1, { ...ctx('nkoyo'), side: 'offer' });
+    const toNkoyo = tradeValue('fish_tilapia', 1, { ...ctx('arit'), side: 'offer' });
     expect(toAffiong).toBeGreaterThan(toNkoyo * 1.5);
   });
 
@@ -110,7 +110,7 @@ describe('barter: willingness and stock', () => {
   it('labour counts as an offer to a trader who wants it, but not to one who refuses it', () => {
     const a = evaluateTrade({ ...ctx('affiong'), offer: { labour: 2 }, ask: { leaves: 1 } });
     expect(a.ok).toBe(true);
-    const n = evaluateTrade({ ...ctx('nkoyo'), offer: { labour: 2 }, ask: { leaves: 1 } });
+    const n = evaluateTrade({ ...ctx('arit'), offer: { labour: 2 }, ask: { leaves: 1 } });
     expect(n.reason).toBe('refuse_item');
   });
 

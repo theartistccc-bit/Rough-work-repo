@@ -80,8 +80,8 @@ describe('Chapter One: The Homecoming', () => {
     expect(r.ok).toBe(true);
     expect(s.quests.status.first_trade).toBe('done');
 
-    // Ini
-    G.talk(s, D, 'ini');
+    // Nkoyo
+    G.talk(s, D, 'nkoyo');
     expect(s.quests.status.moonlight).toBe('active');
 
     // Night: the gathering
@@ -149,11 +149,11 @@ describe('Chapter One: The Homecoming', () => {
     expect(s.inventory.roast_yam).toBe(1);
   });
 
-  it('Ini can refuse a gift while busy weaving', () => {
+  it('Nkoyo can refuse a gift while busy weaving', () => {
     const s = startChapter();
     s.inventory.leaves = 1;
-    s.minutes = 900; // weaving with Ekaete
-    const r = G.gift(s, D, 'ini', 'leaves');
+    s.minutes = 900; // weaving with Ekaette
+    const r = G.gift(s, D, 'nkoyo', 'leaves');
     expect(r).toMatchObject({ ok: false, reason: 'busy' });
     expect(s.inventory.leaves).toBe(1);
   });

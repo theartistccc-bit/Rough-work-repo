@@ -240,6 +240,6 @@ describe('slice rules', () => {
     s = applyEffects(s, V.nodes.fire_talk.choices[0].effects, D).state;
     expect(s.inventory).toMatchObject({ fish_smoked: 1, yam: 2, fish_tilapia: 3 });
     expect(s.results.wrestling).toBe('won');
-    expect(s.relationships.ini).toBeGreaterThan(V.player.relationships.ini);
+    expect(s.relationships.nkoyo).toBeGreaterThan(V.player.relationships.nkoyo);
   });
 });

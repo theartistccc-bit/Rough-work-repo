@@ -65,12 +65,12 @@
     "market_b": {
       "x": 1720,
       "y": 840,
-      "label": "Nkoyo's stall"
+      "label": "Arit's stall"
     },
-    "ini_compound": {
+    "nkoyo_compound": {
       "x": 1260,
       "y": 830,
-      "label": "Ini's family compound"
+      "label": "Nkoyo's family compound"
     },
     "creek": {
       "x": 1330,

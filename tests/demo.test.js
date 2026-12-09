@@ -133,7 +133,7 @@ describe('the presentation demo plays from start to end', () => {
     expect(adapter.seen.scenes.map((s) => s.s)).toEqual(['creek', 'village', 'creek', 'market', 'hair', 'village', 'square']);
     expect(state.flags.fishing_learned).toBe(true);
     expect(state.counters.trades).toBeGreaterThanOrEqual(1);
-    expect(state.relationships.ini).toBeGreaterThan(10);
+    expect(state.relationships.nkoyo).toBeGreaterThan(10);
     expect(state.gathering.attendedDay).toBe(1);
   });
 
@@ -161,12 +161,12 @@ describe('the presentation demo plays from start to end', () => {
   it('who appears in each painting comes from their schedules', () => {
     const state = G.newGame(D);
     state.minutes = 610;
-    expect(presentIn(state, D, D.scenes.market).sort()).toEqual(['affiong', 'ekaete', 'ini']);
+    expect(presentIn(state, D, D.scenes.market).sort()).toEqual(['affiong', 'ekaette', 'nkoyo']);
     state.minutes = 840;
-    expect(presentIn(state, D, D.scenes.hair).sort()).toEqual(['ekaete', 'ini']);
+    expect(presentIn(state, D, D.scenes.hair).sort()).toEqual(['ekaette', 'nkoyo']);
     state.minutes = 1200;
     expect(presentIn(state, D, D.scenes.square)).not.toContain('affiong'); // she has gone home
-    expect(presentIn(state, D, D.scenes.square, { ini: null })).not.toContain('ini');
+    expect(presentIn(state, D, D.scenes.square, { nkoyo: null })).not.toContain('nkoyo');
   });
 
   it('every demo line follows the Efik rule', () => {

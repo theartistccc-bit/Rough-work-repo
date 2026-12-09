@@ -122,7 +122,7 @@ def step_cut():
 
 def step_busts():
     """Head-and-shoulders crops for people without a painted portrait."""
-    for who in ['bassey', 'ekaete', 'player']:
+    for who in ['bassey', 'ekaette', 'player']:
         spr = Image.open(os.path.join(OUT, 'sprites', f'chr_{who}.png'))
         a = np.array(spr)[..., 3]
         h = spr.height

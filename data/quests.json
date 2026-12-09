@@ -3,7 +3,7 @@
     "homecoming": {
       "title": "Chapter One: The Homecoming",
       "endTitle": "He has a home.",
-      "endText": "The roof keeps out the dew. There is food on your hearth. Your mother, the elder, Bassey and Ini know your face again. You are no longer just visiting Obio Utịn.",
+      "endText": "The roof keeps out the dew. There is food on your hearth. Your mother, the elder, Bassey and Nkoyo know your face again. You are no longer just visiting Obio Utịn.",
       "quests": [
         "come_home",
         "follow_uncle",
@@ -16,7 +16,7 @@
         "meet_elder",
         "visit_market",
         "first_trade",
-        "meet_ini",
+        "meet_nkoyo",
         "moonlight"
       ],
       "scripted": {
@@ -181,15 +181,15 @@
       },
       "target": "market_a"
     },
-    "meet_ini": {
-      "title": "Reconnect with Ini",
-      "desc": "Ini fetches water at the creek in the morning. Later she is at the market, then at her family compound.",
+    "meet_nkoyo": {
+      "title": "Reconnect with Nkoyo",
+      "desc": "Nkoyo fetches water at the creek in the morning. Later she is at the market, then at her family compound.",
       "requires": [
         "follow_uncle"
       ],
       "complete": {
         "type": "talk",
-        "npc": "ini"
+        "npc": "nkoyo"
       }
     },
     "moonlight": {
@@ -198,7 +198,7 @@
       "requires": [
         "meet_elder",
         "learn_fishing",
-        "meet_ini"
+        "meet_nkoyo"
       ],
       "complete": {
         "type": "flag",

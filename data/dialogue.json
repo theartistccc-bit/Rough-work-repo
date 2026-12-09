@@ -102,7 +102,7 @@
     "ekanem.idle.2": {
       "speaker": "ekanem",
       "efik": null,
-      "en": "Ini's mother asked about you at the creek. I said nothing. Ask her yourself.",
+      "en": "Nkoyo's mother asked about you at the creek. I said nothing. Ask her yourself.",
       "status": "needs-verification"
     },
     "ekanem.idle.3": {
@@ -272,165 +272,165 @@
       "en": "I have traded enough for one day. Come back tomorrow.",
       "status": "needs-verification"
     },
-    "nkoyo.first.1": {
-      "speaker": "nkoyo",
+    "arit.first.1": {
+      "speaker": "arit",
       "efik": null,
       "en": "Fish? My husband brings me fish every day. I have more than I can smoke.",
       "status": "needs-verification"
     },
-    "nkoyo.first.2": {
-      "speaker": "nkoyo",
+    "arit.first.2": {
+      "speaker": "arit",
       "efik": null,
       "en": "Bring me palm fronds for my mats, or wood for my fire. Then we can talk.",
       "status": "needs-verification"
     },
-    "nkoyo.accept": {
-      "speaker": "nkoyo",
+    "arit.accept": {
+      "speaker": "arit",
       "efik": null,
       "en": "Fair. Take it.",
       "status": "needs-verification"
     },
-    "nkoyo.generous": {
-      "speaker": "nkoyo",
+    "arit.generous": {
+      "speaker": "arit",
       "efik": null,
       "en": "That is more than fair. Thank you.",
       "status": "needs-verification"
     },
-    "nkoyo.short": {
-      "speaker": "nkoyo",
+    "arit.short": {
+      "speaker": "arit",
       "efik": null,
       "en": "Hm. Not enough.",
       "status": "needs-verification"
     },
-    "nkoyo.refuse.item": {
-      "speaker": "nkoyo",
+    "arit.refuse.item": {
+      "speaker": "arit",
       "efik": null,
       "en": "I don't need that today. I need fronds and wood.",
       "status": "needs-verification"
     },
-    "nkoyo.refuse.stock": {
-      "speaker": "nkoyo",
+    "arit.refuse.stock": {
+      "speaker": "arit",
       "efik": null,
       "en": "I don't have that many.",
       "status": "needs-verification"
     },
-    "nkoyo.refuse.closed": {
-      "speaker": "nkoyo",
+    "arit.refuse.closed": {
+      "speaker": "arit",
       "efik": null,
       "en": "I've gone home. Come back tomorrow.",
       "status": "needs-verification"
     },
-    "nkoyo.refuse.tired": {
-      "speaker": "nkoyo",
+    "arit.refuse.tired": {
+      "speaker": "arit",
       "efik": null,
       "en": "Enough trading for today. My back hurts.",
       "status": "needs-verification"
     },
-    "ini.first.1": {
-      "speaker": "ini",
+    "nkoyo.first.1": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "You're Ekanem's son. The one who left.",
       "status": "needs-verification"
     },
-    "ini.first.2": {
+    "nkoyo.first.2": {
       "speaker": "player",
-      "en": "I'm back now. And you're Ini. You used to throw mud at me down at the creek.",
+      "en": "I'm back now. And you're Nkoyo. You used to throw mud at me down at the creek.",
       "player": true,
       "efik": null,
       "status": "needs-verification"
     },
-    "ini.first.3": {
-      "speaker": "ini",
+    "nkoyo.first.3": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "And you used to cry about it. Don't look at me like that, it's true.",
       "status": "needs-verification"
     },
-    "ini.first.4": {
-      "speaker": "ini",
+    "nkoyo.first.4": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "I can't stand here all day. I'm going to be apprenticed to the best hairstylist in Obio Utịn, and that means practising every day.",
       "status": "needs-verification"
     },
-    "ini.first.5": {
-      "speaker": "ini",
+    "nkoyo.first.5": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Maybe I'll see you at the square tonight. Maybe.",
       "status": "needs-verification"
     },
-    "ini.idle.water": {
-      "speaker": "ini",
+    "nkoyo.idle.water": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "The water is cold this morning. Are you going to stand there or help me carry it?",
       "status": "needs-verification"
     },
-    "ini.idle.market": {
-      "speaker": "ini",
+    "nkoyo.idle.market": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "I'm looking at beads for the hairstyles I practise. Not for me. Well. Maybe for me.",
       "status": "needs-verification"
     },
-    "ini.idle.busy": {
-      "speaker": "ini",
+    "nkoyo.idle.busy": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "My hands are full. Talk later.",
       "status": "needs-verification"
     },
-    "ini.idle.home": {
-      "speaker": "ini",
+    "nkoyo.idle.home": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "My mother is calling me. Go on.",
       "status": "needs-verification"
     },
-    "ini.idle.gathering": {
-      "speaker": "ini",
+    "nkoyo.idle.gathering": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "You came. Sit, the story is starting.",
       "status": "needs-verification"
     },
-    "ini.gift.like": {
-      "speaker": "ini",
+    "nkoyo.gift.like": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "For me? ... Thank you. I like this.",
       "status": "needs-verification"
     },
-    "ini.gift.neutral": {
-      "speaker": "ini",
+    "nkoyo.gift.neutral": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Thank you. That's kind.",
       "status": "needs-verification"
     },
-    "ini.gift.dislike": {
-      "speaker": "ini",
+    "nkoyo.gift.dislike": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "What would I want with that? Keep it.",
       "status": "needs-verification"
     },
-    "ini.gift.busy": {
-      "speaker": "ini",
+    "nkoyo.gift.busy": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Not now. Can't you see my hands are full?",
       "status": "needs-verification"
     },
-    "ini.gift.already": {
-      "speaker": "ini",
+    "nkoyo.gift.already": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "One gift a day is enough. People will talk.",
       "status": "needs-verification"
     },
-    "ini.gift.toomuch": {
-      "speaker": "ini",
+    "nkoyo.gift.toomuch": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "We barely know each other again. I can't take something like that from you.",
       "status": "needs-verification"
     },
-    "ekaete.idle.1": {
-      "speaker": "ekaete",
+    "ekaette.idle.1": {
+      "speaker": "ekaette",
       "efik": null,
-      "en": "Ini talks about you more than she admits.",
+      "en": "Nkoyo talks about you more than she admits.",
       "status": "needs-verification"
     },
-    "ekaete.idle.2": {
-      "speaker": "ekaete",
+    "ekaette.idle.2": {
+      "speaker": "ekaette",
       "efik": null,
       "en": "Don't distract her, we are weaving.",
       "status": "needs-verification"
@@ -457,19 +457,19 @@
       "en": "What will you do?",
       "narration": true
     },
-    "gathering.ini.sit": {
+    "gathering.nkoyo.sit": {
       "speaker": "narrator",
-      "en": "Ini moves over on the log to make room for you. For a while you both just watch the fire.",
+      "en": "Nkoyo moves over on the log to make room for you. For a while you both just watch the fire.",
       "narration": true
     },
-    "gathering.ini.friends": {
+    "gathering.nkoyo.friends": {
       "speaker": "narrator",
-      "en": "Ini is laughing with Ekaete and the other girls. She sees you, nods, and goes back to her friends.",
+      "en": "Nkoyo is laughing with Ekaette and the other girls. She sees you, nods, and goes back to her friends.",
       "narration": true
     },
-    "gathering.ini.absent": {
+    "gathering.nkoyo.absent": {
       "speaker": "narrator",
-      "en": "Ini isn't at the fire tonight.",
+      "en": "Nkoyo isn't at the fire tonight.",
       "narration": true
     },
     "gathering.wrestle.watch": {
@@ -730,10 +730,10 @@
       "status": "needs-verification",
       "player": true
     },
-    "demo.p.bassey.ini": {
+    "demo.p.bassey.nkoyo": {
       "speaker": "player",
       "efik": null,
-      "en": "Does Ini still come down to the creek?",
+      "en": "Does Nkoyo still come down to the creek?",
       "status": "needs-verification",
       "player": true
     },
@@ -743,7 +743,7 @@
       "en": "Me, and anyone foolish enough to step into the ring with me. Maybe you?",
       "status": "needs-verification"
     },
-    "demo.bassey.ini": {
+    "demo.bassey.nkoyo": {
       "speaker": "bassey",
       "efik": null,
       "en": "Every morning, for water. She was here before us today. Don't make that face, I saw it.",
@@ -766,72 +766,72 @@
       "en": "Good fish. Tell Bassey I said so. It will make his head even bigger.",
       "status": "needs-verification"
     },
-    "demo.market.ini": {
+    "demo.market.nkoyo": {
       "speaker": "narrator",
       "en": "Someone at the bead stall has been watching you trade.",
       "narration": true
     },
-    "demo.p.ini.gift": {
+    "demo.p.nkoyo.gift": {
       "speaker": "player",
       "efik": null,
       "en": "Offer her a fish from your basket.",
       "status": "needs-verification",
       "player": true
     },
-    "demo.p.ini.beads": {
+    "demo.p.nkoyo.beads": {
       "speaker": "player",
       "efik": null,
       "en": "Are those beads for you?",
       "status": "needs-verification",
       "player": true
     },
-    "demo.ini.compound": {
-      "speaker": "ini",
+    "demo.nkoyo.compound": {
+      "speaker": "nkoyo",
       "efik": null,
-      "en": "Ekaete and I are practising at my mother's compound this afternoon. If you have nothing better to do, you can carry the beads.",
+      "en": "Ekaette and I are practising at my mother's compound this afternoon. If you have nothing better to do, you can carry the beads.",
       "status": "needs-verification"
     },
     "demo.market.leave": {
       "speaker": "narrator",
-      "en": "You carry the beads. Ini does not thank you, but she walks slowly enough for you to keep up.",
+      "en": "You carry the beads. Nkoyo does not thank you, but she walks slowly enough for you to keep up.",
       "narration": true
     },
     "demo.hair.1": {
       "speaker": "narrator",
-      "en": "In the shade of the compound, Ekaete sits very still while Ini works on her hair.",
+      "en": "In the shade of the compound, Ekaette sits very still while Nkoyo works on her hair.",
       "narration": true
     },
-    "demo.ini.hair.ask": {
-      "speaker": "ini",
+    "demo.nkoyo.hair.ask": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Make yourself useful. When I reach back, put the thread in my hand. Not before. Not after.",
       "status": "needs-verification"
     },
-    "demo.ini.braid.smooth": {
-      "speaker": "ini",
+    "demo.nkoyo.braid.smooth": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "...You did that like you've done it before. Have you?",
       "status": "needs-verification"
     },
-    "demo.ini.braid.fine": {
-      "speaker": "ini",
+    "demo.nkoyo.braid.fine": {
+      "speaker": "nkoyo",
       "efik": null,
-      "en": "Not bad. Ekaete, your head is still attached.",
+      "en": "Not bad. Ekaette, your head is still attached.",
       "status": "needs-verification"
     },
-    "demo.ini.braid.clumsy": {
-      "speaker": "ini",
+    "demo.nkoyo.braid.clumsy": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Give me that. No, sit. Watch first.",
       "status": "needs-verification"
     },
     "demo.hair.done": {
       "speaker": "narrator",
-      "en": "Ini ties off the last row and steps back to look.",
+      "en": "Nkoyo ties off the last row and steps back to look.",
       "narration": true
     },
-    "demo.ini.hair.opinion": {
-      "speaker": "ini",
+    "demo.nkoyo.hair.opinion": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Well? Say something.",
       "status": "needs-verification"
@@ -857,28 +857,28 @@
       "status": "needs-verification",
       "player": true
     },
-    "demo.ini.hair.beautiful": {
-      "speaker": "ini",
+    "demo.nkoyo.hair.beautiful": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "You'd say that about a basket of yams. Look properly.",
       "status": "needs-verification"
     },
-    "demo.ini.hair.uneven": {
-      "speaker": "ini",
+    "demo.nkoyo.hair.uneven": {
+      "speaker": "nkoyo",
       "efik": null,
-      "en": "...It does. Ekaete, stop laughing and hold still.",
+      "en": "...It does. Ekaette, stop laughing and hold still.",
       "status": "needs-verification"
     },
-    "demo.ini.hair.dunno": {
-      "speaker": "ini",
+    "demo.nkoyo.hair.dunno": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Then watch, and next time you will know something.",
       "status": "needs-verification"
     },
-    "demo.ini.hair.bye": {
-      "speaker": "ini",
+    "demo.nkoyo.hair.bye": {
+      "speaker": "nkoyo",
       "efik": null,
-      "en": "Ekaete! ...Go on. I'll see you at the square. Maybe.",
+      "en": "Ekaette! ...Go on. I'll see you at the square. Maybe.",
       "status": "needs-verification"
     },
     "demo.night.1": {
@@ -924,52 +924,52 @@
       "en": "Next moon, then. I'll remember.",
       "status": "needs-verification"
     },
-    "demo.p.ini.dream": {
+    "demo.p.nkoyo.dream": {
       "speaker": "player",
       "efik": null,
       "en": "Tell me about the hairstylist you want to learn from.",
       "status": "needs-verification",
       "player": true
     },
-    "demo.p.ini.walk": {
+    "demo.p.nkoyo.walk": {
       "speaker": "player",
       "efik": null,
       "en": "Walk with me down to the creek?",
       "status": "needs-verification",
       "player": true
     },
-    "demo.p.ini.quiet": {
+    "demo.p.nkoyo.quiet": {
       "speaker": "player",
       "efik": null,
       "en": "Say nothing. Watch the fire with her.",
       "status": "needs-verification",
       "player": true
     },
-    "demo.ini.dream.1": {
-      "speaker": "ini",
+    "demo.nkoyo.dream.1": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "She lives two compounds from the creek. She takes one apprentice a year, and never anyone who asks twice.",
       "status": "needs-verification"
     },
-    "demo.ini.dream.2": {
-      "speaker": "ini",
+    "demo.nkoyo.dream.2": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "So I won't ask twice. I'll be so good that she asks me.",
       "status": "needs-verification"
     },
-    "demo.ini.walk.no": {
-      "speaker": "ini",
+    "demo.nkoyo.walk.no": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Not tonight. My mother is watching, and so is yours. Sit with me here instead.",
       "status": "needs-verification"
     },
-    "demo.ini.quiet": {
+    "demo.nkoyo.quiet": {
       "speaker": "narrator",
-      "en": "Neither of you speaks. After a while Ini's shoulder rests against yours, just for a moment.",
+      "en": "Neither of you speaks. After a while Nkoyo's shoulder rests against yours, just for a moment.",
       "narration": true
     },
-    "demo.ini.friends": {
-      "speaker": "ini",
+    "demo.nkoyo.friends": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "I'm sitting with my friends tonight. Don't sulk. There will be other moons.",
       "status": "needs-verification"
@@ -1027,7 +1027,7 @@
     },
     "utin.hair.intro": {
       "speaker": "narrator",
-      "en": "Ekaete is braiding a crest for tonight's contest. She hands you the strands: hold them firm each time she pulls.",
+      "en": "Ekaette is braiding a crest for tonight's contest. She hands you the strands: hold them firm each time she pulls.",
       "narration": true
     },
     "utin.wrestle.intro": {
@@ -1041,44 +1041,44 @@
       "en": "Soft inland hands! Come and train with me at dawn, and we'll see next time.",
       "status": "needs-verification"
     },
-    "utin.ini.fire.1": {
-      "speaker": "ini",
+    "utin.nkoyo.fire.1": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "So the one who went inland came back. Are you staying this time?",
       "status": "needs-verification"
     },
-    "utin.ini.fire.quiet": {
-      "speaker": "ini",
+    "utin.nkoyo.fire.quiet": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Mm. Most people talk too much at the fire. You can sit there.",
       "status": "needs-verification"
     },
-    "utin.ini.fire.boast": {
-      "speaker": "ini",
+    "utin.nkoyo.fire.boast": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Beat him? He has wrestled since he could walk. Train first, then boast.",
       "status": "needs-verification"
     },
-    "utin.ini.gift.like": {
-      "speaker": "ini",
+    "utin.nkoyo.gift.like": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "For me? You remembered. Thank you.",
       "status": "needs-verification"
     },
-    "utin.ini.gift.neutral": {
-      "speaker": "ini",
+    "utin.nkoyo.gift.neutral": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "A yam? My mother will ask who brought it. Thank you, I suppose.",
       "status": "needs-verification"
     },
-    "utin.ini.gift.no": {
-      "speaker": "ini",
+    "utin.nkoyo.gift.no": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "Keep it. Your mother's pot needs it more than mine.",
       "status": "needs-verification"
     },
-    "utin.ini.gift.toomuch": {
-      "speaker": "ini",
+    "utin.nkoyo.gift.toomuch": {
+      "speaker": "nkoyo",
       "efik": null,
       "en": "That is too much. We hardly know each other again yet.",
       "status": "needs-verification"
@@ -1164,21 +1164,21 @@
     },
     "nkoyo_first": {
       "lines": [
-        "nkoyo.first.1",
-        "nkoyo.first.2"
+        "arit.first.1",
+        "arit.first.2"
       ]
     },
     "ini_first": {
       "lines": [
-        "ini.first.1",
-        "ini.first.2",
-        "ini.first.3",
-        "ini.first.4",
-        "ini.first.5"
+        "nkoyo.first.1",
+        "nkoyo.first.2",
+        "nkoyo.first.3",
+        "nkoyo.first.4",
+        "nkoyo.first.5"
       ],
       "effects": {
         "relationship": {
-          "ini": 5
+          "nkoyo": 5
         }
       }
     },
@@ -1238,28 +1238,28 @@
         "affiong.idle.1"
       ]
     },
-    "nkoyo": {
+    "arit": {
       "first": "nkoyo_first",
       "idle": [
-        "nkoyo.first.2"
+        "arit.first.2"
       ]
     },
-    "ini": {
+    "nkoyo": {
       "first": "ini_first",
       "idle": [
-        "ini.idle.home"
+        "nkoyo.idle.home"
       ],
       "byActivity": {
-        "fetching water": "ini.idle.water",
-        "at the market": "ini.idle.market",
-        "weaving with Ekaete": "ini.idle.busy",
-        "at the gathering": "ini.idle.gathering"
+        "fetching water": "nkoyo.idle.water",
+        "at the market": "nkoyo.idle.market",
+        "weaving with Ekaette": "nkoyo.idle.busy",
+        "at the gathering": "nkoyo.idle.gathering"
       }
     },
-    "ekaete": {
+    "ekaette": {
       "idle": [
-        "ekaete.idle.1",
-        "ekaete.idle.2"
+        "ekaette.idle.1",
+        "ekaette.idle.2"
       ]
     },
     "etim": {

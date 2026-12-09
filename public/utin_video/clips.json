@@ -12,7 +12,7 @@
     "wrestle_grapple_loop":  { "file": "video/wrestle_grapple_loop.mp4",  "dur": 3.0,  "loop": true,  "role": "Struggle loop, plays while waiting for player input. Seam already cross-faded." },
     "wrestle_lose":          { "file": "video/wrestle_lose.mp4",          "dur": 6.33, "loop": false, "role": "Bassey lifts and throws the player; Bassey celebrates." },
     "wrestle_win":           { "file": null, "placeholder": true,           "role": "Player throws Bassey. Not made yet." },
-    "ini_fire":              { "file": "video/ini_fire.mp4",              "dur": 7.92, "loop": false, "role": "Ini by the fire turns and smiles (~3.4-6s), looks down shyly ~6.2s." }
+    "ini_fire":              { "file": "video/ini_fire.mp4",              "dur": 7.92, "loop": false, "role": "Nkoyo by the fire turns and smiles (~3.4-6s), looks down shyly ~6.2s." }
   },
   "posters": "posters/<clip>.jpg = first frame of each clip, show while the video loads. posters/title.png = title screen.",
   "hud_reference": "hud_reference/*.jpg = frames from the trailer showing the HUD style to copy."

@@ -66,7 +66,7 @@
       ],
       "refuseReason": "affiong.refuse.item"
     },
-    "nkoyo": {
+    "arit": {
       "stall": "market_b",
       "margin": 1.25,
       "tradesPerDay": 3,
@@ -103,7 +103,7 @@
         "labour",
         "clay"
       ],
-      "refuseReason": "nkoyo.refuse.item",
+      "refuseReason": "arit.refuse.item",
       "_why": "Her household fishes, so she already has fish and values more of it low."
     }
   },

@@ -230,10 +230,10 @@
         "portrait": "por_trader"
       }
     },
-    "nkoyo": {
-      "name": "Nkoyo",
+    "arit": {
+      "name": "Arit",
       "role": "Market trader and mat weaver",
-      "sprite": "npc_nkoyo",
+      "sprite": "npc_arit",
       "look": {
         "wrapper": "#4f6b2a",
         "top": "#4f6b2a",
@@ -277,10 +277,10 @@
         }
       ]
     },
-    "ini": {
-      "name": "Ini",
+    "nkoyo": {
+      "name": "Nkoyo",
       "role": "A young woman of the village",
-      "sprite": "npc_ini",
+      "sprite": "npc_nkoyo",
       "look": {
         "wrapper": "#b43a22",
         "top": "#b43a22",
@@ -298,13 +298,13 @@
         "wood"
       ],
       "busyActivities": [
-        "weaving with Ekaete"
+        "weaving with Ekaette"
       ],
       "schedule": [
         {
           "from": 0,
           "to": 390,
-          "place": "ini_compound",
+          "place": "nkoyo_compound",
           "activity": "sleeping",
           "hidden": true
         },
@@ -323,13 +323,13 @@
         {
           "from": 780,
           "to": 1080,
-          "place": "ini_compound",
-          "activity": "weaving with Ekaete"
+          "place": "nkoyo_compound",
+          "activity": "weaving with Ekaette"
         },
         {
           "from": 1080,
           "to": 1180,
-          "place": "ini_compound",
+          "place": "nkoyo_compound",
           "activity": "helping her mother"
         },
         {
@@ -341,20 +341,20 @@
         {
           "from": 1380,
           "to": 1600,
-          "place": "ini_compound",
+          "place": "nkoyo_compound",
           "activity": "sleeping",
           "hidden": true
         }
       ],
       "art": {
-        "sprite": "chr_ini",
-        "portrait": "por_ini"
+        "sprite": "chr_nkoyo",
+        "portrait": "por_nkoyo"
       }
     },
-    "ekaete": {
-      "name": "Ekaete",
-      "role": "Ini's closest friend",
-      "sprite": "npc_ekaete",
+    "ekaette": {
+      "name": "Ekaette",
+      "role": "Nkoyo's closest friend",
+      "sprite": "npc_ekaette",
       "look": {
         "wrapper": "#8a4f9a",
         "top": "#8a4f9a",
@@ -378,8 +378,8 @@
         {
           "from": 780,
           "to": 1080,
-          "place": "ini_compound",
-          "activity": "weaving with Ini"
+          "place": "nkoyo_compound",
+          "activity": "weaving with Nkoyo"
         },
         {
           "from": 1080,
@@ -403,8 +403,8 @@
         }
       ],
       "art": {
-        "sprite": "chr_ekaete",
-        "portrait": "por_ekaete"
+        "sprite": "chr_ekaette",
+        "portrait": "por_ekaette"
       }
     },
     "etim": {
@@ -459,5 +459,5 @@
     "etim": 7,
     "player": 3
   },
-  "_artNote": "'art' names the painted sprite and portrait in assets/manifest.json. People without art (Nkoyo, Etim) are not drawn in painted scenes yet. por_bassey and por_ekaete are cropped from their full-body paintings."
+  "_artNote": "'art' names the painted sprite and portrait in assets/manifest.json. People without art (Arit, Etim) are not drawn in painted scenes yet. por_bassey and por_ekaette are cropped from their full-body paintings."
 }

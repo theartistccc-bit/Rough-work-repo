@@ -112,7 +112,7 @@ describe('the village lives without the player', () => {
     const bassey = D.npcs.bassey;
     expect(whereIs(bassey, 400, D.world.places).place).toBe('dock');
     expect(whereIs(bassey, 1200, D.world.places).place).toBe('square');
-    expect(presentAt(D.npcs, 'square', 1250)).toEqual(expect.arrayContaining(['ini', 'bassey', 'asuquo']));
+    expect(presentAt(D.npcs, 'square', 1250)).toEqual(expect.arrayContaining(['nkoyo', 'bassey', 'asuquo']));
   });
   it('every schedule covers the whole day with no gaps', () => {
     for (const [id, n] of Object.entries(D.npcs)) {
@@ -146,11 +146,11 @@ describe('the village lives without the player', () => {
   });
 });
 
-describe('Ini has agency', () => {
-  const ini = D.npcs.ini;
-  const base = { npc: ini, points: 20, activity: 'fetching water', giftsToday: 0, items: D.items, rules: D.relationships };
+describe('Nkoyo has agency', () => {
+  const nkoyo = D.npcs.nkoyo;
+  const base = { npc: nkoyo, points: 20, activity: 'fetching water', giftsToday: 0, items: D.items, rules: D.relationships };
   it('refuses gifts while busy', () => {
-    expect(offerGift({ ...base, activity: 'weaving with Ekaete', itemId: 'leaves' })).toMatchObject({ accepted: false, reason: 'busy' });
+    expect(offerGift({ ...base, activity: 'weaving with Ekaette', itemId: 'leaves' })).toMatchObject({ accepted: false, reason: 'busy' });
   });
   it('refuses things she dislikes', () => {
     expect(offerGift({ ...base, itemId: 'clay' })).toMatchObject({ accepted: false, reason: 'dislike' });
@@ -187,8 +187,8 @@ describe('dialogue', () => {
     expect(fill('{a} threw {b}', { a: 'Etim', b: 'Bassey' })).toBe('Etim threw Bassey');
   });
   it('first meeting plays the first conversation; later, idle lines by activity', () => {
-    expect(chooseTalk(D.dialogue, 'ini', { talkedBefore: false, activity: 'fetching water' }).conversation).toBe('ini_first');
-    expect(chooseTalk(D.dialogue, 'ini', { talkedBefore: true, activity: 'weaving with Ekaete' }).line).toBe('ini.idle.busy');
+    expect(chooseTalk(D.dialogue, 'nkoyo', { talkedBefore: false, activity: 'fetching water' }).conversation).toBe('ini_first');
+    expect(chooseTalk(D.dialogue, 'nkoyo', { talkedBefore: true, activity: 'weaving with Ekaette' }).line).toBe('nkoyo.idle.busy');
   });
   it('your mother feeds you if you are starving, once a day', () => {
     expect(chooseTalk(D.dialogue, 'ekanem', { talkedBefore: true, hunger: 5, fedToday: false }).conversation).toBe('ekanem_feed');

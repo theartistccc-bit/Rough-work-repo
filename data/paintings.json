@@ -78,14 +78,14 @@
       },
       "people": {
         "ekanem": [468, 458], "okon": [1012, 552], "asuquo": [842, 432], "bassey": [985, 560],
-        "ini": [690, 508], "ekaete": [655, 500], "affiong": [372, 618]
+        "nkoyo": [690, 508], "ekaette": [655, 500], "affiong": [372, 618]
       },
-      "nightPeople": { "ekanem": [630, 492], "okon": [655, 505], "asuquo": [700, 510], "bassey": [815, 482], "ini": [770, 504], "ekaete": [742, 506] },
+      "nightPeople": { "ekanem": [630, 492], "okon": [655, 505], "asuquo": [700, 510], "bassey": [815, 482], "nkoyo": [770, 504], "ekaette": [742, 506] },
       "canoe": { "from": [1330, 330], "to": [1148, 470], "fromScale": 0.16, "toScale": 0.3, "land": [1076, 520] },
       "hotspots": {
         "to_creek": { "at": [1050, 560], "label": "Take the canoe to the creek", "approach": [1040, 560] },
         "to_market": { "at": [318, 556], "label": "Esuk Mba Market", "approach": [352, 614] },
-        "to_hair": { "at": [736, 398], "label": "Ini's family compound", "approach": [736, 412] },
+        "to_hair": { "at": [736, 398], "label": "Nkoyo's family compound", "approach": [736, 412] },
         "to_square": { "at": [712, 500], "label": "The square", "approach": [712, 520] }
       },
       "effects": {
@@ -114,7 +114,7 @@
         "polys": [[[560, 330], [760, 322], [800, 380], [860, 438], [990, 470], [1000, 520], [1120, 580], [1140, 740], [500, 740], [480, 640], [468, 560], [430, 470], [540, 420]]]
       },
       "player": { "at": [760, 735], "face": -1 },
-      "people": { "affiong": [990, 528], "ini": [618, 402], "ekaete": [570, 398] },
+      "people": { "affiong": [990, 528], "nkoyo": [618, 402], "ekaette": [570, 398] },
       "effects": {
         "sway": [{ "poly": [[200, 0], [700, 0], [700, 150], [200, 210]], "amp": 0.5 },
                  { "poly": [[880, 30], [1060, 30], [1060, 120], [880, 120]], "amp": 0.5 }],
@@ -123,9 +123,9 @@
       }
     },
     "hair": {
-      "label": "Ini's family compound",
+      "label": "Nkoyo's family compound",
       "bg": "bg_hair_compound",
-      "places": ["ini_compound"],
+      "places": ["nkoyo_compound"],
       "light": { "tint": "#f4dcc4", "shadow": 0.45 },
       "depth": { "y0": 450, "s0": 0.24, "y1": 750, "s1": 0.74 },
       "walk": {
@@ -134,7 +134,7 @@
                   [[214, 512], [386, 500], [386, 648], [226, 660]]]
       },
       "player": { "at": [1010, 745], "face": -1 },
-      "people": { "ekaete": [420, 640], "ini": [500, 556] },
+      "people": { "ekaette": [420, 640], "nkoyo": [500, 556] },
       "effects": {
         "sway": [{ "poly": [[110, 20], [170, 20], [170, 340], [110, 340]], "amp": 1.2 },
                  { "poly": [[275, 90], [425, 90], [425, 340], [275, 340]], "amp": 1.2 },
@@ -155,7 +155,7 @@
         "holes": [[[540, 500], [600, 478], [780, 478], [846, 504], [826, 566], [700, 586], [556, 566]]]
       },
       "player": { "at": [1180, 600], "face": -1 },
-      "people": { "asuquo": [330, 528], "ekanem": [222, 556], "okon": [430, 506], "ekaete": [1010, 530], "ini": [905, 548], "bassey": [1110, 566] },
+      "people": { "asuquo": [330, 528], "ekanem": [222, 556], "okon": [430, 506], "ekaette": [1010, 530], "nkoyo": [905, 548], "bassey": [1110, 566] },
       "ring": { "me": [650, 606], "them": [735, 606], "watchers": [600, 640] },
       "effects": {
         "sway": [{ "poly": [[140, 0], [360, 0], [360, 200], [140, 200]], "amp": 0.8 },

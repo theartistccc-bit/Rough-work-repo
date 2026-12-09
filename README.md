@@ -40,11 +40,11 @@ Add `?debug` to expose `window.__ofion` for testing.
 
 Arrive by canoe → follow Uncle Okon to the broken family compound → visit your mother (yams, pottage recipe) →
 gather palm fronds, clay and wood → repair roof, walls and door → Bassey teaches fishing → catch your dinner →
-cook it at your hearth and eat → greet Elder Asuquo → visit the market and barter → reconnect with Ini →
+cook it at your hearth and eat → greet Elder Asuquo → visit the market and barter → reconnect with Nkoyo →
 attend the moonlight gathering → "He has a home."
 
 The order is loose: everything after the compound unlocks at once except fishing → dinner, and the gathering
-(which needs the elder, Bassey and Ini).
+(which needs the elder, Bassey and Nkoyo).
 
 ## Layout
 
@@ -63,7 +63,7 @@ The order is loose: everything after the compound unlocks at once except fishing
 ## Open cultural questions (TODO: need a speaker or expert)
 
 - **Efik dialogue:** every NPC line has `efik: null, status: "needs-verification"`. The game shows English and marks each line "Efik line awaiting a speaker".
-- **Names:** Okon, Ekanem, Asuquo, Bassey, Affiong, Nkoyo, Ini, Ekaete and Etim are common Efik/Ibibio names. Please confirm they suit each character's age and role.
+- **Names:** Okon, Ekanem, Asuquo, Bassey, Affiong, Arit, Nkoyo, Ekaette and Etim are common Efik/Ibibio names. Please confirm they suit each character's age and role.
 - **The tortoise tale** at the gathering is told across southern Nigeria. The Efik telling (title, song) needs confirming.
 - **Dish and leaf names:** "Yam and fish pottage" and "Cooking leaves" are plain-English placeholders.
 - **Fish species** for the Calabar creeks and their local names.

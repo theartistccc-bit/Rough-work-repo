@@ -18,7 +18,7 @@ The full world and story are in `docs/DESIGN.md`. Read it before starting any mi
    "Unexplained" is an allowed state. Never use restricted Ekpe/Mgbe signs as decoration or collectibles.
 4. **No modern or colonial items** (no guns, metal roofing, bottles, cloth with modern prints, etc.).
 5. **The village lives without the player.** NPCs follow schedules; NPC competitions resolve on their own.
-6. **Ini and other NPCs have agency.** They can refuse gifts, be busy, or disagree.
+6. **Nkoyo and other NPCs have agency.** They can refuse gifts, be busy, or disagree.
 
 ## Content lives in data, not code
 All content goes in `data/` as JSON so it can be edited without touching code:

@@ -39,10 +39,10 @@
         ]
       },
       {
-        "en": "Ekaete whispers something to Ini, and they both burst out laughing.",
+        "en": "Ekaette whispers something to Nkoyo, and they both burst out laughing.",
         "needs": [
-          "ini",
-          "ekaete"
+          "nkoyo",
+          "ekaette"
         ]
       },
       {
@@ -62,9 +62,9 @@
         "needs": []
       },
       {
-        "en": "Nkoyo complains that someone has been taking fronds from her palms.",
+        "en": "Arit complains that someone has been taking fronds from her palms.",
         "needs": [
-          "nkoyo"
+          "arit"
         ]
       }
     ],
@@ -103,7 +103,7 @@
       "push": 6,
       "opponentPushPerSkill": 0.6
     },
-    "companion": "ini",
+    "companion": "nkoyo",
     "storyteller": "asuquo",
     "closingLine": "asuquo.gathering.end"
   }

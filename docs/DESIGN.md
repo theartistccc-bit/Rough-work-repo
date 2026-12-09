@@ -250,7 +250,7 @@ The village must continue living when the player is not involved.
 
 Romance should emerge naturally from village life.
 
-The player meets Ini, a young woman with her own personality, family, skills, friendships and ambitions.
+The player meets Nkoyo, a young woman with her own personality, family, skills, friendships and ambitions.
 
 She should not exist simply as a reward for the player.
 
@@ -272,7 +272,7 @@ The relationship has stages:
 
 **Strangers → Familiar faces → Friendship → Courtship → Commitment → Marriage**
 
-But Ini has her own agency.
+But Nkoyo has her own agency.
 
 She can be busy. She can reject a gift. She may not like a particular activity. She can disagree with the player. She can have interests of her own.
 
@@ -280,7 +280,7 @@ She can be busy. She can reject a gift. She may not like a particular activity. 
 
 As the relationship develops, special scenes become available.
 
-The player and Ini might:
+The player and Nkoyo might:
 
 - Walk beside the creek under the moon.
 - Sit by a fire listening to stories.
@@ -598,7 +598,7 @@ Another, children playing games.
 
 Another, a special festival.
 
-The player may arrive and find that two NPCs are arguing, a friend is telling a funny story, a rival is showing off, or Ini is sitting beside the fire.
+The player may arrive and find that two NPCs are arguing, a friend is telling a funny story, a rival is showing off, or Nkoyo is sitting beside the fire.
 
 These moments should be unpredictable.
 
@@ -626,7 +626,7 @@ Story milestones:
 - First fishing trip.
 - First market barter.
 - First moonlight gathering.
-- Reconnecting with Ini.
+- Reconnecting with Nkoyo.
 - Discovering an old family object.
 
 The player begins to build a reputation.

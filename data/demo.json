@@ -47,7 +47,7 @@
     { "do": "say", "lines": ["demo.bassey.after"] },
     { "do": "choose", "who": "bassey", "options": [
       { "line": "demo.p.bassey.wrestle", "then": [{ "do": "say", "lines": ["demo.bassey.wrestle"] }] },
-      { "line": "demo.p.bassey.ini", "then": [{ "do": "say", "lines": ["demo.bassey.ini"] }] }
+      { "line": "demo.p.bassey.nkoyo", "then": [{ "do": "say", "lines": ["demo.bassey.nkoyo"] }] }
     ] },
 
     { "do": "scene", "scene": "market", "minutes": 610, "title": "Esuk Mba Market, late morning" },
@@ -55,26 +55,26 @@
     { "do": "objective", "text": "Trade your fish with Affiong", "target": { "npc": "affiong" } },
     { "do": "talk", "npc": "affiong" },
     { "do": "barter", "trader": "affiong", "atLeast": 1, "nudge": ["demo.affiong.nudge"] },
-    { "do": "say", "lines": ["demo.affiong.after", "demo.market.ini"] },
-    { "do": "objective", "text": "Someone is watching from the bead stall", "target": { "npc": "ini" } },
-    { "do": "talk", "npc": "ini" },
-    { "do": "choose", "who": "ini", "options": [
-      { "line": "demo.p.ini.gift", "ifItem": "fish", "then": [{ "do": "gift", "npc": "ini", "item": "any_fish" }] },
-      { "line": "demo.p.ini.beads", "then": [{ "do": "say", "lines": ["ini.idle.market"] }] }
+    { "do": "say", "lines": ["demo.affiong.after", "demo.market.nkoyo"] },
+    { "do": "objective", "text": "Someone is watching from the bead stall", "target": { "npc": "nkoyo" } },
+    { "do": "talk", "npc": "nkoyo" },
+    { "do": "choose", "who": "nkoyo", "options": [
+      { "line": "demo.p.nkoyo.gift", "ifItem": "fish", "then": [{ "do": "gift", "npc": "nkoyo", "item": "any_fish" }] },
+      { "line": "demo.p.nkoyo.beads", "then": [{ "do": "say", "lines": ["nkoyo.idle.market"] }] }
     ] },
-    { "do": "say", "lines": ["demo.ini.compound", "demo.market.leave"] },
+    { "do": "say", "lines": ["demo.nkoyo.compound", "demo.market.leave"] },
 
-    { "do": "scene", "scene": "hair", "minutes": 840, "title": "Ini's family compound, afternoon" },
-    { "do": "say", "lines": ["demo.hair.1", "ekaete.idle.2", "demo.ini.hair.ask"] },
-    { "do": "braid", "relationship": { "smooth": { "ini": 3 }, "fine": { "ini": 2 }, "clumsy": { "ini": 1 } },
-      "then": { "smooth": [{ "do": "say", "lines": ["demo.ini.braid.smooth"] }], "fine": [{ "do": "say", "lines": ["demo.ini.braid.fine"] }], "clumsy": [{ "do": "say", "lines": ["demo.ini.braid.clumsy"] }] } },
+    { "do": "scene", "scene": "hair", "minutes": 840, "title": "Nkoyo's family compound, afternoon" },
+    { "do": "say", "lines": ["demo.hair.1", "ekaette.idle.2", "demo.nkoyo.hair.ask"] },
+    { "do": "braid", "relationship": { "smooth": { "nkoyo": 3 }, "fine": { "nkoyo": 2 }, "clumsy": { "nkoyo": 1 } },
+      "then": { "smooth": [{ "do": "say", "lines": ["demo.nkoyo.braid.smooth"] }], "fine": [{ "do": "say", "lines": ["demo.nkoyo.braid.fine"] }], "clumsy": [{ "do": "say", "lines": ["demo.nkoyo.braid.clumsy"] }] } },
     { "do": "say", "lines": ["demo.hair.done"] },
-    { "do": "choose", "who": "ini", "prompt": "demo.ini.hair.opinion", "options": [
-      { "line": "demo.p.hair.beautiful", "effects": { "relationship": { "ini": 1 } }, "then": [{ "do": "say", "lines": ["demo.ini.hair.beautiful"] }] },
-      { "line": "demo.p.hair.uneven", "effects": { "relationship": { "ini": 3 } }, "then": [{ "do": "say", "lines": ["demo.ini.hair.uneven"] }] },
-      { "line": "demo.p.hair.dunno", "effects": { "relationship": { "ini": 2 } }, "then": [{ "do": "say", "lines": ["demo.ini.hair.dunno"] }] }
+    { "do": "choose", "who": "nkoyo", "prompt": "demo.nkoyo.hair.opinion", "options": [
+      { "line": "demo.p.hair.beautiful", "effects": { "relationship": { "nkoyo": 1 } }, "then": [{ "do": "say", "lines": ["demo.nkoyo.hair.beautiful"] }] },
+      { "line": "demo.p.hair.uneven", "effects": { "relationship": { "nkoyo": 3 } }, "then": [{ "do": "say", "lines": ["demo.nkoyo.hair.uneven"] }] },
+      { "line": "demo.p.hair.dunno", "effects": { "relationship": { "nkoyo": 2 } }, "then": [{ "do": "say", "lines": ["demo.nkoyo.hair.dunno"] }] }
     ] },
-    { "do": "say", "lines": ["ekaete.idle.1", "demo.ini.hair.bye"] },
+    { "do": "say", "lines": ["ekaette.idle.1", "demo.nkoyo.hair.bye"] },
 
     { "do": "scene", "scene": "village", "minutes": 1100, "title": "Evening", "playerAt": "to_hair" },
     { "do": "nightfall", "minutes": 1185 },
@@ -89,14 +89,14 @@
         "ifWon": [{ "do": "say", "lines": ["demo.bassey.lost"] }], "ifLost": [{ "do": "say", "lines": ["demo.bassey.won"] }] }] },
       { "line": "demo.p.wrestle.no", "then": [{ "do": "say", "lines": ["demo.bassey.watch"] }] }
     ] },
-    { "do": "objective", "text": "Find Ini by the fire", "target": { "npc": "ini" } },
+    { "do": "objective", "text": "Find Nkoyo by the fire", "target": { "npc": "nkoyo" } },
     { "do": "companion",
-      "sit": [{ "do": "choose", "who": "ini", "options": [
-        { "line": "demo.p.ini.dream", "effects": { "relationship": { "ini": 3 } }, "then": [{ "do": "say", "lines": ["demo.ini.dream.1", "demo.ini.dream.2"] }] },
-        { "line": "demo.p.ini.walk", "effects": { "relationship": { "ini": 1 } }, "then": [{ "do": "say", "lines": ["demo.ini.walk.no"] }] },
-        { "line": "demo.p.ini.quiet", "effects": { "relationship": { "ini": 2 } }, "then": [{ "do": "say", "lines": ["demo.ini.quiet"] }] }
+      "sit": [{ "do": "choose", "who": "nkoyo", "options": [
+        { "line": "demo.p.nkoyo.dream", "effects": { "relationship": { "nkoyo": 3 } }, "then": [{ "do": "say", "lines": ["demo.nkoyo.dream.1", "demo.nkoyo.dream.2"] }] },
+        { "line": "demo.p.nkoyo.walk", "effects": { "relationship": { "nkoyo": 1 } }, "then": [{ "do": "say", "lines": ["demo.nkoyo.walk.no"] }] },
+        { "line": "demo.p.nkoyo.quiet", "effects": { "relationship": { "nkoyo": 2 } }, "then": [{ "do": "say", "lines": ["demo.nkoyo.quiet"] }] }
       ] }],
-      "friends": [{ "do": "say", "lines": ["demo.ini.friends"] }],
+      "friends": [{ "do": "say", "lines": ["demo.nkoyo.friends"] }],
       "absent": []
     },
     { "do": "say", "lines": ["asuquo.gathering.end", "demo.end.1"] },

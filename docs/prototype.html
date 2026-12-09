@@ -58,7 +58,7 @@ button.on{background:var(--accent);color:#2a1a0d}
 <body>
 <div class="wrap">
 <h1>Utịn: a village on the Calabar coast</h1>
-<p class="sub">A small playable test of the daily-life game. Fish to eat, tap palm wine, trade at the market, court Ini, and enter the hairstyle contest on festival days.</p>
+<p class="sub">A small playable test of the daily-life game. Fish to eat, tap palm wine, trade at the market, court Nkoyo, and enter the hairstyle contest on festival days.</p>
 <div class="box">
   <div class="stage"><canvas id="cv" width="960" height="540"></canvas><div id="modal" hidden></div></div>
   <div class="hud" id="hud"></div>
@@ -88,14 +88,14 @@ const huts=[{x:330,y:200},{x:480,y:140},{x:615,y:215}];
 const festival=()=>S.day%3===1;
 const night=()=>S.t>=0.72;
 const log=m=>{logEl.textContent=m};
-const ini=()=>night()?{x:790,y:250}:{x:665,y:390};
-function spots(){const i=ini();return[
+const nkoyo=()=>night()?{x:790,y:250}:{x:665,y:390};
+function spots(){const i=nkoyo();return[
  {id:'dock',x:530,y:432,label:'Fish'},
  ...palms.map((p,k)=>({id:'palm',k,x:p.x+30,y:p.y+52,label:S.tapped[k]?'Palm (tapped today)':'Tap palm wine'})),
  {id:'home',x:330,y:228,label:'Your hut'},
  {id:'market',x:735,y:350,label:'Market'},
  {id:'square',x:840,y:205,label:night()?'Moonlight play':'Village square'},
- {id:'ini',x:i.x,y:i.y,label:'Talk to Ini'}]}
+ {id:'nkoyo',x:i.x,y:i.y,label:'Talk to Nkoyo'}]}
 
 /* ---------- drawing ---------- */
 function person(px,py,wrap,hair,bob){
@@ -158,7 +158,7 @@ function draw(){
  palms.forEach((p,k)=>list.push([p.y+50,()=>palm(p,k)]));
  huts.forEach(h=>list.push([h.y,()=>hut(h)]));
  list.push([328,market]);list.push([186,fire]);
- const i=ini();list.push([i.y,()=>person(i.x,i.y,'#b43a22','crown',Math.sin(time*2)*.6)]);
+ const i=nkoyo();list.push([i.y,()=>person(i.x,i.y,'#b43a22','crown',Math.sin(time*2)*.6)]);
  if(night()){[[800,215,'#2b3f8c','bun'],[885,212,'#4f6b2a',''],[870,240,'#7a1f1f','crown']].forEach(v=>list.push([v[1],()=>person(v[0],v[1],v[2],v[3],0)]))}
  else{list.push([372,()=>person(770,372,'#4f6b2a','bun',0)]);list.push([300,()=>person(590,300,'#7a1f1f','',0)])}
  list.push([P.y,()=>person(P.x,P.y,'#2b3f8c','',Math.abs(Math.sin(P.step))*2)]);
@@ -171,7 +171,7 @@ function draw(){
 
 /* ---------- hud ---------- */
 function hud(){const ph=S.t<0.6?'Day':S.t<0.72?'Evening':'Night';
- hudEl.innerHTML=`<span>Day ${S.day}${festival()?' · Festival':''}</span><span>${ph}</span><span>Hunger <i class="meter"><i style="width:${S.hunger}%"></i></i></span><span>Fish ${S.fish}</span><span>Yam ${S.yam}</span><span>Palm wine ${S.wine}</span><span>Beads ${S.beads}</span><span>Respect ${S.respect}</span><span>Ini ${'♥'.repeat(S.love)}${'♡'.repeat(Math.max(0,5-S.love))}</span>`}
+ hudEl.innerHTML=`<span>Day ${S.day}${festival()?' · Festival':''}</span><span>${ph}</span><span>Hunger <i class="meter"><i style="width:${S.hunger}%"></i></i></span><span>Fish ${S.fish}</span><span>Yam ${S.yam}</span><span>Palm wine ${S.wine}</span><span>Beads ${S.beads}</span><span>Respect ${S.respect}</span><span>Nkoyo ${'♥'.repeat(S.love)}${'♡'.repeat(Math.max(0,5-S.love))}</span>`}
 
 /* ---------- modal + mini-games ---------- */
 function open(title,body){S.mode='modal';M.innerHTML=`<div class="card"><h2>${title}</h2>${body}</div>`;M.hidden=false;const b=M.querySelector('button');if(b)b.focus()}
@@ -188,10 +188,10 @@ function tap(k){if(S.tapped[k]){open('Already tapped','<p>This palm gave its win
  mini={type:'climb',p:0,time:6,k}}
 function home(){open('Your hut',`<p>${night()?'The night is deep. Rest until morning.':'Rest, eat, and get ready.'}</p><div class="row"><button data-a="eat" ${S.fish?'':'disabled'}>Eat fish (+30 hunger)</button><button data-a="eaty" ${S.yam?'':'disabled'}>Eat yam (+20 hunger)</button><button data-a="sleep" ${S.t>0.6?'':'disabled'}>Sleep</button><button class="alt" data-a="close">Leave</button></div>`)}
 function marketM(){open('Market',`<p>Trade by barter with the women of the market. Goods for goods.</p><div class="row"><button data-a="fy" ${S.fish?'':'disabled'}>1 fish for 1 yam</button><button data-a="wy" ${S.wine?'':'disabled'}>1 palm wine for 2 yams</button><button data-a="wb" ${S.wine?'':'disabled'}>1 palm wine for 1 bead</button><button data-a="fb" ${S.fish>=2?'':'disabled'}>2 fish for 1 bead</button><button class="alt" data-a="close">Leave</button></div><p>Fish ${S.fish} · Yam ${S.yam} · Palm wine ${S.wine} · Beads ${S.beads}</p>`)}
-const lines=['Ini smiles but keeps her eyes on her basket.','Ini laughs at your joke. "Your palm wine is sweet," she says.','"You were at the dock again," Ini teases. "Did the fish run from you?"','"My mother asks about you," Ini says quietly.','"Find me at the square when the moon is up," Ini whispers.','"Find me at the square when the moon is up," Ini whispers.'];
-function iniM(){open('Ini',`<p>${lines[S.love]}</p><div class="row"><button data-a="gift" ${S.wine&&S.love<5?'':'disabled'}>Give palm wine</button><button class="alt" data-a="close">Leave</button></div>`)}
+const lines=['Nkoyo smiles but keeps her eyes on her basket.','Nkoyo laughs at your joke. "Your palm wine is sweet," she says.','"You were at the dock again," Nkoyo teases. "Did the fish run from you?"','"My mother asks about you," Nkoyo says quietly.','"Find me at the square when the moon is up," Nkoyo whispers.','"Find me at the square when the moon is up," Nkoyo whispers.'];
+function iniM(){open('Nkoyo',`<p>${lines[S.love]}</p><div class="row"><button data-a="gift" ${S.wine&&S.love<5?'':'disabled'}>Give palm wine</button><button class="alt" data-a="close">Leave</button></div>`)}
 function square(){
- if(night()){open('Moonlight play','<p>The fire is lit and the village gathers under the moon.</p><div class="row"><button data-a="tale">Hear a tortoise tale</button><button data-a="wrestle">Wrestle</button>'+(S.love>=4&&!S.courting?'<button data-a="walk">Walk with Ini</button>':'')+'<button class="alt" data-a="close">Leave</button></div>');return}
+ if(night()){open('Moonlight play','<p>The fire is lit and the village gathers under the moon.</p><div class="row"><button data-a="tale">Hear a tortoise tale</button><button data-a="wrestle">Wrestle</button>'+(S.love>=4&&!S.courting?'<button data-a="walk">Walk with Nkoyo</button>':'')+'<button class="alt" data-a="close">Leave</button></div>');return}
  if(festival()&&!S.contestDone){contest();return}
  open('Village square',`<p>${festival()?'The contest is over for today. The square will fill again at night.':'The square is quiet by day. Come back at night for moonlight play, or on a festival day for the contest.'}</p><div class="row"><button data-a="close">OK</button></div>`)}
 
@@ -199,7 +199,7 @@ const OPT={s:[['Threaded crown',30],['Cornrow lines',22],['Sculpted bun',26]],b:
 let sel={s:0,b:0,p:0},braid=[];
 function contest(){const g=(k,t)=>`<p><b>${t}</b></p><div class="row">${OPT[k].map((o,i)=>`<button class="${sel[k]===i?'on':'alt'}" data-a="pick" data-v="${k}${i}">${o[0]}${o[2]?' ('+o[2]+' beads)':''}</button>`).join('')}</div>`;
  const cost=OPT.b[sel.b][2];
- open('Festival hairstyle contest','<p>Style your model, Ekaete, for the judges. Three rivals are waiting.</p>'+g('s','Style')+g('b','Beads')+g('p','Body paint')+`<div class="row"><button data-a="style" ${S.beads>=cost?'':'disabled'}>Start styling</button><button class="alt" data-a="close">Not now</button></div><p>You have ${S.beads} beads.</p>`)}
+ open('Festival hairstyle contest','<p>Style your model, Ekaette, for the judges. Three rivals are waiting.</p>'+g('s','Style')+g('b','Beads')+g('p','Body paint')+`<div class="row"><button data-a="style" ${S.beads>=cost?'':'disabled'}>Start styling</button><button class="alt" data-a="close">Not now</button></div><p>You have ${S.beads} beads.</p>`)}
 function braidRound(){open(`Braiding: step ${braid.length+1} of 3`,'<p>Keep the rows even. Press Act on the green.</p>'+barHTML()+'<div class="row"><button data-a="hit">Braid</button></div>');
  startBar(95,16,(ok,q)=>{braid.push(ok?Math.round(6+4*q):2);braid.length<3?braidRound():results()})}
 function results(){S.contestDone=true;S.beads-=OPT.b[sel.b][2];
@@ -207,7 +207,7 @@ function results(){S.contestDone=true;S.beads-=OPT.b[sel.b][2];
  const r=n=>Math.round(n[0]+Math.random()*(n[1]-n[0]));
  const all=[['You',mine,1],['Mma Arit, the champion',r([68,86])],['Edidiong, the newcomer',r([52,76])],['Eka Affiong, the old master',r([60,82])]].sort((a,b)=>b[1]-a[1]);
  const won=all[0][2];let msg;
- if(won){S.beads+=3;S.yam+=2;S.respect+=3;S.love=Math.min(5,S.love+1);msg='The elder women name you the winner. Gifts of 3 beads and 2 yams, +3 respect, and Ini noticed.'}
+ if(won){S.beads+=3;S.yam+=2;S.respect+=3;S.love=Math.min(5,S.love+1);msg='The elder women name you the winner. Gifts of 3 beads and 2 yams, +3 respect, and Nkoyo noticed.'}
  else{S.respect+=1;msg=`${all[0][0]} wins this time. The crowd still cheered your work. +1 respect.`}
  open(won?'You won the contest!':'The judges have spoken',`<div class="res">${all.map(a=>`<span class="${a[2]?'me':''}">${a[0]}</span><span class="${a[2]?'me':''}">${a[1]}</span>`).join('')}</div><p>${msg}</p><div class="row"><button data-a="close">Back to the village</button></div>`)}
 
@@ -227,7 +227,7 @@ function act(a,v){
  if(a==='style'){braid=[];return braidRound()}
  if(a==='tale')return open('A tale by the fire','<p>Tortoise borrowed a feather from every bird so he could fly with them to a feast in the sky. On the way he named himself "All of you". When the food came, he said it was for "all of you" and ate it himself. The angry birds took back their feathers, and Tortoise fell, cracking his shell. That is why his shell is in pieces.</p><div class="row"><button data-a="close">Back to the fire</button></div>');
  if(a==='wrestle'){open('Wrestling under the moon','<p>Press Act fast to push Bassey out of the ring.</p><div class="bar"><div class="fill" style="width:50%"></div></div><div class="row"><button data-a="hit">Push!</button></div>');mini={type:'wrestle',me:50};return}
- if(a==='walk'){S.courting=true;S.respect++;return open('Under the moon','<p>You walk with Ini along the creek while the drums sound behind you. By the end of the night it is settled: you will visit her family with palm wine. The courtship has begun.</p><div class="row"><button data-a="close">Back to the village</button></div>')}}
+ if(a==='walk'){S.courting=true;S.respect++;return open('Under the moon','<p>You walk with Nkoyo along the creek while the drums sound behind you. By the end of the night it is settled: you will visit her family with palm wine. The courtship has begun.</p><div class="row"><button data-a="close">Back to the village</button></div>')}}
 function hit(){if(!mini)return;
  if(mini.type==='bar'){const m=mini,ok=m.pos>=m.a&&m.pos<=m.b,q=1-Math.abs(m.pos-(m.a+m.b)/2)/((m.b-m.a)/2);mini=null;m.done(ok,Math.max(0,q))}
  else if(mini.type==='climb')mini.p+=9;
@@ -235,7 +235,7 @@ function hit(){if(!mini)return;
 M.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a,b.dataset.v)});
 
 function interact(){if(S.mode!=='walk'||!near)return;
- ({dock:fish,palm:()=>tap(near.k),home,market:marketM,square,ini:iniM})[near.id]()}
+ ({dock:fish,palm:()=>tap(near.k),home,market:marketM,square,nkoyo:iniM})[near.id]()}
 
 /* ---------- input ---------- */
 const map={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
