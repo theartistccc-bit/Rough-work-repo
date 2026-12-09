@@ -161,5 +161,39 @@ export class VideoLayer {
     else if (this.wasPlaying) this.tryPlay(v);
   }
 
+  /**
+   * A painted person stood into the clip (clips drawn without him). at/h are in the clip's own pixels
+   * (size), so he stays on the same spot of the picture however the screen crops it (object-fit: cover).
+   * light(k) dims him with the clip, k 0..1 through it.
+   */
+  figure({ src, at, h, size = [1280, 720], light = [[1, 1], [0.45, 0.8]], warm }) {
+    const box = document.createElement('div');
+    box.className = 'u-figure';
+    box.innerHTML = '<i></i><img alt="">';
+    const img = box.querySelector('img');
+    img.src = src;
+    this.el.append(box);
+    const place = () => {
+      const W = this.el.clientWidth, H = this.el.clientHeight;
+      const c = Math.max(W / size[0], H / size[1]);
+      const ox = (W - size[0] * c) / 2, oy = (H - size[1] * c) / 2;
+      const hp = h * c;
+      box.style.height = `${hp}px`;
+      box.style.left = `${ox + at[0] * c}px`;
+      box.style.top = `${oy + at[1] * c - hp}px`;
+    };
+    place();
+    addEventListener('resize', place);
+    const set = (k) => {
+      const t = Math.max(0, Math.min(1, k));
+      const b = light[0][0] + (light[1][0] - light[0][0]) * t;
+      const sat = light[0][1] + (light[1][1] - light[0][1]) * t;
+      const glow = warm ? ` drop-shadow(${warm} 0 0 ${(t * 3).toFixed(1)}px)` : '';
+      img.style.filter = `brightness(${b.toFixed(3)}) saturate(${sat.toFixed(3)})${glow}`;
+    };
+    set(0);
+    return { light: set, remove: () => { removeEventListener('resize', place); box.remove(); } };
+  }
+
   get video0() { return this.current?.tagName === 'VIDEO' ? this.current : null; }
 }

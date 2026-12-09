@@ -30,6 +30,9 @@ body:not(.classic) #game, body:not(.classic) #ui { display: none; }
 
 /* ---------- layers ---------- */
 .u-video { position: absolute; inset: 0; background: #120b07; }
+.u-figure { position: absolute; z-index: 2; pointer-events: none; transform: translateX(-50%); aspect-ratio: 218 / 707; }
+.u-figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.u-figure i { position: absolute; left: -15%; right: -15%; bottom: -3%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,10,5,.55), transparent); }
 .u-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
 .u-clip.top { opacity: 1; }
 .u-canvas { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }

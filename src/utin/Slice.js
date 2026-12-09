@@ -176,6 +176,8 @@ export class Slice {
     }
     const handle = await this.video.play(spec, { autoplay: act?.kind !== 'hold' });
     const v = handle.video;
+    // a clip painted without him can have him stood into it
+    const fig = node.figure ? this.video.figure({ ...node.figure, src: node.figure.src ?? 'sprites/chr_player.webp' }) : null;
     let ended = false;
     handle.ended.then(() => { ended = true; });
 
@@ -219,6 +221,7 @@ export class Slice {
       if (q) { q.update(dt, ct); this.qteView.update(); }
       if (gauge) { gauge.value = Math.max(0.1, gauge.value - gauge.drain * dt); this.hud.setGauge(gauge); }
       if (act?.kind === 'hold') this.hud.setRing(ct / dur);
+      fig?.light(ct / dur);
       if (act?.kind === 'mash') {
         if (!mash && ct >= act.at) {
           mash = createQte({ ...act, kind: 'mash', timeLimit: act.until - act.at });
@@ -242,6 +245,7 @@ export class Slice {
       return ended;
     });
     offs.forEach((f) => f());
+    fig?.remove();
     this.hud.actBtn.classList.remove('holding');
     if (q) { q.close(); result = q.status; this.qteView.hide(); }
     if (act?.kind === 'mash' && !result) result = 'fail';

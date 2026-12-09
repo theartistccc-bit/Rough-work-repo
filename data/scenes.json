@@ -115,6 +115,7 @@
       "type": "clip", "clip": "nightfall", "time": "dusk", "at": "square",
       "quest": { "title": "Festival contest", "text": "Ekaete's crest is ready for the evening", "done": true },
       "prompt": "Hold Rest · time passes until nightfall",
+      "figure": { "at": [575, 478], "h": 66, "light": [[0.92, 0.85], [0.55, 0.7]], "warm": "rgba(255,150,60,0.55)" },
       "action": { "kind": "hold", "button": "Rest" },
       "hunger": -10,
       "next": "wrestle_1"
