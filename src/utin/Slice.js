@@ -177,7 +177,12 @@ export class Slice {
     const handle = await this.video.play(spec, { autoplay: act?.kind !== 'hold' });
     const v = handle.video;
     // a clip painted without him can have him stood into it
-    const fig = node.figure ? this.video.figure({ ...node.figure, src: node.figure.src ?? 'sprites/chr_player.webp' }) : null;
+    const fig = node.figure ? this.video.figure({ src: 'sprites/chr_player.webp', strip: 'sprites/chr_player_walk_side.webp', ...node.figure }) : null;
+    if (fig && node.figure.walk) {
+      // he walks off (e.g. home to rest) before the clip's action starts
+      await fig.walk(node.figure.walk.path, node.figure.walk);
+      fig.remove();
+    }
     let ended = false;
     handle.ended.then(() => { ended = true; });
 
