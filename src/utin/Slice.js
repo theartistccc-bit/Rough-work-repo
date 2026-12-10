@@ -378,8 +378,8 @@ export class Slice {
     const h = node.hearts ? heartsFor(this.state.relationships[node.hearts] ?? 0, this.V.hearts) : null;
     s.hidden = false;
     s.className = 'u-screen end';
-    s.innerHTML = `<div class="u-endcard"><h1>${esc(node.title)}</h1>${node.titleEn ? `<p class="en">${esc(node.titleEn)}</p>` : ''}<p>${esc(node.text)}</p>
-      <div class="cols"><div><h3>Your bag</h3><ul>${inv}</ul></div>
+    s.innerHTML = `<div class="u-endcard"><h1>${esc(node.title)}</h1>${node.titleEn ? `<p class="en">${esc(node.titleEn)}</p>` : ''}<p>${esc(node.text)}</p>${node.textEn ? `<p class="en">${esc(node.textEn)}</p>` : ''}
+      <div class="cols"><div><h3>${esc(node.bag || 'Your bag')}${node.bagEn ? ` <small>${esc(node.bagEn)}</small>` : ''}</h3><ul>${inv}</ul></div>
       ${h != null ? `<div><h3>${esc(this.D.npcs[node.hearts].name)}</h3><p class="hs">${'♥'.repeat(Math.floor(h))}${h % 1 ? '♡' : ''}</p></div>` : ''}</div>
       <button class="u-begin" type="button">${esc(node.again)}${node.againEn ? ` <small>${esc(node.againEn)}</small>` : ''}</button></div>`;
     await new Promise((r) => s.querySelector('.u-begin').addEventListener('click', r, { once: true }));
