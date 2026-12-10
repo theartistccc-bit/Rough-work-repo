@@ -45,7 +45,7 @@ describe('scene graph structure', () => {
     }
     expect(order).toEqual([
       'title', 'intro', 'arrival', 'village', 'fishing', 'fish_haul', 'market', 'market_ok',
-      'hair', 'nightfall', 'wrestle_1', 'wrestle_2', 'wrestle_win', 'ini_fire', 'fire_talk', 'end',
+      'hair', 'nightfall', 'wrestle_1', 'wrestle_2', 'wrestle_win', 'end',
     ]);
   });
 
@@ -211,17 +211,15 @@ describe('slice rules', () => {
 
   it('a gift needs the item, and she decides', () => {
     let s = newSliceState(V, D);
-    const gift = V.nodes.fire_talk.choices.find((c) => c.gift);
+    const gift = { gift: { npc: 'nkoyo', item: 'yam' } }; // the fire scene with Nkoyo is out of the slice for now
     expect(choiceAvailable(s, gift)).toBe(false); // no yam yet
     s = applyEffects(s, { gain: { yam: 2 } }, D).state;
     expect(choiceAvailable(s, gift)).toBe(true);
     const r1 = tryGift(s, gift.gift, D);
     expect(r1.accepted).toBe(true);
-    expect(gift.replies[r1.reason]).toBeDefined();
     const r2 = tryGift(r1.state, gift.gift, D); // a second gift the same day
     expect(r2.accepted).toBe(false);
     expect(r2.reason).toBe('already');
-    expect(gift.replies[r2.reason]).toBeDefined();
   });
 
   it('hearts are points in halves, capped', () => {
@@ -232,14 +230,12 @@ describe('slice rules', () => {
     expect(heartsFor(1000, h)).toBe(h.max);
   });
 
-  it('a whole run on the success path ends with fish traded, yams in the bag and a warmer friendship', () => {
+  it('a whole run on the success path ends with fish traded and yams in the bag', () => {
     let s = newSliceState(V, D);
     s = applyEffects(s, V.nodes.fish_haul.actionEffects.success, D).state;
     s = tryBarter(s, V.nodes.market.choices[0].barter, D, V.season).state;
     s = applyEffects(s, V.nodes.wrestle_win.effects, D).state;
-    s = applyEffects(s, V.nodes.fire_talk.choices[0].effects, D).state;
     expect(s.inventory).toMatchObject({ fish_smoked: 1, yam: 2, fish_tilapia: 3 });
     expect(s.results.wrestling).toBe('won');
-    expect(s.relationships.nkoyo).toBeGreaterThan(V.player.relationships.nkoyo);
   });
 });

@@ -1007,6 +1007,7 @@
     },
     "utin.ekanem.4": {
       "speaker": "narrator",
+      "voice": "voice/utin.ekanem.4.m4a",
       "en": "Take the path down to the creek.",
       "narration": true
     },
@@ -1033,16 +1034,19 @@
     },
     "utin.hair.intro": {
       "speaker": "narrator",
+      "voice": "voice/utin.hair.intro.m4a",
       "en": "Ekaette is braiding a crest for tonight's contest. She hands you the strands: hold them firm each time she pulls.",
       "narration": true
     },
     "utin.wrestle.intro": {
       "speaker": "narrator",
+      "voice": "voice/utin.wrestle.intro.m4a",
       "en": "Drums call the young men to the square. Bassey steps into the ring and grins at you.",
       "narration": true
     },
     "utin.bassey.win": {
       "speaker": "bassey",
+      "voice": "voice/utin.bassey.win.m4a",
       "efik": null,
       "en": "Soft inland hands! Come and train with me at dawn, and we'll see next time.",
       "status": "needs-verification"

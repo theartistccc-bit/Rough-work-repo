@@ -138,30 +138,11 @@
       "qte": { "kind": "sequence", "steps": ["left", "down", "right", "up"], "timeLimit": 5 },
       "success": "wrestle_win", "fail": "wrestle_lose"
     },
-    "wrestle_win": { "type": "clip", "clip": "wrestle_win", "at": "square", "effects": { "result": { "wrestling": "won" } }, "next": "ini_fire" },
-    "wrestle_lose": { "type": "clip", "clip": "wrestle_lose", "at": "square", "effects": { "result": { "wrestling": "lost" } }, "after": ["utin.bassey.win"], "next": "ini_fire" },
-
-    "ini_fire": {
-      "type": "clip", "clip": "ini_fire", "time": "night", "at": "square",
-      "quest": { "title": "Moonlight gathering", "text": "Sit with Nkoyo by the fire" },
-      "hearts": "nkoyo",
-      "button": "Talk",
-      "next": "fire_talk"
-    },
-    "fire_talk": {
-      "type": "choice", "hold": true, "at": "square", "hearts": "nkoyo", "talkTo": "nkoyo",
-      "say": ["utin.nkoyo.fire.1"],
-      "choices": [
-        { "label": "Sit with her and listen to the fire", "effects": { "relationship": { "nkoyo": 6 } }, "reply": "utin.nkoyo.fire.quiet", "next": "end" },
-        { "label": "Offer her a yam from the market", "gift": { "npc": "nkoyo", "item": "yam" }, "replies": {
-            "like": "utin.nkoyo.gift.like", "neutral": "utin.nkoyo.gift.neutral", "dislike": "utin.nkoyo.gift.no",
-            "busy": "utin.nkoyo.gift.no", "already": "utin.nkoyo.gift.no", "toomuch": "utin.nkoyo.gift.toomuch" }, "next": "end" },
-        { "label": "Tell her you'll beat Bassey next time", "effects": { "relationship": { "nkoyo": -2 } }, "reply": "utin.nkoyo.fire.boast", "next": "end" }
-      ]
-    },
+    "wrestle_win": { "type": "clip", "clip": "wrestle_win", "at": "square", "effects": { "result": { "wrestling": "won" } }, "next": "end" },
+    "wrestle_lose": { "type": "clip", "clip": "wrestle_lose", "at": "square", "effects": { "result": { "wrestling": "lost" } }, "after": ["utin.bassey.win"], "next": "end" },
 
     "end": {
-      "type": "end", "hearts": "nkoyo",
+      "type": "end",
       "title": "End of the slice",
       "text": "Day one in Obio Utịn is over. More of the village is coming.",
       "again": "Play again"
