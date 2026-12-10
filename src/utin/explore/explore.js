@@ -131,16 +131,66 @@ export function createExplore(parent, ctx) {
       ctx.minimap.setTarget(at ? [(at.x / D.sceneSize.w) * 100, (at.y / D.sceneSize.h) * 100] : null);
     };
 
+    // Walk to her side and turn to face her before speaking (it is rude to talk past someone).
+    const faceUp = async (target) => {
+      const a = s.actors[target.npc], p = s.player;
+      if (!a || !p) return;
+      const spot = s.approachFor(target);
+      if (Math.hypot(p.x - spot[0], p.y - spot[1]) > p.height * 0.08) await s.goTo(spot);
+      p.stop?.();
+      p.faceTowards(a.x);
+      a.faceTowards(p.x);
+    };
+
+    // Ground arrow from the player toward a place, shown until he gets there.
+    let guide = null;
+    const showGuide = (hotspot) => {
+      const h = allHotspots[hotspot];
+      if (!h) return;
+      if (!guide) {
+        const g = s.add.graphics().setDepth(9500);
+        g.fillStyle(0xffc46b, 1).lineStyle(3, 0x3a240f, 0.9);
+        const pts = [[34, 0], [6, -20], [6, -8], [-26, -8], [-26, 8], [6, 8], [6, 20]].map(([x, y]) => ({ x, y }));
+        g.fillPoints(pts, true); g.strokePoints(pts, true);
+        guide = { g, at: h.at };
+      }
+      guide.at = h.at;
+      s.def = { ...def, hotspots: { [hotspot]: h } };
+      s.setTarget({ hotspot });
+      ctx.minimap.setTarget([(h.at[0] / D.sceneSize.w) * 100, (h.at[1] / D.sceneSize.h) * 100]);
+      ctx.minimap.blink();
+    };
+    const hideGuide = () => { guide?.g.destroy(); guide = null; };
+    const drawGuide = () => {
+      const p = s.player;
+      if (!guide || !p) return;
+      const dx = guide.at[0] - p.x, dy = guide.at[1] - p.y, d = Math.hypot(dx, dy);
+      if (d < p.height * 0.6) { guide.g.setVisible(false); return; }
+      const ux = dx / d, uy = dy / d, t = s.time.now / 1000;
+      const r = p.height * (0.75 + 0.1 * Math.sin(t * 5));
+      guide.g.setVisible(true)
+        .setPosition(p.x + ux * r, p.y - p.height * 0.05 + uy * r * 0.6)
+        .setRotation(Math.atan2(uy * 0.6, ux))
+        .setScale(p.height / 55, (p.height / 55) * 0.6)
+        .setAlpha(0.75 + 0.25 * Math.sin(t * 5));
+    };
+
     sceneCtx.onInteract = async (target) => {
       const t = node.tasks[taskIndex];
       s.controls = false;
       if (target.npc) {
+        await faceUp(target);
         if (t?.talk === target.npc) {
-          await ctx.talk.lines(D.dialogue.conversations[t.conversation].lines);
+          const nextGo = node.tasks[taskIndex + 1]?.go;
+          await ctx.talk.lines(D.dialogue.conversations[t.conversation].lines, (id) => {
+            // the narrator pointing the way: arrow on the ground, target on the map, map blinks
+            if (nextGo && D.dialogue.lines[id]?.narration) showGuide(nextGo);
+          });
           taskIndex += 1;
           applyTask();
         } else if (node.idle?.[target.npc]) await ctx.talk.lines([node.idle[target.npc]]);
       } else if (target.hotspot && t?.go === target.hotspot) {
+        hideGuide();
         taskIndex += 1;
         applyTask();
       }
@@ -178,12 +228,14 @@ export function createExplore(parent, ctx) {
       if (Math.hypot(dx, dy) > 0.5) heading = (Math.atan2(dx, -dy) * 180) / Math.PI;
       px = p.x; py = p.y;
       ctx.minimap.setPlayer([(p.x / D.sceneSize.w) * 100, (p.y / D.sceneSize.h) * 100], heading);
+      drawGuide();
     };
 
     applyTask();
     s.controls = true;
     await done;
     offAct();
+    hideGuide();
     s.onFrame = null;
     sceneCtx.hud.setPrompt = () => {};
     ctx.hud.setTalk(null);

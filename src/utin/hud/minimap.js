@@ -44,6 +44,15 @@ export class Minimap {
     this.player.setAttribute('transform', `translate(${at[0]},${at[1]}) rotate(${heading})`);
   }
 
+  /** Draw the eye to the map for a few seconds. */
+  blink(ms = 3500) {
+    this.el.classList.remove('blink');
+    void this.el.offsetWidth;
+    this.el.classList.add('blink');
+    clearTimeout(this.blinkT);
+    this.blinkT = setTimeout(() => this.el.classList.remove('blink'), ms);
+  }
+
   setTarget(p) {
     const at = typeof p === 'string' ? this.place(p) : p;
     this.target.style.display = at ? '' : 'none';

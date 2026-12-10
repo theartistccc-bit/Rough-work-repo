@@ -48,7 +48,7 @@ export class Talk {
     const l = this.D.dialogue.lines[id];
     if (!l) return Promise.resolve();
     const name = this.speakerName(l.speaker);
-    const pending = !l.narration && l.efik == null;
+    const pending = !l.narration && l.efik == null && !l.voice;
     this.el.className = `u-talkbox${l.narration ? ' narr' : ''}`;
     this.el.innerHTML = `${name ? `<b class="who">${esc(name)}</b>` : ''}
       ${l.efik ? `<p class="efik">${esc(l.efik)}</p>` : ''}
@@ -71,8 +71,8 @@ export class Talk {
     });
   }
 
-  async lines(ids = []) {
-    for (const id of ids) await this.line(id);
+  async lines(ids = [], onLine) {
+    for (const id of ids) { onLine?.(id); await this.line(id); }
     this.close();
   }
 

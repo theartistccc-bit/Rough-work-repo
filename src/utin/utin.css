@@ -91,6 +91,8 @@ body:not(.classic) #game, body:not(.classic) #ui { display: none; }
 .u-small:active { transform: translateY(1px); }
 
 .u-minimap { width: max(78px, calc(var(--u) * 11.5)); height: max(78px, calc(var(--u) * 11.5)); filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)); }
+.u-minimap.blink { animation: u-mapblink 0.7s ease-in-out infinite alternate; transform-origin: 50% 50%; }
+@keyframes u-mapblink { from { transform: scale(1); filter: drop-shadow(0 0 0 rgba(255, 190, 90, 0)); } to { transform: scale(1.22); filter: drop-shadow(0 0 14px rgba(255, 190, 90, 0.95)); } }
 .u-minimap svg { width: 100%; height: 100%; display: block; }
 .u-minimap .land { fill: #2c5a37; }
 .u-minimap .river { fill: #3f86d1; opacity: 0.95; }
@@ -312,5 +314,5 @@ body:not(.classic) #game, body:not(.classic) #ui { display: none; }
 @keyframes u-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
 @keyframes u-turn { 0%, 20% { transform: rotate(0); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) {
-  .u-act.pulse, .u-begin, .u-minimap .target, .u-rotate .phone, .u-talkbox .more { animation: none !important; }
+  .u-act.pulse, .u-begin, .u-minimap .target, .u-minimap.blink, .u-rotate .phone, .u-talkbox .more { animation: none !important; }
 }
