@@ -1019,12 +1019,14 @@
     },
     "utin.affiong.hello": {
       "speaker": "affiong",
+      "voice": "voice/utin.affiong.hello.m4a",
       "efik": null,
       "en": "Fish from the coast road? Let me see what you have.",
       "status": "needs-verification"
     },
     "utin.affiong.accept": {
       "speaker": "affiong",
+      "voice": "voice/utin.affiong.accept.m4a",
       "efik": null,
       "en": "Well smoked. Two yams for it, and tell your mother I said welcome home.",
       "status": "needs-verification"
