@@ -322,3 +322,5 @@ body:not(.classic) #game, body:not(.classic) #ui { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .u-act.pulse, .u-begin, .u-minimap .target, .u-minimap.blink, .u-clip.u-drift, .u-ambient.fire, .u-rotate .phone, .u-talkbox .more { animation: none !important; }
 }
+
+.u-talkbox.locked .more { visibility: hidden; }

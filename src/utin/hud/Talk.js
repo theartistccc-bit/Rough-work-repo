@@ -58,9 +58,21 @@ export class Talk {
     this.el.hidden = false;
     this.open = true;
     this.voice(l);
+    // the narrator is heard out: no tapping past a spoken narrator line until it has finished
+    let locked = !!(l.narration && l.voice);
+    if (locked) {
+      const a = this.audio;
+      this.el.classList.add('locked');
+      const unlock = () => { locked = false; this.el.classList.remove('locked'); clearTimeout(cap); a.removeEventListener('ended', unlock); a.removeEventListener('error', unlock); };
+      const cap = setTimeout(unlock, 25000); // never stuck if the audio stalls
+      a.addEventListener('ended', unlock);
+      a.addEventListener('error', unlock);
+      a.play().catch(unlock); // sound blocked: nothing to wait for
+    }
     return new Promise((resolve) => {
       const t0 = performance.now();
       const done = () => {
+        if (locked) return;
         if (performance.now() - t0 < 250) return; // ignore the press that opened it
         off(); this.el.onclick = null;
         this.stopVoice();
