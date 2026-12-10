@@ -1,0 +1,11 @@
+# Voice recordings
+
+- `raw/` the recordings as received, named by line ID (data/dialogue.json).
+- `clean/` ready for the game: mono, noise reduced, loudness evened to -18 LUFS.
+
+Ekanem's lines were recorded by a roadside, so they are cleaned with:
+
+    ffmpeg -i raw/<id>.aac -ac 1 -af "highpass=f=90,arnndn=m=sh.rnnn:mix=0.9,afftdn=nr=10:nf=-45,loudnorm=I=-18:TP=-2:LRA=9" -ar 44100 -c:a aac -b:a 128k clean/<id>.m4a
+
+`sh.rnnn` is the free "somnolent-hogwash" RNNoise speech model (GregorR/rnnoise-models).
+Clean recordings only need the loudnorm step, so every voice plays at the same level.
