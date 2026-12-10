@@ -285,6 +285,8 @@ body:not(.classic) #game, body:not(.classic) #ui { display: none; }
 .u-endcard h3 { margin: 0 0 4px; color: var(--orange); }
 .u-endcard ul { list-style: none; padding: 0; margin: 0; }
 .u-endcard .hs { color: #ff7a73; font-size: 1.6em; margin: 0; }
+.u-endcard .en { margin: 2px 0 0; font-style: italic; opacity: .8; }
+.u-endcard .u-begin small { opacity: .7; font-size: .75em; }
 .u-endcard .u-begin { position: static; transform: none; }
 
 /* ---------- turn your phone ---------- */

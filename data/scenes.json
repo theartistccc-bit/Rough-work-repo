@@ -143,9 +143,11 @@
 
     "end": {
       "type": "end",
-      "title": "End of the slice",
+      "title": "Mbak Edi Emi",
+      "titleEn": "This is a little part",
       "text": "Day one in Obio Utịn is over. More of the village is coming.",
-      "again": "Play again"
+      "again": "Fiak Bre",
+      "againEn": "Play again"
     }
   }
 }
