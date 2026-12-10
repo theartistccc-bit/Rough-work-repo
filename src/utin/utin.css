@@ -35,6 +35,12 @@ body:not(.classic) #game, body:not(.classic) #ui { display: none; }
 .u-figure i { position: absolute; left: 0; right: 0; bottom: -3%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20,10,5,.55), transparent); }
 .u-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
 .u-clip.top { opacity: 1; }
+.u-clip.u-drift { animation: u-drift 16s ease-in-out infinite alternate; }
+@keyframes u-drift { from { transform: scale(1.0) translate(0, 0); } to { transform: scale(1.075) translate(-1.2%, -0.8%); } }
+.u-ambient { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; opacity: 1; transition: opacity 0.4s; }
+.u-ambient.out { opacity: 0; }
+.u-ambient.fire { background: radial-gradient(ellipse at 70% 85%, rgba(255, 140, 40, 0.16), transparent 60%); animation: u-flicker 2.3s steps(9) infinite alternate; }
+@keyframes u-flicker { 0% { filter: brightness(1); } 30% { filter: brightness(1.35); } 55% { filter: brightness(0.85); } 80% { filter: brightness(1.2); } 100% { filter: brightness(0.95); } }
 .u-canvas { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
 .u-canvas.on { opacity: 1; pointer-events: auto; }
 .u-canvas canvas { display: block; }
@@ -314,5 +320,5 @@ body:not(.classic) #game, body:not(.classic) #ui { display: none; }
 @keyframes u-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
 @keyframes u-turn { 0%, 20% { transform: rotate(0); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0); } }
 @media (prefers-reduced-motion: reduce) {
-  .u-act.pulse, .u-begin, .u-minimap .target, .u-minimap.blink, .u-rotate .phone, .u-talkbox .more { animation: none !important; }
+  .u-act.pulse, .u-begin, .u-minimap .target, .u-minimap.blink, .u-clip.u-drift, .u-ambient.fire, .u-rotate .phone, .u-talkbox .more { animation: none !important; }
 }

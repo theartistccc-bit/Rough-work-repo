@@ -83,9 +83,10 @@ export class Slice {
 
   applyHud(node) {
     const V = this.V;
+    this.video.calm();
     if (node.type === 'title' || node.type === 'end') { this.hud.show(false); return; }
     this.hud.show(true);
-    if (node.time) this.hud.setTime(V.day, V.times[node.time]);
+    if (node.time) { this.hud.setTime(V.day, V.times[node.time]); this.timeOfDay = node.time; }
     if (node.quest) {
       this.hud.setQuest(node.quest);
       this.logQuest(node.quest);
@@ -271,8 +272,17 @@ export class Slice {
       const t = node.actionToasts?.[result];
       if (t) this.hud.toast(t);
     }
-    if (node.after?.length) await this.talk.lines(node.after);
+    if (node.after?.length) {
+      await this.video.alive(this.ambientOf(node), { holdAt: node.holdAt });
+      await this.talk.lines(node.after);
+      this.video.calm();
+    }
     return node.next;
+  }
+
+  /** Embers after dark, dust motes by day (a node can say which with "ambient"). */
+  ambientOf(node) {
+    return node.ambient ?? (['dusk', 'night'].includes(node.time ?? this.timeOfDay) ? 'embers' : 'dust');
   }
 
   async qte(node) {
@@ -314,7 +324,10 @@ export class Slice {
       if (poster) await this.video.still(poster);
     }
     if (node.talkTo) this.hud.setTalk(`Talk · ${this.D.npcs[node.talkTo].name}`);
-    if (node.say?.length) await this.talk.lines(node.say);
+    if (node.say?.length) {
+      await this.video.alive(this.ambientOf(node));
+      await this.talk.lines(node.say);
+    }
     const list = node.choices.map((c) => {
       const ok = choiceAvailable(this.state, c);
       const missing = c.gift?.item ?? Object.keys(c.offer ?? c.barter?.offer ?? {})[0];

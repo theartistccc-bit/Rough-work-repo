@@ -139,7 +139,7 @@
       "success": "wrestle_win", "fail": "wrestle_lose"
     },
     "wrestle_win": { "type": "clip", "clip": "wrestle_win", "at": "square", "effects": { "result": { "wrestling": "won" } }, "next": "end" },
-    "wrestle_lose": { "type": "clip", "clip": "wrestle_lose", "at": "square", "effects": { "result": { "wrestling": "lost" } }, "after": ["utin.bassey.win"], "next": "end" },
+    "wrestle_lose": { "type": "clip", "clip": "wrestle_lose", "at": "square", "effects": { "result": { "wrestling": "lost" } }, "after": ["utin.bassey.win"], "holdAt": 5.0, "next": "end" },
 
     "end": {
       "type": "end",

@@ -153,6 +153,63 @@ export class VideoLayer {
     return img;
   }
 
+  /**
+   * Keep a held picture alive while people talk over it: a slow camera drift, and drifting embers (night,
+   * with a firelight flicker) or dust motes (day). holdAt seeks a video to a sharper frame first.
+   */
+  async alive(kind = 'dust', { holdAt } = {}) {
+    this.calm();
+    const el = this.current;
+    if (!el) return;
+    if (holdAt != null && el.tagName === 'VIDEO' && Math.abs(el.currentTime - holdAt) > 0.05) {
+      el.style.transition = 'opacity 0.15s'; el.style.opacity = '0.4';
+      el.pause(); el.currentTime = holdAt;
+      await new Promise((r) => { el.addEventListener('seeked', r, { once: true }); setTimeout(r, 600); });
+      el.style.opacity = '';
+      setTimeout(() => { el.style.transition = ''; }, 200);
+    }
+    el.classList.add('u-drift');
+    const c = document.createElement('canvas');
+    c.className = 'u-ambient' + (kind === 'embers' ? ' fire' : '');
+    this.el.append(c);
+    const g = c.getContext('2d');
+    const night = kind === 'embers';
+    const N = night ? 46 : 34;
+    let W = 0, H = 0;
+    const fit = () => { W = c.width = Math.round(c.clientWidth * 0.75); H = c.height = Math.round(c.clientHeight * 0.75); };
+    fit();
+    const spawn = (p = {}, fresh = false) => Object.assign(p, {
+      x: Math.random() * W,
+      y: fresh ? Math.random() * H : (night ? H * (0.75 + Math.random() * 0.3) : Math.random() * H),
+      r: night ? 0.8 + Math.random() * 1.8 : 0.7 + Math.random() * 1.6,
+      vx: (Math.random() - 0.5) * (night ? 14 : 6),
+      vy: night ? -(18 + Math.random() * 34) : -(1 + Math.random() * 4),
+      ph: Math.random() * 6.28,
+      life: 0, max: night ? 3 + Math.random() * 4 : 8 + Math.random() * 8,
+    });
+    const ps = Array.from({ length: N }, () => spawn({}, true));
+    let last = performance.now(), raf = 0;
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (c.clientWidth && Math.abs(c.clientWidth * 0.75 - W) > 2) fit();
+      g.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        p.life += dt; p.ph += dt * 2;
+        p.x += (p.vx + Math.sin(p.ph) * (night ? 10 : 4)) * dt; p.y += p.vy * dt;
+        if (p.life > p.max || p.y < -10 || p.x < -10 || p.x > W + 10) spawn(p);
+        const k = Math.min(1, p.life / 0.8, (p.max - p.life) / 1.2);
+        g.globalAlpha = Math.max(0, k) * (night ? 0.55 + 0.45 * Math.sin(p.ph * 3) : 0.35);
+        g.fillStyle = night ? (p.r > 1.8 ? '#ffd27a' : '#ff8a2a') : '#fff3d6';
+        g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fill();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    this.ambientStop = () => { cancelAnimationFrame(raf); c.classList.add('out'); setTimeout(() => c.remove(), 400); el.classList.remove('u-drift'); };
+  }
+
+  calm() { this.ambientStop?.(); this.ambientStop = null; }
+
   /** Pause/resume whatever is on screen (e.g. while the phone is upright). */
   setPaused(p) {
     this.paused = p;
