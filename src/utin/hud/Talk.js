@@ -11,7 +11,32 @@ export class Talk {
     this.el.hidden = true;
     parent.append(this.el);
     this.open = false;
+    // recorded voices: one element, so a new line always cuts the last one off
+    this.audio = new Audio();
+    this.audio.preload = 'auto';
   }
+
+  /** Call inside the first tap (phones only allow sound that a gesture started). */
+  unlockVoice() {
+    const first = Object.values(this.D.dialogue.lines).find((l) => l.voice);
+    if (!first) return;
+    const a = this.audio;
+    a.muted = true;
+    a.src = first.voice;
+    a.play().then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; });
+  }
+
+  voice(l) {
+    const a = this.audio;
+    a.pause();
+    if (!l?.voice) return;
+    a.muted = false;
+    a.src = l.voice;
+    a.currentTime = 0;
+    a.play().catch(() => { /* no sound allowed yet: the subtitle still shows */ });
+  }
+
+  stopVoice() { this.audio.pause(); }
 
   speakerName(id) {
     if (!id || id === 'narrator' || id === 'player') return null;
@@ -32,11 +57,13 @@ export class Talk {
       <i class="more">▸</i>`;
     this.el.hidden = false;
     this.open = true;
+    this.voice(l);
     return new Promise((resolve) => {
       const t0 = performance.now();
       const done = () => {
         if (performance.now() - t0 < 250) return; // ignore the press that opened it
         off(); this.el.onclick = null;
+        this.stopVoice();
         resolve();
       };
       const off = this.input.on('action', (phase) => { if (phase === 'down') done(); });

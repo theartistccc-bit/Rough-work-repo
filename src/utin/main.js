@@ -71,7 +71,7 @@ export function startUtin() {
 
   // pause when the tab is hidden
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) slice.setPaused(true);
+    if (document.hidden) { slice.setPaused(true); talk.stopVoice(); }
     else if (!slice.gateUp && !slice.panelEl) slice.setPaused(false);
   });
 

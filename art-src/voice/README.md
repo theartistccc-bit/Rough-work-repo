@@ -9,3 +9,5 @@ Ekanem's lines were recorded by a roadside, so they are cleaned with:
 
 `sh.rnnn` is the free "somnolent-hogwash" RNNoise speech model (GregorR/rnnoise-models).
 Clean recordings only need the loudnorm step, so every voice plays at the same level.
+
+In the game: copy a clean file to `assets/voice/<id>.m4a` and add `"voice": "voice/<id>.m4a"` to that line in data/dialogue.json.

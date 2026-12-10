@@ -134,6 +134,7 @@ export class Slice {
         off();
         // unlock sound on this tap: play the first clip's element unmuted for an instant (iOS needs the gesture)
         this.video.setMuted(false);
+        this.talk.unlockVoice();
         const v = this.video.video(first.src, first.poster);
         v.play().then(() => { v.pause(); v.currentTime = 0; }).catch(() => {});
         if (matchMedia('(pointer: coarse)').matches) {

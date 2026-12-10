@@ -986,18 +986,21 @@
     },
     "utin.ekanem.1": {
       "speaker": "ekanem",
+      "voice": "voice/utin.ekanem.1.m4a",
       "efik": null,
       "en": "My son! The river has given you back to me. Come here, let me look at you.",
       "status": "needs-verification"
     },
     "utin.ekanem.2": {
       "speaker": "ekanem",
+      "voice": "voice/utin.ekanem.2.m4a",
       "efik": null,
       "en": "You brought smoked fish from inland? Good. Take some to Esuk Mba Market; yams are what this house needs.",
       "status": "needs-verification"
     },
     "utin.ekanem.3": {
       "speaker": "ekanem",
+      "voice": "voice/utin.ekanem.3.m4a",
       "efik": null,
       "en": "But first, the creek is full this season. Go down and catch something fresh for tonight.",
       "status": "needs-verification"
@@ -1009,6 +1012,7 @@
     },
     "utin.ekanem.idle": {
       "speaker": "ekanem",
+      "voice": "voice/utin.ekanem.idle.m4a",
       "efik": null,
       "en": "Time does not wait for you.",
       "status": "needs-verification"
