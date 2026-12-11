@@ -11,3 +11,7 @@ Ekanem's lines were recorded by a roadside, so they are cleaned with:
 Clean recordings only need the loudnorm step, so every voice plays at the same level.
 
 In the game: copy a clean file to `assets/voice/<id>.m4a` and add `"voice": "voice/<id>.m4a"` to that line in data/dialogue.json.
+
+Game level: the files in `assets/voice/` are the clean files made louder for play:
+
+    ffmpeg -i clean/<id>.m4a -ac 1 -af "acompressor=threshold=-24dB:ratio=3:attack=5:release=120:makeup=2,loudnorm=I=-14:TP=-1:LRA=7" -ar 44100 -c:a aac -b:a 128k ../../assets/voice/<id>.m4a

@@ -40,7 +40,7 @@ export function startUtin() {
   canvasEl.className = 'u-canvas';
   root.append(canvasEl);
   const hud = new Hud(root, { input, map: V.minimap, iconFor });
-  const talk = new Talk(hud.el, { input, D });
+  const talk = new Talk(hud.el, { input, D, onVoice: (on) => video.duck(on ? 0.3 : 1) });
   const qteView = new QteView(hud.el);
   const screen = document.createElement('div');
   screen.className = 'u-screen';

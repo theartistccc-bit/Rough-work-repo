@@ -3,7 +3,8 @@
 import { esc } from './Hud.js';
 
 export class Talk {
-  constructor(parent, { input, D }) {
+  constructor(parent, { input, D, onVoice }) {
+    this.onVoice = onVoice;
     this.input = input;
     this.D = D;
     this.el = document.createElement('div');
@@ -33,10 +34,13 @@ export class Talk {
     a.muted = false;
     a.src = l.voice;
     a.currentTime = 0;
+    a.volume = 1;
+    this.onVoice?.(true);
+    a.onended = () => this.onVoice?.(false);
     a.play().catch(() => { /* no sound allowed yet: the subtitle still shows */ });
   }
 
-  stopVoice() { this.audio.pause(); }
+  stopVoice() { this.audio.pause(); this.onVoice?.(false); }
 
   speakerName(id) {
     if (!id || id === 'narrator' || id === 'player') return null;

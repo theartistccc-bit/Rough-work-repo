@@ -29,6 +29,7 @@ export class VideoLayer {
       v.setAttribute('playsinline', '');
       v.setAttribute('webkit-playsinline', '');
       v.muted = this.muted;
+      v.volume = this.level ?? 1;
       v.preload = 'auto';
       v.disablePictureInPicture = true;
       // every clip has a poster (its first frame), so nothing is ever blank while it loads
@@ -53,6 +54,12 @@ export class VideoLayer {
       v.remove();
       this.pool.delete(src);
     }
+  }
+
+  /** Lower the clips' own sound while someone speaks (1 = full). */
+  duck(level = 1) {
+    this.level = level;
+    for (const v of this.pool.values()) v.volume = level;
   }
 
   setMuted(m) {
