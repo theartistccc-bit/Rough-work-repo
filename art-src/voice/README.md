@@ -15,3 +15,10 @@ In the game: copy a clean file to `assets/voice/<id>.m4a` and add `"voice": "voi
 Game level: the files in `assets/voice/` are the clean files made louder for play:
 
     ffmpeg -i clean/<id>.m4a -ac 1 -af "acompressor=threshold=-24dB:ratio=3:attack=5:release=120:makeup=2,loudnorm=I=-14:TP=-1:LRA=7" -ar 44100 -c:a aac -b:a 128k ../../assets/voice/<id>.m4a
+
+## Lip sync
+
+`make_lips.py` runs Rhubarb Lip Sync on every voice line and writes `<line>.lips.json` beside it
+(mouth shapes over time). Re-run it whenever a voice file changes:
+
+    RHUBARB=/path/to/rhubarb python3 art-src/voice/make_lips.py

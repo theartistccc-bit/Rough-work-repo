@@ -24,6 +24,8 @@ addon_utils.enable('bl_ext.user_default.mpfb', default_set=True)
 HS = import_module('bl_ext.user_default.mpfb.services.humanservice').HumanService
 
 MATS = {}
+MH = Path('~/.config/blender/5.3/extensions/.user/user_default/mpfb/data').expanduser()  # MakeHuman asset packs
+TEX = Path(bpy.app.tempdir or '/tmp') / 'utin_tex'
 
 
 def mat(name, hex_, rough=0.8, sheen=0.0):
@@ -34,6 +36,32 @@ def mat(name, hex_, rough=0.8, sheen=0.0):
     b.inputs['Base Color'].default_value = (*[v ** 2.2 for v in c], 1)
     b.inputs['Roughness'].default_value = rough
     if sheen: b.inputs['Sheen Weight'].default_value = sheen
+    MATS[name] = m
+    return m
+
+
+def tex_mat(name, image_path, rough=0.6, alpha=False, jpg=None):
+    """A material with an image (the skin, eyes, brows). Big skins are saved as JPEG to keep the game light."""
+    if name in MATS: return MATS[name]
+    src = Path(image_path)
+    if jpg:
+        TEX.mkdir(parents=True, exist_ok=True)
+        out = TEX / (src.stem + '.jpg')
+        im = bpy.data.images.load(str(src))
+        if im.size[0] > jpg: im.scale(jpg, jpg)
+        im.file_format = 'JPEG'
+        bpy.context.scene.render.image_settings.quality = 88
+        im.save_render(str(out))
+        bpy.data.images.remove(im)
+        src = out
+    m = bpy.data.materials.new(name)
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    t = nt.nodes.new('ShaderNodeTexImage')
+    t.image = bpy.data.images.load(str(src))
+    nt.links.new(t.outputs['Color'], b.inputs['Base Color'])
+    if alpha: nt.links.new(t.outputs['Alpha'], b.inputs['Alpha'])
+    b.inputs['Roughness'].default_value = rough
     MATS[name] = m
     return m
 
@@ -57,7 +85,8 @@ NECK = lambda J, d: ((0, J['ny'], J['neck'] - d), (0, 0.4, -1))
 PEOPLE = {
     'player': {
         'macro': african(1.0, 22, weight=0.45, muscle=0.68, height=0.56),
-        'skin': '#55321f',
+        'skin': 'skins/young_african_male/young_darkskinned_male_diffuse.png',
+        'brows': 'eyebrow010',
         'hair': ('short', '#120e0c'),
         'wear': [
             ('helper-tights', lambda c, b, J: J['knee'] + 0.05 < c.z < J['waist'] - 0.03 and not any_arm(b),
@@ -69,7 +98,8 @@ PEOPLE = {
     },
     'ekanem': {
         'macro': african(0.0, 46, weight=0.64, muscle=0.42, height=0.45),
-        'skin': '#4a2b1b',
+        'skin': 'skins/middleage_african_female/middleage_darkskinned_female_diffuse.png',
+        'brows': 'eyebrow001',
         'hair': ('headtie', '#b4471f'),
         'wear': [
             ('helper-skirt', None, ('wrapper', ['#1f4f7a', '#d79a2b', '#1f4f7a', '#7a2a1f'], 0.85)),
@@ -79,7 +109,9 @@ PEOPLE = {
     },
 }
 
-KEEP_ALWAYS = {'helper-l-eye', 'helper-r-eye'}
+FACE_SHAPES = {'open': 'mouth-open', 'wide': 'mouth-retraction', 'round': 'mouth-pursing', 'press': 'mouth-compression',
+               'blinkL': 'eye-left-closure', 'blinkR': 'eye-right-closure'}
+KEEP_ALWAYS = set()  # real eyes come from MakeHuman's eye asset now
 
 
 def dominant_bone(v, names):
@@ -95,6 +127,29 @@ def build(pid, spec):
     h.name = f'{pid}_body'
     rig = HS.add_builtin_rig(h, 'mixamo')
     rig.name = pid
+    # MakeHuman face assets, fitted to this body and bound to the skeleton
+    extras = []
+    for kind, rel, tex, alpha in [
+        ('Eyes', 'eyes/low-poly/low-poly.mhclo', 'eyes/materials/brown_eye.png', False),
+        ('Eyebrows', f"eyebrows/{spec['brows']}/{spec['brows']}.mhclo", f"eyebrows/{spec['brows']}/{spec['brows']}.png", True),
+        ('Eyelashes', 'eyelashes/eyelashes01/eyelashes01.mhclo', 'eyelashes/eyelashes01/eyelashes01.png', True),
+        ('Teeth', 'teeth/teeth_base/teeth_base.mhclo', None, False),
+        ('Tongue', 'tongue/tongue01/tongue01.mhclo', None, False),
+    ]:
+        o = HS.add_mhclo_asset(str(MH / rel), h, asset_type=kind, subdiv_levels=0)
+        o.name = f'{pid}_{kind.lower()}'
+        for mod in list(o.modifiers):
+            if mod.type != 'ARMATURE': o.modifiers.remove(mod)
+        if o.data.shape_keys:
+            bpy.context.view_layer.objects.active = o
+            o.shape_key_clear()
+        o.data.materials.clear()
+        if tex:
+            o.data.materials.append(tex_mat(f'{pid}_{kind.lower()}', MH / tex, 0.25 if kind == 'Eyes' else 0.8, alpha))
+        else:
+            o.data.materials.append(mat('teeth' if kind == 'Teeth' else 'tongue', '#e9e1d0' if kind == 'Teeth' else '#7a3b37', 0.3))
+        for p in o.data.polygons: p.use_smooth = True
+        extras.append(o)
     # bake the body shape (macro targets) into the mesh
     bpy.context.view_layer.objects.active = h
     for o in bpy.context.selected_objects: o.select_set(False)
@@ -102,13 +157,18 @@ def build(pid, spec):
     if h.data.shape_keys: bpy.ops.object.shape_key_remove(all=True, apply_mix=True)
     for mod in list(h.modifiers):
         if mod.type != 'ARMATURE': h.modifiers.remove(mod)
+    # face shapes kept as morph targets: Rhubarb mouth shapes are mixed from these, plus blinking
+    TS = import_module('bl_ext.user_default.mpfb.services.targetservice').TargetService
+    units = Path(import_module('bl_ext.user_default.mpfb').__file__).parent / 'data' / 'targets' / 'expression' / 'units' / 'african'
+    for key, f in FACE_SHAPES.items():
+        TS.load_target(h, str(units / f'{f}.target.gz'), weight=0.0, name=key)
 
     names = {g.index: g.name for g in h.vertex_groups}
     gid = {g.name: g.index for g in h.vertex_groups}
     me = h.data
     vin = lambda v, name: name in gid and any(g.group == gid[name] and g.weight > 0.5 for g in v.groups)
 
-    skin = mat(f'{pid}_skin', spec['skin'], 0.55)
+    skin = tex_mat(f'{pid}_skin', MH / spec['skin'], 0.55, jpg=2048)
     lips = mat(f'{pid}_lips', '#2e1712', 0.45)
     nails = mat(f'{pid}_nails', '#a77f6a', 0.35)
     sclera = mat('eye_white', '#e6ded2', 0.15)
@@ -173,10 +233,7 @@ def build(pid, spec):
             if covered(c, dominant_bone(verts[idx[0]], names)):
                 drop.append(f)  # hidden under clothes: removed so it cannot poke through when moving
                 continue
-            mi = si[skin.name]
-            if all(vin(verts[i], 'lips') for i in idx): mi = si[lips.name]
-            elif all(vin(verts[i], 'fingernails') or vin(verts[i], 'toenails') for i in idx): mi = si[nails.name]
-            f.material_index = mi
+            f.material_index = si[skin.name]
             continue
         t = tags.pop() if len(tags) == 1 else None
         if t in KEEP_ALWAYS:
@@ -211,8 +268,11 @@ def build(pid, spec):
     # lift every garment a few millimetres off the skin so moving shoulders and hips stay underneath
     cloth = {si[m.name] for ms in wear_mats for m in ms}
     bm.normal_update()
+    shapes = list(bm.verts.layers.shape.values())
     for v in {v for f in bm.faces if f.material_index in cloth for v in f.verts}:
-        v.co += v.normal * 0.006
+        d = v.normal * 0.006
+        v.co += d
+        for L in shapes: v[L] += d
     bm.to_mesh(me)
     bm.free()
 
@@ -237,13 +297,16 @@ def build(pid, spec):
     nf = [g for g in new if isinstance(g, bmesh.types.BMFace)]
     nv = [g for g in new if isinstance(g, bmesh.types.BMVert)]
     bm.normal_update()
+    shapes = list(bm.verts.layers.shape.values())
     for v in nv:
         n = v.normal
         if hair_kind == 'headtie':
             lift = max(0.0, (v.co.z - (hz - 0.05))) * 0.45  # it rises into a soft crown
-            v.co += n * 0.016 + Vector((0, 0.004, lift))
+            d = n * 0.016 + Vector((0, 0.004, lift))
         else:
-            v.co += n * 0.006
+            d = n * 0.006
+        v.co += d
+        for L in shapes: v[L] += d
     for f in nf: f.material_index = si[hairm.name]
     if hair_kind == 'headtie':  # one clean edge: just above the brow in front, lower at the nape
         front_y = min(v.co.y for v in nv)
@@ -253,7 +316,7 @@ def build(pid, spec):
     bm.to_mesh(me)
     bm.free()
     for p in me.polygons: p.use_smooth = True
-    return rig, h
+    return rig, h, extras
 
 
 # ---------------------------------------------------------------- motions (Mixamo, "Without Skin")
@@ -350,11 +413,11 @@ def retarget(rig, clip):
 
 people = [build(pid, spec) for pid, spec in PEOPLE.items()]
 bpy.context.scene.render.fps = 30
-for rig, body in people:
+for rig, body, extras in people:
     for clip in CLIPS: retarget(rig, clip)
 
 (ROOT / 'assets' / 'world' / 'people').mkdir(parents=True, exist_ok=True)
-for rig, body in people:
+for rig, body, extras in people:
     for pb in rig.pose.bones:
         pb.rotation_quaternion = (1, 0, 0, 0)
         pb.location = (0, 0, 0)
@@ -362,6 +425,7 @@ for rig, body in people:
     bpy.ops.object.select_all(action='DESELECT')
     rig.select_set(True)
     body.select_set(True)
+    for o in extras: o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=str(out), export_format='GLB', use_selection=True, export_yup=True,
                               export_materials='EXPORT', export_skins=True, export_animations=True,
                               export_animation_mode='NLA_TRACKS', export_apply=False)

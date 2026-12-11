@@ -35,7 +35,7 @@ export class Talk {
     a.src = l.voice;
     a.currentTime = 0;
     a.volume = 1;
-    this.onVoice?.(true);
+    this.onVoice?.(true, l);
     a.onended = () => this.onVoice?.(false);
     a.play().catch(() => { /* no sound allowed yet: the subtitle still shows */ });
   }

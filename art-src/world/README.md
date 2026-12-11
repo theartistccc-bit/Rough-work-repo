@@ -29,3 +29,17 @@ Set up MPFB once (it is not on PyPI; it installs as a Blender extension):
 Body shape, skin, hair/headtie and clothes for each person are in the `PEOPLE` table at the top
 of the script. Clothes come from MakeHuman's helper shapes (skirt, tights), cut with clean planes.
 The old box people in `people.glb` (from build_village.py) are no longer loaded by the game.
+
+### Faces
+
+Skin textures, eyes, eyebrows, eyelashes, teeth and tongue come from MakeHuman's free (CC0) asset packs.
+Download them once into MPFB's user data folder (the environment allows files.makehumancommunity.org):
+
+    D=~/.config/blender/5.3/extensions/.user/user_default/mpfb/data
+    for p in makehuman_system_assets skins01 eyebrows01 eyelashes01; do
+      curl -fLO https://files.makehumancommunity.org/asset_packs/$p/${p}_cc0.zip && unzip -qo ${p}_cc0.zip -d $D
+    done
+
+Each person's skin and eyebrows are set in `PEOPLE`. The body keeps six face shapes as morph targets
+(open, wide, round, press, blinkL, blinkR); the game mixes Rhubarb's mouth shapes from them while a
+voice line plays (`art-src/voice/make_lips.py` writes `assets/voice/<line>.lips.json`) and blinks every few seconds.

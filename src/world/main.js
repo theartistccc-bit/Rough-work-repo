@@ -43,7 +43,21 @@ const map = {
   places: Object.fromEntries(Object.entries(L.places).map(([k, [x, z]]) => [k, toMap(x, z)])),
 };
 const hud = new Hud(root, { input, map, iconFor: () => null });
-const talk = new Talk(hud.el, { input, D });
+// lip sync: while a voice line plays, the speaker's mouth follows its Rhubarb timeline (voice/<line>.lips.json)
+let lips = null; // { who: Person, cues: [[t, shape], ...] }
+const talk = new Talk(hud.el, {
+  input, D,
+  onVoice: (on, line) => {
+    lips = null;
+    if (!on || !line?.voice) return;
+    const who = line.speaker === 'player' ? player : people[line.speaker];
+    if (!who) return;
+    const want = { who, cues: null };
+    lips = want;
+    fetch(line.voice.replace(/\.m4a$/, '.lips.json')).then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (lips === want && j) want.cues = j.cues; }).catch(() => {});
+  },
+});
 const qteView = new QteView(hud.el);
 
 // ---------------------------------------------------------------- three.js
@@ -158,6 +172,12 @@ function collide(p) {
 const BONE = {
   spine: 'Spine1', armL: 'LeftArm', armR: 'RightArm', elbowL: 'LeftForeArm', elbowR: 'RightForeArm',
 };
+// Rhubarb's mouth shapes as mixes of the face shapes we keep (A closed ... H tongue up, X rest)
+const MOUTH = {
+  A: { press: 0.55 }, B: { open: 0.12, wide: 0.25 }, C: { open: 0.3, wide: 0.3 }, D: { open: 0.65, wide: 0.1 },
+  E: { open: 0.3, round: 0.45 }, F: { open: 0.08, round: 0.85 }, G: { open: 0.1, press: 0.25 }, H: { open: 0.35 },
+  X: {},
+};
 const WALK_CLIP_SPEED = 1.45; // metres per second the Mixamo walk covers at normal speed
 const _q = new THREE.Quaternion();
 class Person {
@@ -176,6 +196,15 @@ class Person {
       this.rest[k] = bone.quaternion.clone();
       this.axis[k] = new THREE.Vector3(1, 0, 0).applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()).invert());
     }
+    // face shapes (morph targets) on every part of the body mesh; brows and lashes cut out cleanly
+    this.faces = [];
+    obj.traverse((o) => {
+      if (o.morphTargetDictionary) this.faces.push(o);
+      if (o.material && /brow|lash/.test(o.material.name)) { o.material.alphaTest = 0.4; o.material.transparent = false; }
+    });
+    this.face = { open: 0, wide: 0, round: 0, press: 0, blinkL: 0, blinkR: 0 };
+    this.mouth = { open: 0, wide: 0, round: 0, press: 0 };
+    this.nextBlink = 1 + Math.random() * 3;
     this.mixer = new THREE.AnimationMixer(obj);
     this.clips = {};
     for (const c of gltf.animations) {
@@ -245,6 +274,23 @@ class Person {
       if (moving && a) a.setEffectiveTimeScale(THREE.MathUtils.clamp(this.speed / WALK_CLIP_SPEED, 0.6, 1.8));
     }
     this.mixer.update(dt);
+    // blink every few seconds; the mouth eases toward whatever shape it was given
+    this.nextBlink -= dt;
+    if (this.nextBlink < 0) { this.blinkT = 0; this.nextBlink = 2 + Math.random() * 4; }
+    if (this.blinkT != null) {
+      this.blinkT += dt;
+      const b = this.blinkT < 0.07 ? this.blinkT / 0.07 : Math.max(0, 1 - (this.blinkT - 0.07) / 0.1);
+      this.face.blinkL = this.face.blinkR = b;
+      if (this.blinkT > 0.17) this.blinkT = null;
+    }
+    const ease = Math.min(1, dt * 18);
+    for (const k of Object.keys(this.mouth)) this.face[k] += (this.mouth[k] - this.face[k]) * ease;
+    for (const m of this.faces) {
+      for (const [k, v] of Object.entries(this.face)) {
+        const i = m.morphTargetDictionary[k];
+        if (i != null) m.morphTargetInfluences[i] = v;
+      }
+    }
     if (this.pose) {
       const A = {};
       this.pose(A, this.t);
@@ -349,8 +395,8 @@ async function talkTo(id) {
   const dx = who.pos.x - player.pos.x, dz = who.pos.z - player.pos.z, dl = Math.hypot(dx, dz) || 1;
   const ux = dx / dl, uz = dz / dl;
   talkCam = {
-    pos: new THREE.Vector3(player.pos.x - ux * 1.3 + uz * 0.95, 1.7, player.pos.z - uz * 1.3 - ux * 0.95),
-    look: new THREE.Vector3(who.pos.x - uz * 0.15, 1.45, who.pos.z + ux * 0.15),
+    pos: new THREE.Vector3(player.pos.x - ux * 0.55 + uz * 0.75, 1.66, player.pos.z - uz * 0.55 - ux * 0.75),
+    look: new THREE.Vector3(who.pos.x - uz * 0.1, 1.5, who.pos.z + ux * 0.1),
   };
   await new Promise((r) => setTimeout(r, 250));
   let turn = 0;
@@ -446,6 +492,13 @@ function frame() {
         player.wantYaw = Math.atan2(mx, mz);
         collide(player.pos);
       } else player.speed = 0;
+    }
+    for (const p of [player, ...Object.values(people)]) p.mouth = { open: 0, wide: 0, round: 0, press: 0 };
+    if (lips?.cues && !talk.audio.paused) {
+      const t = talk.audio.currentTime;
+      let shape = 'X';
+      for (const [s0, sh] of lips.cues) { if (s0 > t) break; shape = sh; }
+      lips.who.mouth = { open: 0, wide: 0, round: 0, press: 0, ...MOUTH[shape] };
     }
     player.update(dt);
     for (const p of Object.values(people)) {
