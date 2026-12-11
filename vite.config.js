@@ -28,6 +28,6 @@ export default defineConfig({
   base: './',
   publicDir: 'assets',
   plugins: [videoPack()],
-  build: { chunkSizeWarningLimit: 1600 },
+  build: { chunkSizeWarningLimit: 1600, rollupOptions: { input: { main: 'index.html', world: 'world.html' } } },
   test: { include: ['tests/**/*.test.js'] },
 });

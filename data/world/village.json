@@ -1,0 +1,35 @@
+{
+  "_note": "Obio Utịn in 3D, metres. x east, z south (three.js axes); y up. Read by art-src/world/build_village.py (Blender) and src/world/main.js (the game). Huts: [x, z, radius, facing degrees (0 = door faces south, 90 = east)].",
+  "size": 100,
+  "spawn": [2, 16],
+  "square": { "at": [0, 0], "r": 8 },
+  "fire": [0, 0],
+  "creekX": 33,
+  "path": [[6, 3], [14, 5], [22, 6], [31, 6]],
+  "jetty": { "from": [31, 6], "to": [39, 6], "w": 2.2 },
+  "canoes": [[36.5, 9, 8], [37.5, 3.2, -6]],
+  "huts": [
+    [-15, -1, 2.8, 90],
+    [-19, 7, 2.2, 60],
+    [-7, -15, 2.5, 160],
+    [5, -16, 2.6, 190],
+    [15, -10, 2.3, 230],
+    [-17, -12, 2.2, 120],
+    [-9, 15, 2.4, 20],
+    [11, 16, 2.0, -20],
+    [-27, -3, 2.4, 90],
+    [21, -19, 2.2, 210]
+  ],
+  "houses": [
+    [-4, -24, 4.5, 3.4, 180],
+    [9, -26, 4.0, 3.2, 200]
+  ],
+  "compound": { "at": [-15, -1], "r": 6.2, "gapDeg": 90, "gapWidthDeg": 50 },
+  "stools": 8,
+  "palms": [[-24, 12], [-22, -18], [-30, 8], [19, 14], [26, -4], [27, 14], [-11, -22], [14, -22], [30, -12], [-33, -14], [3, 26], [-15, 24], [24, 24], [-36, 2], [36, -18], [32, 20]],
+  "bananas": [[-21, 1], [-12, 7], [9, -8], [18, 2]],
+  "people": {
+    "ekanem": { "at": [-11.4, -0.6], "face": 90, "conversation": "utin.mother", "idle": "utin.ekanem.idle", "name": "Ekanem" }
+  },
+  "places": { "creek": [33, 6], "mother": [-15, -1] }
+}
