@@ -43,3 +43,17 @@ Download them once into MPFB's user data folder (the environment allows files.ma
 Each person's skin and eyebrows are set in `PEOPLE`. The body keeps six face shapes as morph targets
 (open, wide, round, press, blinkL, blinkR); the game mixes Rhubarb's mouth shapes from them while a
 voice line plays (`art-src/voice/make_lips.py` writes `assets/voice/<line>.lips.json`) and blinks every few seconds.
+
+## Real surfaces, sky and finishing pass (src/world/look.js)
+
+- `assets/world/tex/` holds photo-scanned textures from Poly Haven (CC0, polyhaven.com): colour, normal and
+  roughness at 1k (roughness at 512), re-saved as JPEG q80. Ground: red_laterite_soil_stones (earth),
+  red_dirt_mud_01 (paths), mud_forest (creek bank), damp_sand (square), sparse_grass (grass, tinted greener).
+  Walls clay_plaster, roofs thatch_roof_angled, zinc roofs rusty_corrugated_iron, wood brown_planks_04,
+  palm trunks bark_brown_01.
+- `sky.hdr` is kloofendal_48d_partly_cloudy_puresky (2k). It is the background and lights the scene; the
+  sun light is placed where the sun is in the photo (about 48° up).
+- Textures are mapped by world position (triplanar), so nothing in Blender needs new UVs. The ground picks
+  its surface from the vertex colours that build_village.py paints.
+- Finishing pass: ambient occlusion (off on phones and with `?lowfx`), light bloom, a warm photo grade and a
+  vignette.

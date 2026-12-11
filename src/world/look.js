@@ -1,0 +1,223 @@
+// The look of the 3D village: real photo-scanned surfaces (Poly Haven, CC0) laid on the Blender village,
+// a real sky (an HDR photo that also lights the scene), and a finishing pass (ambient occlusion, a little
+// bloom, a warm grade and a vignette). Everything here sits on top of the village as built in Blender, so the
+// village can be rebuilt without touching this file. Textures are mapped by world position (triplanar), so
+// a wall, a roof or a jetty plank gets real-world-sized texture whatever its UVs.
+import * as THREE from 'three';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+
+const TEX = 'world/tex/';
+const tl = new THREE.TextureLoader();
+const cache = {};
+function tex(name, srgb) {
+  if (cache[name]) return cache[name];
+  const t = tl.load(TEX + name + '.jpg');
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return (cache[name] = t);
+}
+const set = (id) => ({ map: tex(`${id}_Diffuse`, true), nrm: tex(`${id}_nor_gl`), rgh: tex(`${id}_Rough`) });
+
+// the horizon colour of the sky photo, so fog melts distant things into it
+export const HAZE = new THREE.Color('#b9b9bd');
+
+// ------------------------------------------------------------------------------------------- triplanar
+const VERT_HEAD = 'varying vec3 vWPos; varying vec3 vWNrm;\n';
+const VERT_BODY = `#include <project_vertex>
+  vWPos = (modelMatrix * vec4(transformed, 1.)).xyz;
+  vWNrm = normalize(mat3(modelMatrix) * objectNormal);`;
+const NOISE = `
+float hash2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(hash2(i), hash2(i+vec2(1,0)), f.x), mix(hash2(i+vec2(0,1)), hash2(i+vec2(1,1)), f.x), f.y); }
+// Golus' whiteout blend: three tangent-space normals onto one world normal
+vec3 triN(vec3 tx, vec3 ty, vec3 tz, vec3 n, vec3 w){
+  tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x); ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y); tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
+  return normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z); }
+`;
+const NRM_APPLY = `#include <normal_fragment_maps>
+  normal = normalize((viewMatrix * vec4(wN, 0.)).xyz);`;
+
+// walls, roofs, wood, bark: one texture set, three projections blended by the surface direction
+function triplanar(mat, s, scale, strength = 1) {
+  mat.map = null; mat.normalMap = null; mat.roughnessMap = null;
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { tMap: { value: s.map }, tNrm: { value: s.nrm }, tRgh: { value: s.rgh }, uScale: { value: 1 / scale }, uNStr: { value: strength } });
+    sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <project_vertex>', VERT_BODY);
+    sh.fragmentShader = VERT_HEAD + 'uniform sampler2D tMap, tNrm, tRgh; uniform float uScale, uNStr;\n' + NOISE + sh.fragmentShader
+      .replace('#include <map_fragment>', `
+  vec3 tn = normalize(vWNrm), tw = pow(abs(tn), vec3(4.)); tw /= tw.x + tw.y + tw.z;
+  vec3 tp = vWPos * uScale;
+  vec4 cx = texture2D(tMap, tp.zy), cy = texture2D(tMap, tp.xz), cz = texture2D(tMap, tp.xy);
+  diffuseColor.rgb *= (cx * tw.x + cy * tw.y + cz * tw.z).rgb * (0.85 + 0.3 * vnoise(vWPos.xz * 0.35));`)
+      .replace('#include <roughnessmap_fragment>', `
+  float roughnessFactor = roughness * (texture2D(tRgh, tp.zy).r * tw.x + texture2D(tRgh, tp.xz).r * tw.y + texture2D(tRgh, tp.xy).r * tw.z);`)
+      .replace('#include <normal_fragment_maps>', `
+  vec3 tS = vec3(uNStr, uNStr, 1.);
+  vec3 wN = triN((texture2D(tNrm, tp.zy).xyz * 2. - 1.) * tS, (texture2D(tNrm, tp.xz).xyz * 2. - 1.) * tS, (texture2D(tNrm, tp.xy).xyz * 2. - 1.) * tS, tn, tw);
+  ${NRM_APPLY}`);
+  };
+  mat.customProgramCacheKey = () => 'tri';
+  mat.needsUpdate = true;
+}
+
+// the ground: the Blender vertex colours say where earth, path, sand, grass and creek mud are; each gets its
+// own real surface, with a noisy edge so the zones don't follow the mesh grid
+function groundSplat(mat) {
+  const L = ['red_laterite_soil_stones', 'red_dirt_mud_01', 'mud_forest', 'damp_sand', 'sparse_grass'].map(set);
+  const S = [3.2, 2.6, 2.5, 3, 2.2]; // metres per tile
+  mat.vertexColors = true;
+  mat.color.set('#ffffff');
+  mat.onBeforeCompile = (sh) => {
+    L.forEach((s, i) => Object.assign(sh.uniforms, { [`gM${i}`]: { value: s.map }, [`gN${i}`]: { value: s.nrm }, [`gR${i}`]: { value: s.rgh } }));
+    sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <project_vertex>', VERT_BODY);
+    const decl = L.map((_, i) => `uniform sampler2D gM${i}, gN${i}, gR${i};`).join('\n');
+    const samp = L.map((_, i) => `
+  vec2 u${i} = vWPos.xz / ${S[i].toFixed(2)};
+  vec3 m${i} = texture2D(gM${i}, u${i}).rgb; vec3 n${i} = texture2D(gN${i}, u${i}).xyz * 2. - 1.; float r${i} = texture2D(gR${i}, u${i}).r;`).join('');
+    const mix = (k, wv) => `
+  gc = mix(gc, m${k}, ${wv}); gn = mix(gn, n${k}, ${wv}); gr = mix(gr, r${k}, ${wv});`;
+    sh.fragmentShader = VERT_HEAD + decl + NOISE + sh.fragmentShader
+      .replace('#include <map_fragment>', `
+  float nz = vnoise(vWPos.xz * 0.9) * 0.6 + vnoise(vWPos.xz * 3.1) * 0.4 - 0.5;
+  vec3 c = vColor.rgb + nz * 0.05;
+  float wG = smoothstep(0.0, 0.06, c.g - c.r * 0.8);
+  float wS = smoothstep(0.27, 0.38, c.g) * (1. - wG);
+  float wP = smoothstep(0.255, 0.19, c.r) * (1. - wG);
+  float wB = smoothstep(0.16, 0.12, c.r) * (1. - wG);
+  ${samp}
+  m4 *= vec3(0.9, 1.3, 0.75); // the wet season's green
+  vec3 gc = m0, gn = n0; float gr = r0;
+  ${mix(1, 'wP')}${mix(2, 'wB')}${mix(3, 'wS')}${mix(4, 'wG')}
+  // big soft patches of light and dark so the tiling never reads
+  gc *= 0.82 + 0.36 * vnoise(vWPos.xz * 0.08) ;
+  diffuseColor.rgb *= gc;`)
+      .replace('#include <color_fragment>', '')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * gr;')
+      .replace('#include <normal_fragment_maps>', `
+  vec3 wN = normalize(vec3(gn.x, abs(gn.z), gn.y) + vec3(normalize(vWNrm).x, 0., normalize(vWNrm).z));
+  ${NRM_APPLY}`);
+  };
+  mat.customProgramCacheKey = () => 'ground';
+  mat.needsUpdate = true;
+}
+
+// which real surface goes on which Blender material, and the tint that brings it to Calabar's colours
+const LOOK = {
+  mud: ['clay_plaster', 1.6, '#e0a27a'],
+  mud_dark: ['clay_plaster', 1.6, '#8a5a40'],
+  thatch: ['thatch_roof_angled', 1.4, '#f2e2c4'],
+  thatch_dark: ['thatch_roof_angled', 1.4, '#9c8466'],
+  wood: ['brown_planks_04', 1.8, '#c9b6a2'],
+  wood_dark: ['brown_planks_04', 1.8, '#6e5a4a'],
+  door: ['brown_planks_04', 1.2, '#4a3628'],
+  trunk: ['bark_brown_01', 1.1, '#c8b8a8'],
+  clay: ['clay_plaster', 0.8, '#d98a62'],
+  stone: ['red_laterite_soil_stones', 1.2, '#9a9590'],
+  iron: ['rusty_corrugated_iron', 2.2, '#d8cfc8'],
+};
+
+export function dressVillage(root) {
+  const done = new Map();
+  const iron = new THREE.MeshStandardMaterial({ name: 'iron', metalness: 0.35, roughness: 1 });
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    let m = o.material;
+    // the two cement houses get zinc roofs, as most of the village's newer houses have
+    let top = o; while (top.parent && top.parent !== root) top = top.parent;
+    if (m.name === 'thatch' && /^house/.test(top.name)) m = o.material = iron;
+    if (done.has(m)) return;
+    done.set(m, true);
+    if (m.name === 'ground_white') { m.roughness = 1; groundSplat(m); return; }
+    // leaves have no photo texture yet: just stop them glowing (darker, a waxy sheen like real palm and banana leaves)
+    if (/frond|banana_leaf|^grass$/.test(m.name)) { m.color.multiplyScalar(0.7); m.roughness = 0.5; return; }
+    const look = LOOK[m.name];
+    if (!look) return;
+    m.color.set(look[2]);
+    m.roughness = 1;
+    triplanar(m, set(look[0]), look[1], m.name === 'iron' ? 1 : 1.3);
+  });
+}
+
+// ------------------------------------------------------------------------------------------- sky
+export function loadSky(renderer, scene) {
+  return new Promise((res) => {
+    new HDRLoader().load(TEX + 'sky.hdr', (hdr) => {
+      hdr.mapping = THREE.EquirectangularReflectionMapping;
+      const pm = new THREE.PMREMGenerator(renderer);
+      scene.environment = pm.fromEquirectangular(hdr).texture;
+      pm.dispose();
+      scene.background = hdr;
+      scene.backgroundIntensity = 0.9;
+      scene.environmentIntensity = 0.75;
+      res(hdr);
+    }, undefined, () => res(null));
+  });
+}
+
+// ------------------------------------------------------------------------------------------- water
+export function creekMaterial() {
+  const m = new THREE.MeshStandardMaterial({ color: '#2c3a2a', roughness: 0.06, metalness: 0, transparent: true, opacity: 0.93, envMapIntensity: 1.2 });
+  m.userData.time = { value: 0 };
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = m.userData.time;
+    sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <project_vertex>', VERT_BODY);
+    sh.fragmentShader = VERT_HEAD + 'uniform float uTime;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', `
+  vec2 q = vWPos.xz;
+  vec2 g = vec2(cos(q.x * 2.1 + uTime * 1.7 + q.y * 0.6), cos(q.y * 2.6 - uTime * 1.3 + q.x * 0.4)) * 0.05
+         + vec2(cos(q.x * 6.3 - uTime * 2.4 + q.y * 3.1), cos(q.y * 5.7 + uTime * 2.1 - q.x * 2.2)) * 0.025;
+  vec3 wN = normalize(normalize(vWNrm) + vec3(g.x, 0., g.y));
+  ${NRM_APPLY}`);
+  };
+  return m;
+}
+
+// ------------------------------------------------------------------------------------------- finishing pass
+const GRADE = {
+  uniforms: { tDiffuse: { value: null }, uAspect: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uAspect; varying vec2 vUv;
+  void main(){
+    vec3 c = texture2D(tDiffuse, vUv).rgb;
+    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c = mix(vec3(l), c, 0.9);                                  // a touch less saturated, like a photo
+    c = c * vec3(1.03, 1.0, 0.95) + vec3(0.012, 0.008, 0.0);   // warm, lifted blacks
+    c = mix(c, c * c * (3. - 2. * c), 0.18);                   // gentle S-curve
+    vec2 d = (vUv - 0.5) * vec2(uAspect, 1.);
+    c *= 1. - 0.22 * smoothstep(0.35, 1.0, length(d));         // vignette
+    gl_FragColor = vec4(c, 1.);
+  }`,
+};
+
+export function finishing(renderer, scene, camera, { ao = true } = {}) {
+  const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, rt);
+  composer.addPass(new RenderPass(scene, camera));
+  let gtao = null;
+  if (ao) {
+    gtao = new GTAOPass(scene, camera, 1, 1);
+    gtao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1, scale: 1.1, samples: 12 });
+    gtao.blendIntensity = 0.85;
+    composer.addPass(gtao);
+  }
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.18, 0.5, 0.92);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  const grade = new ShaderPass(GRADE);
+  composer.addPass(grade);
+  return {
+    render: () => composer.render(),
+    setSize(w, h) {
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(w, h);
+      grade.uniforms.uAspect.value = w / h;
+    },
+  };
+}

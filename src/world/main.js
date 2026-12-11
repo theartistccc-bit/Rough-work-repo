@@ -14,6 +14,7 @@ import { Hud } from '../utin/hud/Hud.js';
 import { Talk } from '../utin/hud/Talk.js';
 import { QteView } from '../utin/qte/QteView.js';
 import { createFishing } from './fishing.js';
+import { dressVillage, loadSky, creekMaterial, finishing, HAZE } from './look.js';
 import '../utin/utin.css';
 import './world.css';
 
@@ -66,16 +67,17 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.0;
 canvasBox.append(renderer.domElement);
 
 const scene = new THREE.Scene();
-const HORIZON = new THREE.Color('#f3d6a6');
-scene.fog = new THREE.Fog(HORIZON, 38, 115);
+const HORIZON = HAZE;
+scene.fog = new THREE.FogExp2(HORIZON, 0.0085);
 const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 400);
 
 // sky: a big inside-out sphere, warm haze at the horizon, morning blue above
-scene.add(new THREE.Mesh(
+// (shown only until the real sky photo has loaded)
+const skyDome = new THREE.Mesh(
   new THREE.SphereGeometry(300, 24, 12),
   new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
@@ -83,10 +85,13 @@ scene.add(new THREE.Mesh(
     vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: 'uniform vec3 top; uniform vec3 bottom; varying vec3 p; void main(){ float h = clamp(normalize(p).y * 2.2, 0., 1.); gl_FragColor = vec4(mix(bottom, top, h), 1.); }',
   }),
-));
-
-scene.add(new THREE.HemisphereLight(0xfff0d4, 0x6a4326, 1.15));
-const sun = new THREE.DirectionalLight(0xffe0b0, 2.4);
+);
+scene.add(skyDome);
+// the real sky: a photo of a partly cloudy morning that also lights everything (sun placed to match it)
+const hemi = new THREE.HemisphereLight(0xfff0d4, 0x6a4326, 1.15);
+scene.add(hemi);
+loadSky(renderer, scene).then((hdr) => { if (hdr) { scene.remove(skyDome); hemi.intensity = 0.35; } });
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 120 });
@@ -98,7 +103,7 @@ const SUN_DIR = new THREE.Vector3(30, 38, 18); // morning, from the east
 // the creek: a wide sheet that ripples
 const waterGeo = new THREE.PlaneGeometry(90, 160, 45, 80);
 waterGeo.rotateX(-Math.PI / 2);
-const water = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ color: '#3c7f96', roughness: 0.18, metalness: 0.05, transparent: true, opacity: 0.92, flatShading: true }));
+const water = new THREE.Mesh(waterGeo, creekMaterial());
 water.position.set(L.creekX + 43, -1.05, 0);
 water.receiveShadow = true;
 scene.add(water);
@@ -320,6 +325,7 @@ Promise.all([load('world/village.glb'), ...ids.map((id) => load(`world/people/${
     o.receiveShadow = true;
     if (o.material?.name === 'ember') o.material.emissiveIntensity = 2.5;
   });
+  dressVillage(village.scene);
   scene.add(village.scene);
   // things tall enough to block the view (palm crowns, roofs): hidden while the camera is inside them
   for (const o of village.scene.children) {
@@ -577,17 +583,21 @@ function frame() {
   flames.forEach((f, i) => { f.scale.set(1, 0.8 + Math.sin(t * (9 + i * 3) + i) * 0.18 + Math.random() * 0.08, 1); });
   fireLight.intensity = 5 + Math.sin(t * 13) * 1.2 + Math.random() * 0.8;
 
-  renderer.render(scene, camera);
+  water.material.userData.time.value = t;
+  post.render();
   requestAnimationFrame(frame);
 }
 
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
+  post.setSize(w, h);
   camera.aspect = w / h;
   camera.fov = w < h ? 62 : 48;
   camera.updateProjectionMatrix();
 }
+const QS = new URLSearchParams(location.search);
+const post = finishing(renderer, scene, camera, { ao: !QS.has('lowfx') && !matchMedia('(pointer: coarse)').matches });
 addEventListener('resize', resize);
 resize();
 requestAnimationFrame(frame);
