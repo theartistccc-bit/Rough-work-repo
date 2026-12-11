@@ -2,7 +2,7 @@
 
 Run:  <blender-python> art-src/world/build_people.py
 Needs the MPFB extension installed as bl_ext.user_default.mpfb (see README.md).
-Output: assets/world/villagers.glb  - one armature per person, Mixamo bone names,
+Output: assets/world/people/<id>.glb  - one armature per person, with its motions,, Mixamo bone names,
 so Mixamo animations (downloaded "Without Skin") drop straight onto them.
 Clothes come from MakeHuman's built-in helper shapes (skirt, tights, hair cap),
 which follow the body and carry the rig weights.
@@ -18,7 +18,6 @@ import bmesh
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'assets' / 'world' / 'villagers.glb'
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 addon_utils.enable('bl_ext.user_default.mpfb', default_set=True)
@@ -63,7 +62,7 @@ PEOPLE = {
         'wear': [
             ('helper-tights', lambda c, b, J: J['knee'] + 0.05 < c.z < J['waist'] - 0.03 and not any_arm(b),
              ('shorts', '#7d6a48', 0.95), lambda J: [((0, 0, J['knee'] + 0.1), (0, 0, 1))]),
-            ('helper-tights', lambda c, b, J: J['waist'] - 0.03 <= c.z < J['neck'] + 0.03 and abs(c.x) < J['sx'] * 0.95
+            ('helper-tights', lambda c, b, J: J['waist'] - 0.03 <= c.z < J['neck'] + 0.1 and abs(c.x) < J['sx'] * 0.95
              and not low_arm(b), ('singlet', '#d9d2bf', 0.9), lambda J: [NECK(J, -0.01),
              ((J['sx'] * 0.8, 0, 0), (-1, 0, 0)), ((-J['sx'] * 0.8, 0, 0), (1, 0, 0))]),
         ],
@@ -74,7 +73,7 @@ PEOPLE = {
         'hair': ('headtie', '#b4471f'),
         'wear': [
             ('helper-skirt', None, ('wrapper', ['#1f4f7a', '#d79a2b', '#1f4f7a', '#7a2a1f'], 0.85)),
-            ('helper-tights', lambda c, b, J: J['hip'] - 0.02 < c.z < J['neck'] + 0.03 and not low_arm(b),
+            ('helper-tights', lambda c, b, J: J['hip'] - 0.02 < c.z < J['neck'] + 0.1 and not low_arm(b),
              ('blouse', '#e8dcc0', 0.9), lambda J: [NECK(J, -0.015), ((0, 0, J['waist'] - 0.11), (0, 0, 1))]),
         ],
     },
@@ -150,6 +149,17 @@ def build(pid, spec):
     zs = [v.co.z for v in verts if tag[v.index] == 'helper-skirt']
     skirt_lo, skirt_hi = (min(zs), max(zs)) if zs else (0, 1)
 
+    def covered(c, bone):
+        for piece in spec['wear']:
+            helper, keep = piece[0], piece[1]
+            if helper == 'helper-skirt':
+                if skirt_lo + 0.06 < c.z < skirt_hi - 0.03 and not any_arm(bone): return True
+                continue
+            if not keep(c, bone, J): continue
+            cuts = piece[3](J) if len(piece) > 3 else []
+            if all((c - Vector(co)).dot(Vector(no).normalized()) > 0.02 for co, no in cuts): return True
+        return False
+
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.verts.ensure_lookup_table()
@@ -160,6 +170,9 @@ def build(pid, spec):
         helper = any(is_helper[i] for i in idx)
         c = f.calc_center_median()
         if not helper:
+            if covered(c, dominant_bone(verts[idx[0]], names)):
+                drop.append(f)  # hidden under clothes: removed so it cannot poke through when moving
+                continue
             mi = si[skin.name]
             if all(vin(verts[i], 'lips') for i in idx): mi = si[lips.name]
             elif all(vin(verts[i], 'fingernails') or vin(verts[i], 'toenails') for i in idx): mi = si[nails.name]
@@ -195,6 +208,11 @@ def build(pid, spec):
             geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
             bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=Vector(co), plane_no=Vector(no).normalized(),
                                    clear_inner=True)
+    # lift every garment a few millimetres off the skin so moving shoulders and hips stay underneath
+    cloth = {si[m.name] for ms in wear_mats for m in ms}
+    bm.normal_update()
+    for v in {v for f in bm.faces if f.material_index in cloth for v in f.verts}:
+        v.co += v.normal * 0.006
     bm.to_mesh(me)
     bm.free()
 
@@ -238,17 +256,114 @@ def build(pid, spec):
     return rig, h
 
 
-people = [build(pid, spec) for pid, spec in PEOPLE.items()]
+# ---------------------------------------------------------------- motions (Mixamo, "Without Skin")
+# Retargeted bone by bone in world space: each source bone's turn away from its own rest pose is
+# given to the same bone of our body, so differences in bone roll between the rigs do not matter.
+# Hips height moves are scaled to the body; sideways drift is removed so every clip stays in place.
+MIXAMO = ROOT / 'art-src' / 'world' / 'mixamo'
+CLIPS = ['idle', 'walk', 'talk', 'talk2', 'greet', 'pull', 'sit']
+bare = lambda n: n.split(':')[-1]
+wrot = lambda m: m.to_3x3().normalized().to_quaternion()
 
-bpy.ops.object.select_all(action='DESELECT')
+
+def order(arm):
+    out = []
+    def walk(b):
+        out.append(b)
+        for c in b.children: walk(c)
+    for b in arm.data.bones:
+        if b.parent is None: walk(b)
+    return out
+
+
+def retarget(rig, clip):
+    bpy.ops.import_scene.fbx(filepath=str(MIXAMO / f'{clip}.fbx'))
+    src = [o for o in bpy.context.selected_objects if o.type == 'ARMATURE'][0]
+    junk = list(bpy.context.selected_objects)
+    sact = src.animation_data.action
+    f0, f1 = (int(x) for x in sact.frame_range)
+    sb = {bare(b.name): b for b in src.pose.bones}
+    sw = src.matrix_world.copy()
+    # rest poses, in world space
+    src.data.pose_position = 'REST'
+    bpy.context.view_layer.update()
+    s_rest = {n: wrot(sw @ b.bone.matrix_local) for n, b in sb.items()}
+    s_hips0 = (sw @ sb['Hips'].bone.head_local)
+    s_dir = {n: (sw @ b.bone.tail_local - sw @ b.bone.head_local).normalized() for n, b in sb.items()}
+    src.data.pose_position = 'POSE'
+    tw = wrot(rig.matrix_world)
+    tbones = order(rig)
+    t_rest = {bare(b.name): tw @ wrot(b.matrix_local) for b in tbones}
+    t_hips0 = rig.matrix_world @ rig.data.bones['mixamorig:Hips'].head_local
+    # Mixamo rests in a T-pose, ours in an A-pose: first turn each of our bones to lie along the source rest
+    mw = rig.matrix_world
+    align = {}
+    for b in tbones:
+        n = bare(b.name)
+        if n in s_dir:
+            t_dir = (mw @ b.tail_local - mw @ b.head_local).normalized()
+            align[n] = t_dir.rotation_difference(s_dir[n])
+    t_rest = {n: (align[n] @ q if n in align else q) for n, q in t_rest.items()}
+    ratio = t_hips0.z / max(1e-6, s_hips0.z)
+
+    act = bpy.data.actions.new(clip)
+    rig.animation_data_create()
+    rig.animation_data.action = act
+    for pb in rig.pose.bones:
+        pb.rotation_mode = 'QUATERNION'
+    prev = {}
+    for f in range(f0, f1 + 1):
+        bpy.context.scene.frame_set(f)
+        W = {}
+        for b in tbones:
+            n = bare(b.name)
+            pb = rig.pose.bones[b.name]
+            if n in sb:
+                D = wrot(sw @ sb[n].matrix) @ s_rest[n].inverted()
+                W[n] = D @ t_rest[n]
+            else:
+                W[n] = (W[bare(b.parent.name)] @ wrot(b.parent.matrix_local).inverted() @ wrot(b.matrix_local)) if b.parent else t_rest[n]
+            if b.parent:
+                rest_rel = wrot(b.parent.matrix_local).inverted() @ wrot(b.matrix_local)
+                q = rest_rel.inverted() @ W[bare(b.parent.name)].inverted() @ W[n]
+            else:
+                q = (tw @ wrot(b.matrix_local)).inverted() @ W[n]
+            q.normalize()
+            if n in prev and prev[n].dot(q) < 0: q.negate()
+            prev[n] = q
+            pb.rotation_quaternion = q
+            pb.keyframe_insert('rotation_quaternion', frame=f - f0)
+            if n == 'Hips':
+                d = (sw @ sb['Hips'].head) - s_hips0
+                d = Vector((0, 0, d.z * ratio))
+                pb.location = (tw @ wrot(b.matrix_local)).inverted() @ d
+                pb.keyframe_insert('location', frame=f - f0)
+    # loop cleanly: no easing at the ends
+    track = rig.animation_data.nla_tracks.new()
+    track.name = clip
+    track.strips.new(clip, 0, act)
+    rig.animation_data.action = None
+    for o in junk: bpy.data.objects.remove(o, do_unlink=True)
+    bpy.data.actions.remove(sact)
+    print(' ', rig.name, clip, f1 - f0 + 1, 'frames')
+
+
+people = [build(pid, spec) for pid, spec in PEOPLE.items()]
+bpy.context.scene.render.fps = 30
 for rig, body in people:
+    for clip in CLIPS: retarget(rig, clip)
+
+(ROOT / 'assets' / 'world' / 'people').mkdir(parents=True, exist_ok=True)
+for rig, body in people:
+    for pb in rig.pose.bones:
+        pb.rotation_quaternion = (1, 0, 0, 0)
+        pb.location = (0, 0, 0)
+    out = ROOT / 'assets' / 'world' / 'people' / f'{rig.name}.glb'
+    bpy.ops.object.select_all(action='DESELECT')
     rig.select_set(True)
     body.select_set(True)
-    rig.data.pose_position = 'REST'
-OUT.parent.mkdir(parents=True, exist_ok=True)
-bpy.ops.export_scene.gltf(filepath=str(OUT), export_format='GLB', use_selection=True, export_yup=True,
-                          export_materials='EXPORT', export_skins=True, export_animations=False,
-                          export_apply=False)
-for rig, body in people:
-    print(rig.name, len(body.data.vertices), 'verts', [round(x, 2) for x in body.dimensions])
-print('wrote', OUT, OUT.stat().st_size // 1024, 'KB')
+    bpy.ops.export_scene.gltf(filepath=str(out), export_format='GLB', use_selection=True, export_yup=True,
+                              export_materials='EXPORT', export_skins=True, export_animations=True,
+                              export_animation_mode='NLA_TRACKS', export_apply=False)
+    print(rig.name, len(body.data.vertices), 'verts', [round(x, 2) for x in body.dimensions],
+          '->', out.name, out.stat().st_size // 1024, 'KB')

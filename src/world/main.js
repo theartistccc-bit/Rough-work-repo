@@ -22,7 +22,7 @@ for (const [w, url] of [[700, vn700], [800, vn800]]) {
   f.load().then((ff) => document.fonts.add(ff)).catch(() => {});
 }
 
-const WALK = 3.4; // metres per second
+const WALK = 2.1; // metres per second (a brisk walk)
 const TALK_REACH = 2.7;
 const half = L.size / 2;
 const toMap = (x, z) => [((x + half) / L.size) * 100, ((z + half) / L.size) * 100];
@@ -151,49 +151,80 @@ function collide(p) {
 }
 
 // ---------------------------------------------------------------- people
-// A villager is a rigged MakeHuman body (Mixamo bone names). Until real motion clips are in,
-// the bones are moved here: arms relaxed down from the A-pose, a walk with knee bend, an idle sway.
-// `pose(A, t)` may override any of the swing angles in A (radians, forward is positive).
+// A villager is a rigged MakeHuman body with Mixamo motions (idle, walk, talk, talk2, greet, pull, sit).
+// Walking and standing blend by speed; `act(name)` plays a motion until `act(null)`;
+// `once(name)` plays one through. `pose(A, t)` can still bend bones by hand on top (the net throw):
+// A holds swing angles in radians about the body's side-to-side axis, forward is positive.
 const BONE = {
-  hips: 'Hips', spine: 'Spine1', head: 'Head', neck: 'Neck',
-  legL: 'LeftUpLeg', legR: 'RightUpLeg', kneeL: 'LeftLeg', kneeR: 'RightLeg',
-  armL: 'LeftArm', armR: 'RightArm', elbowL: 'LeftForeArm', elbowR: 'RightForeArm',
+  spine: 'Spine1', armL: 'LeftArm', armR: 'RightArm', elbowL: 'LeftForeArm', elbowR: 'RightForeArm',
 };
-const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
+const WALK_CLIP_SPEED = 1.45; // metres per second the Mixamo walk covers at normal speed
+const _q = new THREE.Quaternion();
 class Person {
-  constructor(obj, { x, z, face = 0 }) {
-    this.obj = obj;
+  constructor(gltf, { x, z, face = 0 }) {
+    const obj = (this.obj = gltf.scene);
     this.b = {};
     const bones = {};
-    obj.traverse((o) => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '').replace(/_\d+$/, '')] = o; });
+    obj.traverse((o) => {
+      if (o.isSkinnedMesh) { o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; }
+      if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '')] = o;
+    });
     for (const [k, n] of Object.entries(BONE)) this.b[k] = bones[n];
-    obj.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; });
     obj.updateMatrixWorld(true);
-    // relax the arms: point each upper arm down and a little out, bend the elbows a touch
-    const aim = (bone, child, dir) => {
-      bone.getWorldPosition(_v); child.getWorldPosition(_v2);
-      const cur = _v2.sub(_v).normalize();
-      _q.setFromUnitVectors(cur, dir.clone().normalize());
-      bone.getWorldQuaternion(_q2);
-      const parentQ = bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
-      bone.quaternion.copy(parentQ.multiply(_q.multiply(_q2)));
-      obj.updateMatrixWorld(true);
-    };
-    aim(this.b.armL, this.b.elbowL, new THREE.Vector3(0.22, -1, 0.02));
-    aim(this.b.armR, this.b.elbowR, new THREE.Vector3(-0.22, -1, 0.02));
-    // each swing turns a bone about the body's side-to-side axis (x), expressed in that bone's own frame
     this.rest = {}; this.axis = {};
     for (const [k, bone] of Object.entries(this.b)) {
       this.rest[k] = bone.quaternion.clone();
       this.axis[k] = new THREE.Vector3(1, 0, 0).applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()).invert());
     }
+    this.mixer = new THREE.AnimationMixer(obj);
+    this.clips = {};
+    for (const c of gltf.animations) {
+      // the hips height is kept; nothing else moves the body, so clips stay in place
+      const a = this.mixer.clipAction(c);
+      this.clips[c.name] = a;
+    }
+    this.cur = null;
+    this.mode = null;
+    this.fadeTo('idle', 0);
     this.pos = new THREE.Vector3(x, 0, z);
     this.yaw = (face * Math.PI) / 180;
     this.wantYaw = this.yaw;
-    this.phase = 0;
     this.speed = 0;
     this.t = Math.random() * 10;
+    this.clips.idle?.setEffectiveTimeScale(1).play();
+    this.mixer.setTime(Math.random() * 5);
     scene.add(obj);
+  }
+
+  fadeTo(name, fade = 0.3) {
+    const next = this.clips[name];
+    if (!next || this.cur === next) return next;
+    next.reset().setEffectiveWeight(1).play();
+    if (this.cur) this.cur.crossFadeTo(next, fade, false);
+    this.cur = next;
+    return next;
+  }
+
+  /** Keep playing a motion (looping) until act(null). */
+  act(name) { this.mode = name; if (name) this.fadeTo(name, 0.35); }
+
+  /** Play a motion once, then go back to walking/standing. */
+  once(name) {
+    const a = this.clips[name];
+    if (!a) return Promise.resolve();
+    this.mode = name;
+    a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true;
+    this.fadeTo(name, 0.3);
+    return new Promise((res) => {
+      const done = (e) => {
+        if (e.action !== a) return;
+        this.mixer.removeEventListener('finished', done);
+        a.setLoop(THREE.LoopRepeat, Infinity);
+        if (this.mode === name) this.mode = null;
+        res();
+      };
+      this.mixer.addEventListener('finished', done);
+    });
   }
 
   faceTowards(x, z) { this.wantYaw = Math.atan2(x - this.pos.x, z - this.pos.z); }
@@ -209,21 +240,17 @@ class Person {
     dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     this.yaw += dy * Math.min(1, dt * 10);
     const moving = this.speed > 0.05;
-    this.phase += dt * (moving ? this.speed * 2.3 : 0);
-    const k = moving ? Math.min(1, this.speed / WALK) : 0;
-    const s = Math.sin(this.phase), c = Math.cos(this.phase);
-    const breathe = Math.sin(this.t * 1.6);
-    const A = {
-      legL: -s * 0.5 * k, legR: s * 0.5 * k,
-      kneeL: Math.max(0, c) * 0.9 * k, kneeR: Math.max(0, -c) * 0.9 * k,
-      armL: s * 0.4 * k + (1 - k) * breathe * 0.025, armR: -s * 0.4 * k - (1 - k) * breathe * 0.025,
-      elbowL: -0.25 - Math.max(0, s) * 0.3 * k, elbowR: -0.25 - Math.max(0, -s) * 0.3 * k,
-      spine: 0.04 * k + breathe * 0.012, head: -0.04 * k, hips: 0, neck: 0,
-    };
-    this.pose?.(A, this.t);
-    for (const key of Object.keys(A)) this.swing(key, A[key]);
-    const bob = moving ? Math.abs(c) * 0.035 * k : 0;
-    this.obj.position.set(this.pos.x, groundY(this.pos.x, this.pos.z) + bob, this.pos.z);
+    if (!this.mode) {
+      const a = this.fadeTo(moving ? 'walk' : 'idle', 0.25);
+      if (moving && a) a.setEffectiveTimeScale(THREE.MathUtils.clamp(this.speed / WALK_CLIP_SPEED, 0.6, 1.8));
+    }
+    this.mixer.update(dt);
+    if (this.pose) {
+      const A = {};
+      this.pose(A, this.t);
+      for (const key of Object.keys(A)) this.swing(key, A[key]);
+    }
+    this.obj.position.set(this.pos.x, groundY(this.pos.x, this.pos.z), this.pos.z);
     this.obj.rotation.y = this.yaw;
   }
 }
@@ -239,7 +266,8 @@ const load = (url) => new Promise((res, rej) => loader.load(url, res, undefined,
 
 let player, people = {}, fishing = null;
 const blockers = [];
-Promise.all([load('world/village.glb'), load('world/villagers.glb')]).then(([village, folk]) => {
+const ids = ['player', ...Object.keys(L.people)];
+Promise.all([load('world/village.glb'), ...ids.map((id) => load(`world/people/${id}.glb`))]).then(([village, ...folk]) => {
   village.scene.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = !o.name.startsWith('ground');
@@ -255,11 +283,10 @@ Promise.all([load('world/village.glb'), load('world/villagers.glb')]).then(([vil
     const c = b.getCenter(new THREE.Vector3());
     blockers.push({ o, x: c.x, z: c.z, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 + 0.6, top: b.max.y });
   }
-  folk.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  const byName = (n) => folk.scene.getObjectByName(n);
-  player = new Person(byName('player'), { x: L.spawn[0], z: L.spawn[1], face: 180 });
+  const gltfOf = Object.fromEntries(ids.map((id, i) => [id, folk[i]]));
+  player = new Person(gltfOf.player, { x: L.spawn[0], z: L.spawn[1], face: 180 });
   for (const [id, p] of Object.entries(L.people)) {
-    people[id] = new Person(byName(id), { x: p.at[0], z: p.at[1], face: p.face });
+    people[id] = new Person(gltfOf[id], { x: p.at[0], z: p.at[1], face: p.face });
     colliders.push({ x: p.at[0], z: p.at[1], r: 0.55 });
   }
   fishing = createFishing({ scene, L, hud, input, qteView, player, waterY: water.position.y });
@@ -326,8 +353,21 @@ async function talkTo(id) {
     look: new THREE.Vector3(who.pos.x - uz * 0.15, 1.45, who.pos.z + ux * 0.15),
   };
   await new Promise((r) => setTimeout(r, 250));
+  let turn = 0;
+  const speaking = (lineId) => {
+    const sp = D.dialogue.lines[lineId]?.speaker;
+    const cast = { player, [id]: who };
+    for (const [k, p] of Object.entries(cast)) {
+      if (p.mode === 'greet') continue; // let the wave finish
+      p.act(k === sp ? (turn % 2 ? 'talk2' : 'talk') : null);
+    }
+    turn++;
+  };
   if (!metMother) {
+    who.once('greet');
+    await new Promise((r) => setTimeout(r, 1600));
     await talk.lines(D.dialogue.conversations[spec.conversation].lines, (lineId) => {
+      speaking(lineId);
       if (D.dialogue.lines[lineId]?.narration) {
         guideTo = L.jetty.from;
         hud.setQuest({ title: 'Feed yourself', text: 'Go down to the creek and catch fish' });
@@ -337,8 +377,9 @@ async function talkTo(id) {
     });
     metMother = true;
   } else {
-    await talk.lines([spec.idle]);
+    await talk.lines([spec.idle], speaking);
   }
+  who.act(null); player.act(null);
   talkCam = null;
   busy = false;
 }

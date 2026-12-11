@@ -12,8 +12,12 @@ same file for collisions and the mini-map. The game itself is `world.html` + `sr
 ## People (realistic, rigged)
 
 `build_people.py` makes the villagers with MakeHuman's Blender add-on (MPFB, free, CC0 output)
-and writes `assets/world/villagers.glb`: one armature per person with Mixamo bone names,
-so Mixamo animations ("Without Skin", FBX) fit directly.
+and writes `assets/world/people/<id>.glb`: one armature per person (Mixamo bone names) with its motions.
+
+Motions are the Mixamo FBX files in `mixamo/` (downloaded "Without Skin", 30 fps, walk "In Place"):
+idle, walk, talk, talk2, greet, pull, sit. They are retargeted bone by bone in world space, after
+turning our A-pose onto Mixamo's T-pose, and stored as one glTF animation each. To add a motion,
+drop the FBX in `mixamo/`, add its name to `CLIPS`, and rebuild.
 
 Set up MPFB once (it is not on PyPI; it installs as a Blender extension):
 

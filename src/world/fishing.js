@@ -80,7 +80,6 @@ export function createFishing({ scene, L, hud, input, qteView, player, waterY })
       // both arms swing back, then up and out over the water
       const a = k < 0.35 ? -(k / 0.35) * 0.9 : -0.9 + ((k - 0.35) / 0.65) * 2.4;
       A.armL = a; A.armR = a; A.elbowL = A.elbowR = -0.15;
-      A.spine = k < 0.35 ? -0.08 : 0.15;
     };
   };
 
@@ -157,6 +156,7 @@ export function createFishing({ scene, L, hud, input, qteView, player, waterY })
     const m = createQte(HAUL);
     qteView.show(m);
     hud.setGauge({ label: 'Net rising…', value: 0, color: '#4a90d9' });
+    player.act?.('pull');
     const startAt = net.position.clone();
     const lift = new THREE.Vector3(stand.x + 0.9, 0.9, stand.z);
     for (let i = 0; i < 3; i++) {
@@ -183,6 +183,7 @@ export function createFishing({ scene, L, hud, input, qteView, player, waterY })
     };
     await until(() => m.status !== 'running');
     off2();
+    player.act?.(null);
     ticking = null;
     qteView.hide();
     const full = m.status === 'success';
