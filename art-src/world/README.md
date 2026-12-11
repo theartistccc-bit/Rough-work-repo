@@ -8,3 +8,20 @@
 
 Move a hut, a palm or Ekanem by editing `data/world/village.json` and running it again; the game reads the
 same file for collisions and the mini-map. The game itself is `world.html` + `src/world/main.js` (three.js).
+
+## People (realistic, rigged)
+
+`build_people.py` makes the villagers with MakeHuman's Blender add-on (MPFB, free, CC0 output)
+and writes `assets/world/villagers.glb`: one armature per person with Mixamo bone names,
+so Mixamo animations ("Without Skin", FBX) fit directly.
+
+Set up MPFB once (it is not on PyPI; it installs as a Blender extension):
+
+    git clone --depth 1 https://github.com/makehumancommunity/mpfb2
+    mkdir -p ~/.config/blender/5.3/extensions/user_default
+    ln -s "$PWD/mpfb2/src/mpfb" ~/.config/blender/5.3/extensions/user_default/mpfb
+    <blender-python> art-src/world/build_people.py
+
+Body shape, skin, hair/headtie and clothes for each person are in the `PEOPLE` table at the top
+of the script. Clothes come from MakeHuman's helper shapes (skirt, tights), cut with clean planes.
+The old box people in `people.glb` (from build_village.py) are no longer loaded by the game.

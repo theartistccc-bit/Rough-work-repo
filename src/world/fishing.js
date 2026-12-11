@@ -76,9 +76,11 @@ export function createFishing({ scene, L, hud, input, qteView, player, waterY })
 
   // he swings the net: arms back, then out over the water
   const throwPose = (k) => {
-    player.pose = (P) => {
-      const a = k < 0.35 ? -(k / 0.35) * 1.6 : -1.6 + ((k - 0.35) / 0.65) * 2.9;
-      P.armL.rotation.x = a; P.armR.rotation.x = a;
+    player.pose = (A) => {
+      // both arms swing back, then up and out over the water
+      const a = k < 0.35 ? -(k / 0.35) * 0.9 : -0.9 + ((k - 0.35) / 0.65) * 2.4;
+      A.armL = a; A.armR = a; A.elbowL = A.elbowR = -0.15;
+      A.spine = k < 0.35 ? -0.08 : 0.15;
     };
   };
 

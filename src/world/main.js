@@ -151,15 +151,42 @@ function collide(p) {
 }
 
 // ---------------------------------------------------------------- people
+// A villager is a rigged MakeHuman body (Mixamo bone names). Until real motion clips are in,
+// the bones are moved here: arms relaxed down from the A-pose, a walk with knee bend, an idle sway.
+// `pose(A, t)` may override any of the swing angles in A (radians, forward is positive).
+const BONE = {
+  hips: 'Hips', spine: 'Spine1', head: 'Head', neck: 'Neck',
+  legL: 'LeftUpLeg', legR: 'RightUpLeg', kneeL: 'LeftLeg', kneeR: 'RightLeg',
+  armL: 'LeftArm', armR: 'RightArm', elbowL: 'LeftForeArm', elbowR: 'RightForeArm',
+};
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
 class Person {
   constructor(obj, { x, z, face = 0 }) {
     this.obj = obj;
-    this.parts = {};
-    obj.traverse((o) => {
-      const m = o.name.match(/_(legL|legR|armL|armR|head|torso)$/);
-      if (m) this.parts[m[1]] = o;
-    });
-    for (const k of Object.keys(this.parts)) this.parts[k].userData.rest = this.parts[k].rotation.clone();
+    this.b = {};
+    const bones = {};
+    obj.traverse((o) => { if (o.isBone) bones[o.name.replace(/^mixamorig:?/, '').replace(/_\d+$/, '')] = o; });
+    for (const [k, n] of Object.entries(BONE)) this.b[k] = bones[n];
+    obj.traverse((o) => { if (o.isSkinnedMesh) o.frustumCulled = false; });
+    obj.updateMatrixWorld(true);
+    // relax the arms: point each upper arm down and a little out, bend the elbows a touch
+    const aim = (bone, child, dir) => {
+      bone.getWorldPosition(_v); child.getWorldPosition(_v2);
+      const cur = _v2.sub(_v).normalize();
+      _q.setFromUnitVectors(cur, dir.clone().normalize());
+      bone.getWorldQuaternion(_q2);
+      const parentQ = bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+      bone.quaternion.copy(parentQ.multiply(_q.multiply(_q2)));
+      obj.updateMatrixWorld(true);
+    };
+    aim(this.b.armL, this.b.elbowL, new THREE.Vector3(0.22, -1, 0.02));
+    aim(this.b.armR, this.b.elbowR, new THREE.Vector3(-0.22, -1, 0.02));
+    // each swing turns a bone about the body's side-to-side axis (x), expressed in that bone's own frame
+    this.rest = {}; this.axis = {};
+    for (const [k, bone] of Object.entries(this.b)) {
+      this.rest[k] = bone.quaternion.clone();
+      this.axis[k] = new THREE.Vector3(1, 0, 0).applyQuaternion(bone.getWorldQuaternion(new THREE.Quaternion()).invert());
+    }
     this.pos = new THREE.Vector3(x, 0, z);
     this.yaw = (face * Math.PI) / 180;
     this.wantYaw = this.yaw;
@@ -171,25 +198,33 @@ class Person {
 
   faceTowards(x, z) { this.wantYaw = Math.atan2(x - this.pos.x, z - this.pos.z); }
 
+  swing(k, angle) {
+    const bone = this.b[k];
+    if (bone) bone.quaternion.copy(this.rest[k]).multiply(_q.setFromAxisAngle(this.axis[k], angle));
+  }
+
   update(dt) {
     this.t += dt;
     let dy = this.wantYaw - this.yaw;
     dy = Math.atan2(Math.sin(dy), Math.cos(dy));
     this.yaw += dy * Math.min(1, dt * 10);
     const moving = this.speed > 0.05;
-    this.phase += dt * (moving ? this.speed * 2.6 : 0);
+    this.phase += dt * (moving ? this.speed * 2.3 : 0);
     const k = moving ? Math.min(1, this.speed / WALK) : 0;
-    const s = Math.sin(this.phase);
-    const P = this.parts;
-    const set = (o, rx) => { if (o) o.rotation.x = o.userData.rest.x + rx; };
-    set(P.legL, s * 0.6 * k); set(P.legR, -s * 0.6 * k);
-    set(P.armL, -s * 0.5 * k + (1 - k) * Math.sin(this.t * 1.3) * 0.03);
-    set(P.armR, s * 0.5 * k - (1 - k) * Math.sin(this.t * 1.3) * 0.03);
-    const bob = moving ? Math.abs(Math.cos(this.phase)) * 0.05 * k : Math.sin(this.t * 1.8) * 0.006;
+    const s = Math.sin(this.phase), c = Math.cos(this.phase);
+    const breathe = Math.sin(this.t * 1.6);
+    const A = {
+      legL: -s * 0.5 * k, legR: s * 0.5 * k,
+      kneeL: Math.max(0, c) * 0.9 * k, kneeR: Math.max(0, -c) * 0.9 * k,
+      armL: s * 0.4 * k + (1 - k) * breathe * 0.025, armR: -s * 0.4 * k - (1 - k) * breathe * 0.025,
+      elbowL: -0.25 - Math.max(0, s) * 0.3 * k, elbowR: -0.25 - Math.max(0, -s) * 0.3 * k,
+      spine: 0.04 * k + breathe * 0.012, head: -0.04 * k, hips: 0, neck: 0,
+    };
+    this.pose?.(A, this.t);
+    for (const key of Object.keys(A)) this.swing(key, A[key]);
+    const bob = moving ? Math.abs(c) * 0.035 * k : 0;
     this.obj.position.set(this.pos.x, groundY(this.pos.x, this.pos.z) + bob, this.pos.z);
     this.obj.rotation.y = this.yaw;
-    if (P.torso) P.torso.rotation.z = moving ? Math.sin(this.phase) * 0.04 * k : 0;
-    this.pose?.(P, this.t);
   }
 }
 
@@ -204,7 +239,7 @@ const load = (url) => new Promise((res, rej) => loader.load(url, res, undefined,
 
 let player, people = {}, fishing = null;
 const blockers = [];
-Promise.all([load('world/village.glb'), load('world/people.glb')]).then(([village, folk]) => {
+Promise.all([load('world/village.glb'), load('world/villagers.glb')]).then(([village, folk]) => {
   village.scene.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = !o.name.startsWith('ground');
@@ -270,6 +305,7 @@ async function walkTo(x, z) {
 }
 let autoWalk = null;
 
+let talkCam = null;
 async function talkTo(id) {
   const who = people[id], spec = L.people[id];
   busy = true;
@@ -282,6 +318,13 @@ async function talkTo(id) {
   await walkTo(tmp.x, tmp.z);
   player.faceTowards(who.pos.x, who.pos.z);
   who.faceTowards(player.pos.x, player.pos.z);
+  // an over-the-shoulder shot, so you see her face while she speaks
+  const dx = who.pos.x - player.pos.x, dz = who.pos.z - player.pos.z, dl = Math.hypot(dx, dz) || 1;
+  const ux = dx / dl, uz = dz / dl;
+  talkCam = {
+    pos: new THREE.Vector3(player.pos.x - ux * 1.3 + uz * 0.95, 1.7, player.pos.z - uz * 1.3 - ux * 0.95),
+    look: new THREE.Vector3(who.pos.x - uz * 0.15, 1.45, who.pos.z + ux * 0.15),
+  };
   await new Promise((r) => setTimeout(r, 250));
   if (!metMother) {
     await talk.lines(D.dialogue.conversations[spec.conversation].lines, (lineId) => {
@@ -296,6 +339,7 @@ async function talkTo(id) {
   } else {
     await talk.lines([spec.idle]);
   }
+  talkCam = null;
   busy = false;
 }
 
@@ -403,7 +447,7 @@ function frame() {
     // camera
     const target = tmpV.set(player.pos.x, player.obj.position.y + 1.3, player.pos.z);
     const want = new THREE.Vector3(target.x + Math.sin(camYaw) * camDist, target.y + camDist * 0.62, target.z + Math.cos(camYaw) * camDist);
-    const fc = fishing?.state.cam;
+    const fc = fishing?.state.cam || talkCam;
     if (fc) want.copy(fc.pos);
     camPos.lerp(want, camPos.lengthSq() ? Math.min(1, dt * (fc ? 2.5 : 5)) : 1);
     camera.position.copy(camPos);
