@@ -12,6 +12,8 @@ import L from '../../data/world/village.json';
 import { Input } from '../utin/input/Input.js';
 import { Hud } from '../utin/hud/Hud.js';
 import { Talk } from '../utin/hud/Talk.js';
+import { QteView } from '../utin/qte/QteView.js';
+import { createFishing } from './fishing.js';
 import '../utin/utin.css';
 import './world.css';
 
@@ -42,6 +44,7 @@ const map = {
 };
 const hud = new Hud(root, { input, map, iconFor: () => null });
 const talk = new Talk(hud.el, { input, D });
+const qteView = new QteView(hud.el);
 
 // ---------------------------------------------------------------- three.js
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -186,6 +189,7 @@ class Person {
     this.obj.position.set(this.pos.x, groundY(this.pos.x, this.pos.z) + bob, this.pos.z);
     this.obj.rotation.y = this.yaw;
     if (P.torso) P.torso.rotation.z = moving ? Math.sin(this.phase) * 0.04 * k : 0;
+    this.pose?.(P, this.t);
   }
 }
 
@@ -198,7 +202,7 @@ root.append(start);
 const loader = new GLTFLoader();
 const load = (url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
 
-let player, people = {};
+let player, people = {}, fishing = null;
 const blockers = [];
 Promise.all([load('world/village.glb'), load('world/people.glb')]).then(([village, folk]) => {
   village.scene.traverse((o) => {
@@ -223,6 +227,7 @@ Promise.all([load('world/village.glb'), load('world/people.glb')]).then(([villag
     people[id] = new Person(byName(id), { x: p.at[0], z: p.at[1], face: p.face });
     colliders.push({ x: p.at[0], z: p.at[1], r: 0.55 });
   }
+  fishing = createFishing({ scene, L, hud, input, qteView, player, waterY: water.position.y });
   start.querySelector('b').textContent = 'Tap to begin';
   start.addEventListener('click', begin, { once: true });
   addEventListener('keydown', function k(e) { if (e.code === 'Space' || e.code === 'Enter') { removeEventListener('keydown', k); begin(); } });
@@ -247,6 +252,7 @@ function begin() {
 let camYaw = 0; // 0 = looking north
 let camDist = 9.5;
 const camPos = new THREE.Vector3();
+const camLook = new THREE.Vector3();
 let drag = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, id: e.pointerId }; });
 addEventListener('pointermove', (e) => { if (drag && e.pointerId === drag.id) { camYaw -= (e.clientX - drag.x) * 0.006; drag.x = e.clientX; } });
@@ -295,9 +301,29 @@ async function talkTo(id) {
 
 input.on('action', (phase) => {
   if (phase !== 'down' || busy || !player || talk.open) return;
+  if (canFishNow()) { goFishing(); return; }
   const n = nearest();
   if (n) talkTo(n);
 });
+
+const canFishNow = () => metMother && fishing && !fishing.state.done && fishing.canFish(player.pos);
+
+async function goFishing() {
+  busy = true;
+  hud.setTalk(null);
+  await walkTo(fishing.stand.x, fishing.stand.z);
+  player.wantYaw = Math.PI / 2;
+  const got = await fishing.run();
+  if (got === 'missed') {
+    hud.showCard('The fish got away', { ms: 3000, sub: 'Cast again when you are ready' });
+  } else {
+    fishCaught += got;
+    hud.setQuest({ title: 'Learn to barter', text: 'Take your fish to Esuk Mba Market' });
+    await hud.showCard(`${got} tilapia for tonight`, { ms: 4200, sub: 'Next milestone: Esuk Mba Market' });
+  }
+  busy = false;
+}
+let fishCaught = 0;
 
 function nearest() {
   let best = null, bd = TALK_REACH;
@@ -347,7 +373,12 @@ function frame() {
     // context button and the "Talk · name" pill above her head
     if (begun && !busy && !talk.open) {
       const n = nearest();
-      if (n) {
+      if (canFishNow()) {
+        hud.setAction('Fish', { pulse: true });
+        tmpV.set(L.jetty.to[0] + 2, 0.3, L.jetty.from[1]).project(camera);
+        const r = renderer.domElement.getBoundingClientRect();
+        hud.setTalk('Cast your net', (tmpV.x * 0.5 + 0.5) * r.width, (-tmpV.y * 0.5 + 0.5) * r.height);
+      } else if (n) {
         hud.setAction('Talk', { pulse: true });
         tmpV.copy(people[n].pos).setY(2.25).project(camera);
         const r = renderer.domElement.getBoundingClientRect();
@@ -365,16 +396,19 @@ function frame() {
       guide.material.opacity = 0.65 + Math.sin(t * 5) * 0.25;
       if (player.pos.x > L.jetty.from[0] + 2) {
         reachedCreek = true; guide.visible = false; hud.minimap.setTarget(null);
-        hud.showCard('The creek', { ms: 4200, sub: 'Fishing comes in the next milestone' });
+        hud.showCard('The creek', { ms: 3600, sub: 'Walk to the end of the jetty and cast your net' });
       }
     }
 
     // camera
     const target = tmpV.set(player.pos.x, player.obj.position.y + 1.3, player.pos.z);
     const want = new THREE.Vector3(target.x + Math.sin(camYaw) * camDist, target.y + camDist * 0.62, target.z + Math.cos(camYaw) * camDist);
-    camPos.lerp(want, camPos.lengthSq() ? Math.min(1, dt * 5) : 1);
+    const fc = fishing?.state.cam;
+    if (fc) want.copy(fc.pos);
+    camPos.lerp(want, camPos.lengthSq() ? Math.min(1, dt * (fc ? 2.5 : 5)) : 1);
     camera.position.copy(camPos);
-    camera.lookAt(target);
+    camLook.lerp(fc ? fc.look : target, camLook.lengthSq() ? Math.min(1, dt * (fc ? 2.5 : 8)) : 1);
+    camera.lookAt(camLook);
     for (const b of blockers) {
       // hide it if the camera is inside it, or it stands between the camera and him
       const cx = camera.position.x, cz = camera.position.z;
@@ -389,6 +423,8 @@ function frame() {
 
     hud.minimap.setPlayer(toMap(player.pos.x, player.pos.z), (-(player.yaw) * 180) / Math.PI + 180);
   }
+
+  fishing?.update(dt, t);
 
   // water ripples
   const pos = waterGeo.attributes.position;
@@ -418,4 +454,4 @@ addEventListener('resize', resize);
 resize();
 requestAnimationFrame(frame);
 
-if (new URLSearchParams(location.search).has('debug')) window.__world = { THREE, scene, camera, people, get player() { return player; }, input, hud, talk };
+if (new URLSearchParams(location.search).has('debug')) window.__world = { THREE, scene, camera, people, get player() { return player; }, get fishing() { return fishing; }, qteView, input, hud, talk, setMet: () => { metMother = true; } };
