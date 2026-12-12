@@ -109,6 +109,47 @@ PEOPLE = {
     },
 }
 
+# ---------------------------------------------------------------- the rest of the village (data/npcs.json)
+# Smaller skin textures (1024) for everyone but the player and his mother, to keep the download light.
+SKIN = {(a, g): f'skins/{a}_african_{g}/{a}_darkskinned_{g}_diffuse.png'
+        for a in ('young', 'middleage', 'old') for g in ('male', 'female')}
+SHORTS = lambda col: ('helper-tights', lambda c, b, J: J['knee'] + 0.05 < c.z < J['waist'] - 0.03 and not any_arm(b),
+                      ('shorts', col, 0.95), lambda J: [((0, 0, J['knee'] + 0.1), (0, 0, 1))])
+SINGLET = lambda col: ('helper-tights', lambda c, b, J: J['waist'] - 0.03 <= c.z < J['neck'] + 0.1 and abs(c.x) < J['sx'] * 0.95
+                       and not low_arm(b), ('singlet', col, 0.9), lambda J: [NECK(J, -0.01),
+                       ((J['sx'] * 0.8, 0, 0), (-1, 0, 0)), ((-J['sx'] * 0.8, 0, 0), (1, 0, 0))])
+WRAPPER = lambda cols: ('helper-skirt', None, ('wrapper', cols, 0.85))
+BLOUSE = lambda col: ('helper-tights', lambda c, b, J: J['hip'] - 0.02 < c.z < J['neck'] + 0.1 and not low_arm(b),
+                      ('blouse', col, 0.9), lambda J: [NECK(J, -0.015), ((0, 0, J['waist'] - 0.11), (0, 0, 1))])
+
+
+def villager(gender, age, years, brows, hair, wear, **body):
+    return {'macro': african(1.0 if gender == 'male' else 0.0, years, **body), 'skin': SKIN[(age, gender)],
+            'brows': brows, 'hair': hair, 'wear': wear, 'tex': 1024}
+
+
+PEOPLE.update({
+    'okon': villager('male', 'middleage', 50, 'eyebrow010', ('short', '#1a1512'),
+                     [WRAPPER(['#6b4a2a', '#8a6a3a', '#6b4a2a']), SINGLET('#3f2a18')], weight=0.55, muscle=0.55, height=0.62),
+    'asuquo': villager('male', 'old', 72, 'eyebrow003', ('short', '#9a948c'),
+                       [WRAPPER(['#e8dcc0']), SINGLET('#e8dcc0')], weight=0.45, muscle=0.35, height=0.5),
+    'bassey': villager('male', 'young', 24, 'eyebrow010', ('short', '#0e0b0a'),
+                       [SHORTS('#7a1f1f')], weight=0.45, muscle=0.75, height=0.66),
+    'etim': villager('male', 'young', 27, 'eyebrow005', ('short', '#0e0b0a'),
+                     [SHORTS('#3a3a2a')], weight=0.5, muscle=0.85, height=0.72),
+    'affiong': villager('female', 'middleage', 40, 'eyebrow001', ('headtie', '#c9772a'),
+                        [WRAPPER(['#c9772a', '#2b4f6e', '#c9772a', '#e0c06a']), BLOUSE('#c9772a')], weight=0.62, height=0.5),
+    'arit': villager('female', 'middleage', 36, 'eyebrow002', ('short', '#0e0b0a'),
+                     [WRAPPER(['#4f6b2a', '#d9c27a', '#4f6b2a']), BLOUSE('#4f6b2a')], weight=0.5, height=0.48),
+    'nkoyo': villager('female', 'young', 21, 'eyebrow002', ('short', '#0e0b0a'),
+                      [WRAPPER(['#b43a22', '#e8b04a', '#b43a22']), BLOUSE('#b43a22')], weight=0.42, height=0.47),
+    'ekaette': villager('female', 'young', 22, 'eyebrow004', ('short', '#0e0b0a'),
+                        [WRAPPER(['#8a4f9a', '#e0d0b0', '#8a4f9a']), BLOUSE('#8a4f9a')], weight=0.5, height=0.44),
+})
+# build only some people:  build_people.py okon nkoyo
+ONLY = [a for a in sys.argv[1:] if a in PEOPLE]
+if ONLY: PEOPLE = {k: v for k, v in PEOPLE.items() if k in ONLY}
+
 FACE_SHAPES = {'open': 'mouth-open', 'wide': 'mouth-retraction', 'round': 'mouth-pursing', 'press': 'mouth-compression',
                'blinkL': 'eye-left-closure', 'blinkR': 'eye-right-closure'}
 KEEP_ALWAYS = set()  # real eyes come from MakeHuman's eye asset now
@@ -168,7 +209,7 @@ def build(pid, spec):
     me = h.data
     vin = lambda v, name: name in gid and any(g.group == gid[name] and g.weight > 0.5 for g in v.groups)
 
-    skin = tex_mat(f'{pid}_skin', MH / spec['skin'], 0.55, jpg=2048)
+    skin = tex_mat(f'{pid}_skin', MH / spec['skin'], 0.55, jpg=spec.get('tex', 2048))
     lips = mat(f'{pid}_lips', '#2e1712', 0.45)
     nails = mat(f'{pid}_nails', '#a77f6a', 0.35)
     sclera = mat('eye_white', '#e6ded2', 0.15)

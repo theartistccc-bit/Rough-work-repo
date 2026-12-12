@@ -1,13 +1,28 @@
-# Obio Utịn in 3D (milestone 1)
+# Obio Utịn in 3D: Chapter One
 
-`build_village.py` builds the village and its people in Blender from `data/world/village.json` and writes
-`assets/world/village.glb` and `assets/world/people.glb`. Blender runs headless as a Python module, no window:
+`world.html` plays the whole of Chapter One, "The Homecoming", in 3D. The game is the same code and data
+as the 2D version (`src/state/game.js`, `src/game/controller.js`, `data/*.json`): quests, the clock, hunger,
+repairing the hut, gathering, cooking, fishing, barter, gifts, sleep and the moonlight gathering.
+`src/world/village.js` only shows it in 3D (it does what `src/scenes/WorldScene.js` does for the 2D map),
+and the game state keeps positions in the 2D map's pixels, so both versions share a save.
+
+`build_village.py` builds the village in Blender from the 2D map, `data/world.json` (buildings, palms,
+trees, the dock, the hearth, the clay bank, paths, the river), using `data/world/village.json` to turn
+pixels into metres (and for hut sizes, the forest and villagers' height corrections). Blender runs headless
+as a Python module, no window:
 
     python3 -m venv .bl && .bl/bin/pip install bpy==5.3.1
     .bl/bin/python art-src/world/build_village.py
 
-Move a hut, a palm or Ekanem by editing `data/world/village.json` and running it again; the game reads the
-same file for collisions and the mini-map. The game itself is `world.html` + `src/world/main.js` (three.js).
+Move a hut or a palm by editing `data/world.json` and running it again; the game reads the same file for
+places, spots and collisions. Your family hut is built twice per part (walls, door, roof: broken and
+mended); the game shows whichever the repair state says.
+
+After building, pack the models (about a quarter of the size; the game decodes them with three.js's
+meshopt decoder):
+
+    npx @gltf-transform/cli@4 optimize in.glb assets/world/<name>.glb --compress meshopt \
+      --texture-compress webp --simplify false --join false --flatten false --palette false --instance false
 
 ## People (realistic, rigged)
 
@@ -28,7 +43,7 @@ Set up MPFB once (it is not on PyPI; it installs as a Blender extension):
 
 Body shape, skin, hair/headtie and clothes for each person are in the `PEOPLE` table at the top
 of the script. Clothes come from MakeHuman's helper shapes (skirt, tights), cut with clean planes.
-The old box people in `people.glb` (from build_village.py) are no longer loaded by the game.
+Build only some people with `build_people.py okon nkoyo`. Everyone but the player and Ekanem gets 1024px skin.
 
 ### Faces
 
