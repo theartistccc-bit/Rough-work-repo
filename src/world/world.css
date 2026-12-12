@@ -7,3 +7,5 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #120b07; tou
   background: rgba(30, 18, 8, 0.62); color: #fff8e6; font: 800 13px Nunito, sans-serif; }
 .w-veil { position: absolute; inset: 0; background: #0a0e30; opacity: 0; transition: opacity 0.45s; pointer-events: none !important; }
 .w-veil.on { opacity: 1; }
+/* keep Bag and Journal button-sized when the HUD wraps on a narrow phone */
+.hud-right { align-self: flex-start; align-items: flex-start; }

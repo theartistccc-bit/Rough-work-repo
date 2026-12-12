@@ -69,19 +69,22 @@ function triplanar(mat, s, scale, strength = 1) {
 }
 
 // the ground: the Blender vertex colours say where earth, path, sand, grass and creek mud are; each gets its
-// own real surface, with a noisy edge so the zones don't follow the mesh grid
+// own real surface, with a noisy edge so the zones don't follow the mesh grid.
+// Colour and bumps only, ten textures: with the shadow map and the sky that is twelve, under the sixteen
+// a phone's graphics chip allows in one shader (roughness is a fixed value per surface instead).
 function groundSplat(mat) {
   const L = ['red_laterite_soil_stones', 'red_dirt_mud_01', 'mud_forest', 'damp_sand', 'sparse_grass'].map(set);
   const S = [3.2, 2.6, 2.5, 3, 2.2]; // metres per tile
+  const R = [0.95, 0.9, 0.72, 0.85, 0.95]; // roughness: earth, path, wet creek mud, sand, grass
   mat.vertexColors = true;
   mat.color.set('#ffffff');
   mat.onBeforeCompile = (sh) => {
-    L.forEach((s, i) => Object.assign(sh.uniforms, { [`gM${i}`]: { value: s.map }, [`gN${i}`]: { value: s.nrm }, [`gR${i}`]: { value: s.rgh } }));
+    L.forEach((s, i) => Object.assign(sh.uniforms, { [`gM${i}`]: { value: s.map }, [`gN${i}`]: { value: s.nrm } }));
     sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <project_vertex>', VERT_BODY);
-    const decl = L.map((_, i) => `uniform sampler2D gM${i}, gN${i}, gR${i};`).join('\n');
+    const decl = L.map((_, i) => `uniform sampler2D gM${i}, gN${i};`).join('\n');
     const samp = L.map((_, i) => `
   vec2 u${i} = vWPos.xz / ${S[i].toFixed(2)};
-  vec3 m${i} = texture2D(gM${i}, u${i}).rgb; vec3 n${i} = texture2D(gN${i}, u${i}).xyz * 2. - 1.; float r${i} = texture2D(gR${i}, u${i}).r;`).join('');
+  vec3 m${i} = texture2D(gM${i}, u${i}).rgb; vec3 n${i} = texture2D(gN${i}, u${i}).xyz * 2. - 1.; float r${i} = ${R[i].toFixed(2)};`).join('');
     const mix = (k, wv) => `
   gc = mix(gc, m${k}, ${wv}); gn = mix(gn, n${k}, ${wv}); gr = mix(gr, r${k}, ${wv});`;
     sh.fragmentShader = VERT_HEAD + decl + NOISE + sh.fragmentShader
