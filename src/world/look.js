@@ -224,3 +224,70 @@ export function finishing(renderer, scene, camera, { ao = true } = {}) {
     },
   };
 }
+
+// ------------------------------------------------------------------------------------------- phone safety
+// Some phone graphics chips draw every lit surface black with one of the lighting features (most often the
+// sky-photo lighting, sometimes shadows), while unlit things still show. Before play we light a small white
+// card off screen with the real settings, read its colour back, and switch features off until it shows.
+function litCardBrightness(renderer, scene) {
+  const s = new THREE.Scene();
+  s.environment = scene.environment;
+  s.environmentIntensity = 0.75;
+  s.fog = scene.fog;
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 }));
+  card.receiveShadow = true;
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(0.3, 0.4, 1);
+  sun.castShadow = renderer.shadowMap.enabled;
+  s.add(card, sun, new THREE.HemisphereLight(0xffffff, 0x444444, 0.4));
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
+  cam.position.z = 2;
+  const rt = new THREE.WebGLRenderTarget(4, 4);
+  const px = new Uint8Array(4 * 4 * 4);
+  const before = renderer.getRenderTarget();
+  renderer.setRenderTarget(rt);
+  renderer.setClearColor(0x000000, 1);
+  renderer.clear();
+  renderer.render(s, cam);
+  renderer.readRenderTargetPixels(rt, 0, 0, 4, 4, px);
+  renderer.setRenderTarget(before);
+  rt.dispose(); card.geometry.dispose(); card.material.dispose(); sun.dispose();
+  let sum = 0;
+  for (let i = 0; i < px.length; i += 4) sum += px[i] + px[i + 1] + px[i + 2];
+  return sum / (16 * 3 * 255);
+}
+
+/** Returns what it had to switch off, e.g. ['sky lighting'], for the ?diag readout. */
+export function safeLighting(renderer, scene) {
+  const off = [];
+  const ok = () => litCardBrightness(renderer, scene) > 0.15;
+  const report = { first: 0 };
+  try {
+    report.first = litCardBrightness(renderer, scene);
+    if (report.first > 0.15) return { off, report };
+    if (scene.environment) { scene.environment = null; off.push('sky lighting'); if (ok()) return { off, report }; }
+    if (renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; off.push('shadows'); if (ok()) return { off, report }; }
+    off.push('still dark');
+  } catch (e) {
+    off.push('test failed: ' + e.message);
+  }
+  return { off, report };
+}
+
+/** A small on-screen readout of the device's graphics, for screenshots from phones (world.html?diag). */
+export function diagnostics(renderer, extra = {}) {
+  const gl = renderer.getContext();
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+  const caps = renderer.capabilities;
+  const has = (n) => (gl.getExtension(n) ? 'yes' : 'no');
+  const lines = [
+    `GPU: ${dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)}`,
+    `WebGL2: ${caps.isWebGL2 !== false}, precision: ${caps.precision}, textures/shader: ${caps.maxTextures}`,
+    `float colour: ${has('EXT_color_buffer_float')}, half-float colour: ${has('EXT_color_buffer_half_float')}, float filter: ${has('OES_texture_float_linear')}`,
+    ...Object.entries(extra).map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`),
+  ];
+  const el = document.createElement('pre');
+  el.style.cssText = 'position:fixed;left:8px;right:8px;top:40%;z-index:50;margin:0;padding:10px;background:rgba(0,0,0,.8);color:#9f9;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none';
+  el.textContent = lines.join('\n');
+  document.body.append(el);
+}

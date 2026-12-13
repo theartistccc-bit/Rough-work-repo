@@ -12,7 +12,7 @@ import { speedMultiplier, hungerState } from '../systems/hunger/hunger.js';
 import { standOffset } from '../systems/npc/schedule.js';
 import L from '../../data/world/village.json';
 import { Person } from './person.js';
-import { dressVillage, loadSky, creekMaterial, finishing, HAZE } from './look.js';
+import { dressVillage, loadSky, creekMaterial, finishing, safeLighting, diagnostics, HAZE } from './look.js';
 
 const WALK = 3.2; // metres per second at full stick, before hunger slows you
 const NPC_WALK = 1.35;
@@ -89,6 +89,10 @@ export class Village {
     const ids = ['player', ...Object.keys(D.npcs)];
     const [village, ...folk] = await Promise.all([get('world/village.glb'), ...ids.map((id) => get(`world/people/${id}.glb`))]);
     await stage.sky;
+    // phones: check lit surfaces really show, and switch off what draws them black
+    stage.safety = safeLighting(stage.renderer, stage.scene);
+    stage.envOK = !!stage.scene.environment;
+    if (new URLSearchParams(location.search).has('diag')) diagnostics(stage.renderer, { 'lit test': stage.safety.report.first.toFixed(2), 'switched off': stage.safety.off.join(', ') || 'nothing' });
     return { stage, village, folk: Object.fromEntries(ids.map((id, i) => [id, folk[i]])) };
   }
 
@@ -535,7 +539,7 @@ export class Village {
     this.sun.intensity = 2.6 * day + 0.05;
     this.sun.color.setRGB(1, 0.95 - gold * 0.3, 0.86 - gold * 0.5);
     this.moon.intensity = dark * 0.55;
-    this.hemi.intensity = 0.35 * day + 0.12 * dark;
+    this.hemi.intensity = (this.envOK ? 0.35 : 1.15) * day + 0.12 * dark; // brighter fill when the sky lighting is off
     this.scene.environmentIntensity = 0.75 * day + 0.06 * dark;
     this.scene.backgroundIntensity = 0.9 * day + 0.04 * dark;
     this.scene.fog.color.copy(HAZE).lerp(new THREE.Color('#0b1230'), dark).lerp(new THREE.Color('#d9a066'), gold * day * 0.4);
