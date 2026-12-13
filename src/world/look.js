@@ -91,12 +91,17 @@ function groundSplat(mat) {
       .replace('#include <map_fragment>', `
   float nz = vnoise(vWPos.xz * 0.9) * 0.6 + vnoise(vWPos.xz * 3.1) * 0.4 - 0.5;
   vec3 c = vColor.rgb + nz * 0.05;
-  float wG = smoothstep(0.0, 0.06, c.g - c.r * 0.8);
-  float wS = smoothstep(0.27, 0.38, c.g) * (1. - wG);
-  float wP = smoothstep(0.255, 0.19, c.r) * (1. - wG);
-  float wB = smoothstep(0.16, 0.12, c.r) * (1. - wG);
+  float wS = smoothstep(0.27, 0.38, c.g) * (1. - smoothstep(0.0, 0.06, c.g - c.r * 0.8));
+  float wP = (1. - smoothstep(0.19, 0.255, c.r));
+  float wB = (1. - smoothstep(0.12, 0.16, c.r));
+  // rainforest: everything not path, beach or creek mud is green, with a few bare, swept patches
+  float patchy = vnoise(vWPos.xz * 0.11) * 0.65 + vnoise(vWPos.xz * 0.43) * 0.35;
+  float wG = (1. - max(max(wP, wS), wB)) * (1. - (1. - smoothstep(0.2, 0.34, patchy)) * 0.85);
+  wP *= 1. - wG; wS *= 1. - wG; wB *= 1. - wG;
   ${samp}
-  m4 *= vec3(0.9, 1.3, 0.75); // the wet season's green
+  m4 *= vec3(0.62, 1.12, 0.5);   // deep, wet green
+  m0 *= vec3(0.72, 0.62, 0.55);  // earth: dark and damp, not desert red
+  m1 *= vec3(0.85, 0.72, 0.6);
   vec3 gc = m0, gn = n0; float gr = r0;
   ${mix(1, 'wP')}${mix(2, 'wB')}${mix(3, 'wS')}${mix(4, 'wG')}
   // big soft patches of light and dark so the tiling never reads
@@ -167,7 +172,7 @@ export function loadSky(renderer, scene) {
 
 // ------------------------------------------------------------------------------------------- water
 export function creekMaterial() {
-  const m = new THREE.MeshStandardMaterial({ color: '#2c3a2a', roughness: 0.06, metalness: 0, transparent: true, opacity: 0.93, envMapIntensity: 1.2 });
+  const m = new THREE.MeshStandardMaterial({ color: '#23301f', roughness: 0.06, metalness: 0, transparent: true, opacity: 0.93, envMapIntensity: 1.2 });
   m.userData.time = { value: 0 };
   // the sky it reflects, set each frame from the atmosphere's palette
   m.userData.sky = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSun: { value: new THREE.Color() }, uDir: { value: new THREE.Vector3(0, 1, 0) }, uSunI: { value: 1 } };
@@ -176,7 +181,7 @@ export function creekMaterial() {
     sh.uniforms.uTime = m.userData.time;
     Object.assign(sh.uniforms, m.userData.sky);
     sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <project_vertex>', VERT_BODY);
-    sh.fragmentShader = VERT_HEAD + 'uniform float uTime; uniform vec3 uZen, uHor, uSun, uDir; uniform float uSunI;\nvec3 gWN;\n' + sh.fragmentShader.replace('#include <fog_fragment>', `
+    sh.fragmentShader = VERT_HEAD + NOISE + 'uniform float uTime; uniform vec3 uZen, uHor, uSun, uDir; uniform float uSunI;\nvec3 gWN;\n' + sh.fragmentShader.replace('#include <fog_fragment>', `
   {
     vec3 V = normalize(vWPos - cameraPosition);
     vec3 R = reflect(V, gWN);
@@ -187,12 +192,18 @@ export function creekMaterial() {
     sky += uSun * (pow(s, 8.) * 0.5 * (0.4 + low)) * min(uSunI, 1.);
     sky += uSun * pow(s, 600.) * 14. * min(uSunI, 1.);        // the sun's glitter path
     float fres = 0.04 + 0.96 * pow(1. - max(dot(-V, gWN), 0.), 5.);
-    gl_FragColor.rgb = mix(gl_FragColor.rgb, sky, clamp(0.35 + fres, 0., 0.92));
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, sky * 0.78, clamp(0.12 + fres * 0.8, 0., 0.85));
   }
   #include <fog_fragment>`).replace('#include <normal_fragment_maps>', `
   vec2 q = vWPos.xz;
-  vec2 g = vec2(cos(q.x * 2.1 + uTime * 1.7 + q.y * 0.6), cos(q.y * 2.6 - uTime * 1.3 + q.x * 0.4)) * 0.05
-         + vec2(cos(q.x * 6.3 - uTime * 2.4 + q.y * 3.1), cos(q.y * 5.7 + uTime * 2.1 - q.x * 2.2)) * 0.025;
+  // ripples from several directions so they never line up into a grid
+  vec2 g = vec2(0.);
+  for (int i = 0; i < 5; i++) {
+    float a = float(i) * 2.399 + 0.3, f = 1.3 + float(i) * 1.15;
+    vec2 d = vec2(cos(a), sin(a));
+    float w = dot(q, d) * f + uTime * (1.2 + float(i) * 0.35) + vnoise(q * 0.35 + float(i)) * 3.;
+    g += d * cos(w) * (0.045 / (1. + float(i) * 0.6));
+  }
   vec3 wN = normalize(normalize(vWNrm) + vec3(g.x, 0., g.y));
   gWN = wN;
   ${NRM_APPLY}`);

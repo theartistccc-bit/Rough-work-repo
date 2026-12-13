@@ -10,9 +10,9 @@ const KEYS = [
   { m: 330, elev: -5, zen: C('#1c2448'), hor: C('#7a5a6a'), sun: C('#ff7a3a'), sunI: 0, fog: C('#5a4a5c'), den: 0.009, exp: 1.2 },
   { m: 375, elev: 3, zen: C('#4c6690'), hor: C('#ffad62'), sun: C('#ff9440'), sunI: 1.9, fog: C('#e7a070'), den: 0.0095, exp: 1.12 },
   { m: 450, elev: 13, zen: C('#6d90c2'), hor: C('#ffc88c'), sun: C('#ffbb72'), sunI: 2.6, fog: C('#efbd8e'), den: 0.007, exp: 1.06 },
-  { m: 600, elev: 38, zen: C('#5f8fcc'), hor: C('#e9dcc2'), sun: C('#fff0da'), sunI: 3.0, fog: C('#d8cdb6'), den: 0.0055, exp: 1.0 },
-  { m: 840, elev: 62, zen: C('#5a8dd0'), hor: C('#e4dccb'), sun: C('#fff6e8'), sunI: 3.1, fog: C('#d6d0c0'), den: 0.0048, exp: 0.98 },
-  { m: 960, elev: 34, zen: C('#6690c8'), hor: C('#f0d4a4'), sun: C('#ffe2b0'), sunI: 2.9, fog: C('#e2c9a0'), den: 0.006, exp: 1.0 },
+  { m: 600, elev: 38, zen: C('#5f8fcc'), hor: C('#dfe3d6'), sun: C('#fff0da'), sunI: 3.0, fog: C('#bfcabb'), den: 0.0055, exp: 1.0 },
+  { m: 840, elev: 62, zen: C('#5a8dd0'), hor: C('#dde2d8'), sun: C('#fff6e8'), sunI: 3.1, fog: C('#bcc8bc'), den: 0.0048, exp: 0.98 },
+  { m: 960, elev: 34, zen: C('#6690c8'), hor: C('#ecd8ae'), sun: C('#ffe2b0'), sunI: 2.9, fog: C('#cfc8a6'), den: 0.006, exp: 1.0 },
   { m: 1050, elev: 12, zen: C('#6a7aa8'), hor: C('#ffb066'), sun: C('#ffa04c'), sunI: 2.5, fog: C('#eaa96c'), den: 0.007, exp: 1.06 },
   { m: 1110, elev: 2, zen: C('#3e4274'), hor: C('#ff7c3e'), sun: C('#ff6a2c'), sunI: 1.5, fog: C('#c46e4c'), den: 0.008, exp: 1.12 },
   { m: 1170, elev: -9, zen: C('#0b1030'), hor: C('#2a2346'), sun: C('#ff6a2c'), sunI: 0, fog: C('#1c1a36'), den: 0.007, exp: 1.25 },
@@ -72,7 +72,7 @@ export function skyDome() {
         float st = step(0.9965, h(sp)) * smoothstep(0.05, 0.3, d.y) * uNight;
         c += st * (0.6 + 0.4 * sin(uTime * 3. + h(sp) * 40.));
         // ground below the horizon fades to the haze
-        c = mix(c, uHor * 0.85, smoothstep(0.0, -0.12, d.y));
+        c = mix(c, uHor * 0.85, (1. - smoothstep(-0.12, 0.0, d.y)));
         gl_FragColor = vec4(c, 1.);
       }`,
     side: THREE.BackSide, depthWrite: false, fog: false,

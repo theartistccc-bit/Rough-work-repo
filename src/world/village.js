@@ -14,6 +14,7 @@ import L from '../../data/world/village.json';
 import { Person } from './person.js';
 import { dressVillage, loadSky, creekMaterial, finishing, safeLighting, diagnostics, HAZE } from './look.js';
 import { palette, skyDome, riverMist, smoke, birds } from './atmosphere.js';
+import { plantVillage } from './flora.js';
 
 const WALK = 3.2; // metres per second at full stick, before hunger slows you
 const NPC_WALK = 1.35;
@@ -66,7 +67,7 @@ function makeStage(el, { D, lowfx }) {
 
   const post = finishing(renderer, scene, camera, { ao: !lowfx });
   const mist = riverMist(scene, { z: riverZ + 6, y: L.waterY });
-  return { dome, mist, renderer, scene, camera, hemi, sun, moon, water, waterGeo, waterBase: Float32Array.from(waterGeo.attributes.position.array), post, sky, riverZ };
+  return { lowfx, dome, mist, renderer, scene, camera, hemi, sun, moon, water, waterGeo, waterBase: Float32Array.from(waterGeo.attributes.position.array), post, sky, riverZ };
 }
 
 // a fire: three flickering cones and a warm light
@@ -85,6 +86,28 @@ function makeFire(scale = 1) {
   return g;
 }
 
+// how grassy the ground is at a point, from the Blender vertex colours (the same rule the ground shader uses)
+function grassSampler(mesh) {
+  const p = mesh.geometry.attributes.position, col = mesh.geometry.attributes.color;
+  if (!col) return () => 0.3;
+  mesh.updateMatrixWorld(true);
+  const v = new THREE.Vector3(), pts = [];
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld);
+    const r = col.getX(i), g = col.getY(i);
+    const grass = THREE.MathUtils.smoothstep(g - r * 0.8, -0.02, 0.06);
+    const path = (1 - THREE.MathUtils.smoothstep(r, 0.19, 0.255)) + THREE.MathUtils.smoothstep(g, 0.27, 0.38);
+    pts.push([v.x, v.z, Math.max(0, 1 - path * 0.9)]);
+    x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); z0 = Math.min(z0, v.z); z1 = Math.max(z1, v.z);
+  }
+  const N = 160, grid = new Float32Array(N * N), cnt = new Uint16Array(N * N);
+  const ix = (x) => Math.min(N - 1, Math.max(0, Math.floor(((x - x0) / (x1 - x0)) * N)));
+  const iz = (z) => Math.min(N - 1, Math.max(0, Math.floor(((z - z0) / (z1 - z0)) * N)));
+  for (const [x, z, w] of pts) { const k = iz(z) * N + ix(x); grid[k] += w; cnt[k]++; }
+  return (x, z) => { const k = iz(z) * N + ix(x); return cnt[k] ? grid[k] / cnt[k] : 0.5; };
+}
+
 export class Village {
   /** Load the village and everyone in it; resolves with what the constructor needs. */
   static async load(el, { D, lowfx }) {
@@ -92,7 +115,24 @@ export class Village {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); // the .glb files are packed with glTF-Transform
     const get = (url) => new Promise((res, rej) => loader.load(url, res, undefined, rej));
     const ids = ['player', ...Object.keys(D.npcs)];
-    const [village, ...folk] = await Promise.all([get('world/village.glb'), ...ids.map((id) => get(`world/people/${id}.glb`))]);
+    const UNDER = { fern_02: 2.4, calathea_orbifolia_01: 2.1, anthurium_botany_01: 1.9, pachira_aquatica_01: 1.3 };
+    const [village, ...rest] = await Promise.all([get('world/village.glb'), ...ids.map((id) => get(`world/people/${id}.glb`)),
+      ...Object.keys(UNDER).map((n) => get(`world/plants/${n}.glb`).catch(() => null))]);
+    const folk = rest.slice(0, ids.length);
+    // each scanned plant file holds a row of variants: split them, each standing at its own origin
+    stage.undergrowth = [];
+    rest.slice(ids.length).forEach((g, i) => {
+      if (!g) return;
+      const k = Object.values(UNDER)[i];
+      for (const c of [...g.scene.children]) {
+        const box = new THREE.Box3().setFromObject(c), ctr = box.getCenter(new THREE.Vector3());
+        const v = new THREE.Group();
+        c.position.x -= ctr.x; c.position.z -= ctr.z; c.position.y -= box.min.y;
+        c.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+        v.add(c); v.userData.k = k;
+        stage.undergrowth.push(v);
+      }
+    });
     await stage.sky;
     // phones: check lit surfaces really show, and switch off what draws them black
     stage.safety = safeLighting(stage.renderer, stage.scene);
@@ -123,6 +163,29 @@ export class Village {
     this.blockers = [];
     root.updateMatrixWorld(true);
     for (const o of root.children) this.addCollider(o);
+    // real plants where the model marks them (the simple ones stay hidden, for collisions)
+    const spots = { palm: [], tree: [], bush: [], banana: [] };
+    for (const o of root.children) {
+      const kind = /^(palm|tree|bush|banana)_/.exec(o.name)?.[1];
+      if (!kind) continue;
+      const b = kind === 'palm' || kind === 'tree' ? this.trunkBase(o) : new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+      spots[kind].push({ x: b.x, z: b.z });
+      o.visible = false;
+    }
+    this.blockers = this.blockers.filter((b) => !/^(tree|palm)_/.test(b.o.name));
+    const groundMesh = root.children.find((o) => o.isMesh && o.material?.name === 'ground_white');
+    const grassy = groundMesh ? grassSampler(groundMesh) : () => 0.3;
+    const keepClear = [...Object.values(W.places), ...(W.spots || [])].map((p) => toM(p.x, p.y));
+    const segs = (W.paths || []).flatMap((pl) => pl.slice(1).map((q, i) => [toM(pl[i][0], pl[i][1]), toM(q[0], q[1])]));
+    const nearPath = (x, z) => segs.some(([a, b]) => {
+      const vx = b.x - a.x, vz = b.z - a.z, k = THREE.MathUtils.clamp(((x - a.x) * vx + (z - a.z) * vz) / (vx * vx + vz * vz), 0, 1);
+      return Math.hypot(a.x + vx * k - x, a.z + vz * k - z) < 1.8;
+    });
+    this.flora = plantVillage({
+      scene: this.scene, at: spots, groundY: (x, z) => this.groundY(x, z), riverZ: this.riverZ, undergrowth: stage.undergrowth,
+      grassy, grassCount: this.lowfx ? 6000 : 14000, underCount: this.lowfx ? 450 : 900, bounds: { x: (W.width * S) / 2, z: (W.height * S) / 2 },
+      avoid: (x, z) => this.colliders.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 0.3) || keepClear.some((p) => Math.hypot(x - p.x, z - p.z) < 2.2) || nearPath(x, z),
+    });
     // smoke from a few cooking fires, birds crossing the sky
     const huts = this.blockers.filter((b) => /^hut_/.test(b.o.name));
     this.smoke = smoke(this.scene, huts.filter((_, i) => i % 2 === 0).slice(0, 7).map((b) => ({ x: b.x + 0.6, y: b.top - 0.4, z: b.z - 0.4 })));
@@ -477,6 +540,7 @@ export class Village {
       this.birds.update(dt, t, this.player.pos, P.night < 0.5);
     }
     this.water.material.userData.time.value = t;
+    this.flora.update(t);
     const pos = this.waterGeo.attributes.position, wb = this.waterBase;
     for (let i = 0; i < pos.count; i++) {
       pos.array[i * 3 + 1] = Math.sin(wb[i * 3] * 0.7 + t * 1.3) * 0.05 + Math.cos(wb[i * 3 + 2] * 0.5 + t * 0.9) * 0.05;
