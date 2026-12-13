@@ -308,7 +308,21 @@ export class Village {
     const box = new THREE.Box3().setFromObject(o);
     const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
     const add = (x, z, r) => this.colliders.push({ x, z, r });
-    if (/^hut_/.test(n)) add(c.x, c.z, Math.max(sz.x, sz.z) / 2 / 1.47 + 0.35);
+    const u = o.userData || {};
+    if (/^hut_/.test(n) && u.w) { // the walls, not the roof: round, or a row of circles along a rectangle
+      if (u.round) add(u.cx, u.cz, u.w / 2 + 0.35);
+      else {
+        const a = THREE.MathUtils.degToRad(u.face || 0), ca = Math.cos(a), sa = Math.sin(a), rr = u.d / 2 + 0.3;
+        for (let k = 0; k <= 3; k++) { const lx = -u.w / 2 + u.d / 2 + (k / 3) * (u.w - u.d); add(u.cx + lx * ca, u.cz - lx * sa, rr); }
+      }
+    } else if (/^hut_/.test(n)) add(c.x, c.z, Math.max(sz.x, sz.z) / 2 / 1.47 + 0.35);
+    else if (/^fence_/.test(n) && u.posts) { // a post every metre, and one between
+      const P = u.posts;
+      for (let k = 0; k < P.length; k += 2) {
+        add(P[k], P[k + 1], 0.3);
+        if (k + 3 < P.length && Math.hypot(P[k + 2] - P[k], P[k + 3] - P[k + 1]) < 2) add((P[k] + P[k + 2]) / 2, (P[k + 1] + P[k + 3]) / 2, 0.3);
+      }
+    }
     else if (n === 'player_hut_walls') add(c.x, c.z, Math.max(sz.x, sz.z) / 2 + 0.35);
     else if (/^stall_/.test(n)) { add(c.x - 0.8, c.z, 1.0); add(c.x + 0.8, c.z, 1.0); }
     else if (/^(tree|palm)_/.test(n)) { const b = this.trunkBase(o); add(b.x, b.z, n.startsWith('tree') ? 0.55 : 0.42); }
@@ -317,7 +331,8 @@ export class Village {
     else if (n === 'firepit') add(c.x, c.z, 1.7);
     else if (n === 'hearth') add(c.x, c.z, 0.65);
     else if (n === 'woodpile') add(c.x, c.z, 1.0);
-    else if (/^pot_|^basket_|^drying/.test(n)) add(c.x, c.z, 0.5);
+    else if (/^drying/.test(n)) add(c.x, c.z, Math.max(sz.x, sz.z) / 2 + 0.2);
+    else if (/^pot_|^basket_/.test(n)) add(c.x, c.z, Math.max(0.45, Math.max(sz.x, sz.z) / 2 + 0.15));
     // tall things that hide you from the camera get see-through when in the way
     if (/^(hut_|player_hut|tree_|palm_|stall_)/.test(n)) this.blockers.push({ o, x: c.x, z: c.z, r: Math.max(sz.x, sz.z) / 2 + 0.4, top: box.max.y, hidden: false });
   }
@@ -579,7 +594,12 @@ export class Village {
       const dx = talk.pos.x - p.pos.x, dz = talk.pos.z - p.pos.z;
       yaw = Math.atan2(-dx, -dz) + 0.6;
     }
-    const want = new THREE.Vector3(target.x + Math.sin(yaw) * dist, target.y + (talk ? 0.35 : dist * 0.34), target.z + Math.cos(yaw) * dist);
+    // come in closer rather than through a roof or a tree
+    const at = (d) => new THREE.Vector3(target.x + Math.sin(yaw) * d, target.y + (talk ? 0.35 : d * 0.34), target.z + Math.cos(yaw) * d);
+    const blocked = (v) => this.blockers.some((b) => Math.hypot(v.x - b.x, v.z - b.z) < b.r * 0.92 && v.y < b.top + 0.3);
+    let d = dist;
+    if (!talk) while (d > 2.6 && blocked(at(d))) d -= 0.25;
+    const want = at(d);
     const first = !this.camPos.lengthSq();
     this.camPos.lerp(want, first ? 1 : Math.min(1, dt * (talk ? 4 : 5)));
     this.camLook.lerp(target, first ? 1 : Math.min(1, dt * 8));

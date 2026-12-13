@@ -88,6 +88,7 @@ WOOD = mat('wood', '#6b4a2e'); WOOD_D = mat('wood_dark', '#4a3220'); STONE = mat
 TRUNK = mat('trunk', '#6d5638'); FROND = mat('frond', '#3f7a2e'); FROND_D = mat('frond_dark', '#2f5f24')
 BANANA = mat('banana_leaf', '#5c9a3a'); EMBER = mat('ember', '#ff8a2a', 0.5, emit=4.0)
 CLAY = mat('clay', '#a8613a'); BASKET = mat('basket', '#b48a4e'); GRASS = mat('grass', '#5f7f34')
+BAMBOO = mat('bamboo', '#c8a46a'); POT = mat('clay_pot', '#9a5232'); FISH = mat('fish', '#5a4632'); CASSAVA = mat('cassava', '#e8dcc0')
 LEAF = mat('leaf', '#2f5a24'); LEAF_D = mat('leaf_dark', '#22461b'); CLOTH = mat('cloth', '#c9772a'); YAM = mat('yam', '#7a5a3a')
 
 RIVER_Z = M(0, WJ['riverY'])[1]
@@ -154,17 +155,174 @@ def G(x, z, y=0.0):
     return W(x, z, height_at(x, z) + y)
 
 
+drnd = random.Random(11)  # its own dice, so the rest of the village keeps its places
+
+
+def rough(o, amt, cuts=3):
+    """Subdivide and shake a mesh so thatch looks bundled, not machined."""
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True)
+    for v in bm.verts:
+        v.co += Vector((drnd.uniform(-1, 1), drnd.uniform(-1, 1), drnd.uniform(-1, 0.4))) * amt
+    bm.to_mesh(o.data); bm.free()
+    return o
+
+
+def hip_roof(cx, cy, z0, w, d, rise, m, name='roof'):
+    """A hipped roof over a w x d rectangle (Blender coords), eaves at z0, ridge rise above."""
+    mesh = bpy.data.meshes.new(name)
+    ridge = max(0.0, (w - d) / 2)
+    vs = [(-w / 2, -d / 2, 0), (w / 2, -d / 2, 0), (w / 2, d / 2, 0), (-w / 2, d / 2, 0), (-ridge, 0, rise), (ridge, 0, rise)]
+    fs = [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)]
+    mesh.from_pydata([(cx + a, cy + b, z0 + c) for a, b, c in vs], [], fs)
+    o = bpy.data.objects.new(name, mesh); bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    sol = o.modifiers.new('s', 'SOLIDIFY'); sol.thickness = 0.16
+    o.select_set(True); bpy.ops.object.modifier_apply(modifier='s')
+    return finish(o, m, 0, True)
+
+
 def hut(x, z, r, face, name, walls=MUD, roof=THATCH):
+    """A Calabar village house: mud plinth, bamboo or mud walls between corner posts, a door and shuttered
+    windows, a layered thatch roof with a deep front overhang on posts (the veranda) and a bench under it."""
+    at = G(x, z); parts = []
+    rnd_round = drnd.random() < 0.3
+    bamboo = drnd.random() < 0.6
+    h = 2.3
+    if rnd_round:
+        parts.append(cyl(r * 1.02, 0.4, at, 16, MUD_D, 0.03))
+        if bamboo:
+            parts.append(cyl(r, 0.9, at, 16, walls, 0.03)); parts.append(cyl(r * 0.99, h - 0.9, at + Vector((0, 0, 0.9)), 16, BAMBOO, 0.01))
+        else:
+            parts.append(cyl(r, h, at, 16, walls, 0.05))
+        parts.append(box(0.95, 0.22, 1.85, at + Vector((0, -r * 0.97, 0)), DOOR))
+        parts.append(box(1.2, 0.26, 0.12, at + Vector((0, -r * 0.98, 1.85)), WOOD_D))
+        for k in range(8):  # veranda ring of posts
+            a = k / 8 * 2 * math.pi
+            parts.append(cyl(0.07, h - 0.25, at + Vector((math.cos(a) * r * 1.42, math.sin(a) * r * 1.42, 0)), 5, WOOD_D, 0.01))
+        top = rough(cyl(r * 1.6, r * 1.05 + 0.6, at + Vector((0, 0, h - 0.35)), 18, roof, 0, r2=0.1), 0.05)
+        low = rough(cyl(r * 1.66, 0.55, at + Vector((0, 0, h - 0.5)), 18, THATCH_D, 0, r2=r * 1.38), 0.08)
+        parts += [top, low, cyl(0.25, 0.5, at + Vector((0, 0, h + r * 1.05)), 6, THATCH_D, 0.02, r2=0.05)]
+        w_, d_ = 2 * r, 2 * r
+    else:
+        w_, d_ = r * 2.2, r * 1.6
+        parts.append(box(w_ + 0.25, d_ + 0.25, 0.4, at, MUD_D, jitter=0.02))
+        if bamboo:
+            parts.append(box(w_, d_, 0.95, at, walls, jitter=0.02))
+            parts.append(box(w_ - 0.04, d_ - 0.04, h - 0.95, at + Vector((0, 0, 0.95)), BAMBOO))
+        else:
+            parts.append(box(w_, d_, h, at, walls, jitter=0.03))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                parts.append(box(0.16, 0.16, h + 0.1, at + Vector((sx * w_ / 2, sy * d_ / 2, 0)), WOOD_D))
+        front = -d_ / 2 - 0.02
+        parts.append(box(0.95, 0.12, 1.9, at + Vector((0, front, 0.05)), DOOR))
+        parts.append(box(1.2, 0.18, 0.14, at + Vector((0, front, 1.95)), WOOD_D))
+        for wx in (-w_ * 0.3, w_ * 0.3):  # windows with shutters and sills
+            parts.append(box(0.75, 0.1, 0.65, at + Vector((wx, front, 1.05)), DOOR))
+            parts.append(box(0.9, 0.16, 0.08, at + Vector((wx, front, 1.0)), WOOD_D))
+            parts.append(box(0.36, 0.06, 0.7, at + Vector((wx - 0.62, front - 0.06, 1.02)), WOOD, rot=0.25))
+        parts.append(box(0.75, 0.1, 0.6, at + Vector((w_ / 2 + 0.02, 0, 1.1)), DOOR, rot=math.pi / 2))
+        ov, vf = 0.7, 1.7  # overhang all round; more in front for the veranda
+        roofw, roofd = w_ + 2 * ov, d_ + ov + vf
+        cy = at.y + (ov - vf) / 2  # front is -y in Blender
+        eave = at.z + h - 0.45
+        parts.append(rough(hip_roof(at.x, cy, eave, roofw, roofd, 1.7, roof), 0.05, 4))
+        lo = rough(hip_roof(at.x, cy, eave - 0.14, roofw + 0.25, roofd + 0.25, 0.42, THATCH_D), 0.09, 4)
+        parts.append(lo)
+        for k in range(4):  # veranda posts and a bench
+            px = -w_ / 2 - ov * 0.6 + k * (w_ + ov * 1.2) / 3
+            parts.append(cyl(0.08, eave - at.z, at + Vector((px, -d_ / 2 - vf + 0.35, 0)), 6, WOOD_D, 0.01))
+        parts.append(box(2.2, 0.4, 0.08, at + Vector((-w_ * 0.25, -d_ / 2 - 0.55, 0.42)), WOOD))
+        for bx in (-w_ * 0.25 - 0.9, -w_ * 0.25 + 0.9):
+            parts.append(box(0.1, 0.3, 0.42, at + Vector((bx, -d_ / 2 - 0.55, 0)), WOOD_D))
+    o = join(parts, name)
+    # turn it to face its way round its own centre
+    o.rotation_euler[2] = math.radians(face)
+    bpy.ops.object.transform_apply(rotation=True)
+    o['round'] = 1 if rnd_round else 0
+    o['cx'], o['cz'], o['w'], o['d'], o['face'] = x, z, w_, d_, face
+    return o
+
+
+def pot(x, z, s, name):
     at = G(x, z)
-    h = r * 0.95
-    parts = [cyl(r, h, at, 14, walls, 0.05), cyl(r * 1.01, 0.35, at, 14, MUD_D, 0.03)]
-    a = math.radians(face)
-    dx, dz = math.sin(a), math.cos(a)
-    parts.append(box(0.95, 0.25, 1.75, at + W(dx * r * 0.97, dz * r * 0.97) - W(0, 0), DOOR, rot=math.atan2(-dz, dx) + math.pi / 2))
-    parts.append(cyl(r * 1.45, r * 1.15, at + Vector((0, 0, h - 0.15)), 16, roof, 0.09, r2=0.08))
-    parts.append(cyl(r * 1.47, 0.32, at + Vector((0, 0, h - 0.2)), 16, THATCH_D, 0.06, r2=r * 1.32))
-    parts.append(cyl(0.22, 0.45, at + Vector((0, 0, h + r * 1.0)), 6, THATCH_D, 0.02, r2=0.05))
-    join(parts, name)
+    body = ball(0.36 * s, at + Vector((0, 0, 0.33 * s)), POT, 2, (1, 1, 0.92), flat=False)
+    neck = cyl(0.15 * s, 0.16 * s, at + Vector((0, 0, 0.6 * s)), 10, POT, 0, r2=0.2 * s, flat=False)
+    return join([body, neck], name)
+
+
+def rack(x, z, rot, name, goods):
+    at = G(x, z); parts = []
+    for sx in (-0.85, 0.85):
+        for sy in (-0.35, 0.35):
+            parts.append(cyl(0.05, 1.05, at + Vector((sx, sy, 0)), 5, WOOD_D, 0.01))
+    for k in range(7):
+        parts.append(cyl(0.025, 1.8, at + Vector((-0.9, -0.33 + k * 0.11, 1.0)), 4, BAMBOO, 0.005))
+        parts[-1].rotation_euler[1] = math.pi / 2
+    for k in range(9):
+        gx = -0.75 + k * 0.19
+        if goods == 'fish':
+            parts.append(ball(0.09, at + Vector((gx, drnd.uniform(-0.2, 0.2), 1.06)), FISH, 1, (2.6, 0.9, 0.35)))
+        else:
+            parts.append(ball(0.07, at + Vector((gx, drnd.uniform(-0.22, 0.22), 1.05)), CASSAVA, 1, (1.6, 1.2, 0.3)))
+    o = join(parts, name)
+    o.rotation_euler[2] = rot
+    bpy.ops.object.transform_apply(rotation=False)
+    return o
+
+
+def clear_of(x, z, keep=1.8):
+    """Not on a path, a spot people use, the river or another building."""
+    if z > RIVER_Z - 2.5: return False
+    if any(seg_dist(x, z, p) < keep for p in PATHS): return False
+    if any(math.hypot(x - sx, z - sz) < 2.6 for sx, sz in SPOTS): return False
+    if any(math.hypot(x - bx, z - bz) < br for bx, bz, br in BUILT): return False
+    return True
+
+
+def compound(x, z, r, hid, n):
+    """A yard round a house: a stick fence round the back and sides, pots by the door, a drying rack."""
+    parts, posts = [], []
+    Rf = r * 1.55 + 2.4
+    prev = None
+    for k in range(29):
+        t = math.radians(-25 + k * 230 / 28)
+        px, pz = x + math.cos(t) * Rf * 1.15, z - math.sin(t) * Rf
+        ok = clear_of(px, pz, 1.4)
+        if ok:
+            hgt = drnd.uniform(1.05, 1.3)
+            parts.append(cyl(0.05, hgt, G(px, pz), 5, WOOD_D, 0.01))
+            posts.append((px, pz))
+            if prev:  # rails and sticks between this post and the last
+                ax, az = prev
+                mid = G((ax + px) / 2, (az + pz) / 2)
+                L_ = math.hypot(px - ax, pz - az); ang = math.atan2(-(pz - az), px - ax)
+                for ry in (0.35, 0.85):
+                    rl = cyl(0.025, L_, mid + Vector((0, 0, ry)), 4, BAMBOO, 0.005)
+                    rl.rotation_euler = (0, math.pi / 2, ang)
+                    rl.location = mid + Vector((0, 0, ry))
+                    parts.append(rl)
+                for j in range(4):
+                    f = (j + 0.5) / 4
+                    sx, sz = ax + (px - ax) * f, az + (pz - az) * f
+                    parts.append(cyl(0.025, drnd.uniform(0.9, 1.2), G(sx, sz), 4, BAMBOO, 0.01))
+        prev = (px, pz) if ok else None
+    if parts:
+        o = join(parts, f'fence_{hid}')
+        o['posts'] = [c for p in posts for c in p]
+    # pots by the front corner
+    fx, fz = x + r * 1.3 * (1 if n % 2 else -1), z + r * 1.1
+    for k in range(drnd.randint(2, 4)):
+        px, pz = fx + drnd.uniform(-0.7, 0.7), fz + drnd.uniform(-0.5, 0.5)
+        if clear_of(px, pz, 1.2): pot(px, pz, drnd.uniform(0.7, 1.15), f'pot_{hid}_{k}')
+    # a drying rack in the yard (fish near the river, cassava up the hill), or a mortar
+    rx, rz = x - r * 1.6 * (1 if n % 2 else -1), z + r * 0.4
+    if clear_of(rx, rz, 1.6):
+        if n % 3 != 2:
+            rack(rx, rz, drnd.uniform(-0.4, 0.4), f'drying_{hid}', 'fish' if z > 8 else 'cassava')
+        else:
+            join([cyl(0.28, 0.6, G(rx, rz), 10, WOOD, 0.01, r2=0.22), cyl(0.04, 1.4, G(rx + 0.1, rz, 0.4), 5, WOOD_D)], f'pot_mortar_{hid}')
 
 
 def player_hut(x, z, r):
@@ -343,8 +501,8 @@ def clay_bank(x, z):
 
 
 def mother_things(x, z):
-    join([ball(0.38, G(x - 1.5, z + 0.4, 0.34), CLAY, 1, (1, 1, 0.9)), cyl(0.18, 0.18, G(x - 1.5, z + 0.4, 0.62), 8, CLAY)], 'pot_0')
-    join([ball(0.3, G(x - 2.1, z + 1.0, 0.27), CLAY, 1, (1, 1, 0.9))], 'pot_1')
+    pot(x - 1.5, z + 0.4, 1.05, 'pot_0')
+    pot(x - 2.1, z + 1.0, 0.85, 'pot_1')
     join([cyl(0.5, 0.35, G(x + 1.6, z + 0.6), 10, BASKET, 0.02, r2=0.6)], 'basket_0')
     join([box(1.6, 0.7, 0.08, G(x + 2.6, z - 0.4, 0.55), WOOD), box(0.1, 0.1, 0.55, G(x + 1.9, z - 0.4), WOOD_D),
           box(0.1, 0.1, 0.55, G(x + 3.3, z - 0.4), WOOD_D)], 'drying_rack')
@@ -353,18 +511,27 @@ def mother_things(x, z):
 def export(path):
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', use_selection=True,
-                              export_apply=True, export_yup=True, export_materials='EXPORT',
+                              export_apply=True, export_yup=True, export_materials='EXPORT', export_extras=True,
                               export_vertex_color='ACTIVE')
 
 
 # ---------------------------------------------------------------- the village
 ground()
 R = L['radius']
+SPOTS = [M(p['x'], p['y']) for p in WJ['spots']] + list(PL.values())
+BUILT = []
 for b in WJ['buildings']:
+    x, z = M(b['x'], b['y'] + L['buildingDrop'])
+    rr = R.get(b['kind'], 2)
+    BUILT.append((x, z, rr * 1.9 if b['kind'] != 'stall' else 2.4))
+for n, b in enumerate(WJ['buildings']):
     x, z = M(b['x'], b['y'] + L['buildingDrop'])
     if b['kind'] == 'player_hut': player_hut(x, z, R['player_hut'])
     elif b['kind'] == 'stall': stall(x, z, f"stall_{b['id']}", 'food' if b['id'] == 'market_a' else 'mats')
-    else: hut(x, z, R[b['kind']], rnd.uniform(-12, 12), f"hut_{b['id']}")
+    else:
+        face = rnd.uniform(-12, 12)
+        hut(x, z, R[b['kind']], face, f"hut_{b['id']}")
+    if b['kind'] != 'stall': compound(x, z, R[b['kind']], b['id'], n)
 pi = ti = bi = 0
 for p in PROPS:
     x, z = p['at']

@@ -94,11 +94,12 @@ function grassTexture() { // tufts of grass blades, dry tips
 
 function barkTexture() { // palm trunk rings
   const [c, g] = canvas(64, 256);
-  g.fillStyle = '#6d5e4c'; g.fillRect(0, 0, 64, 256);
-  for (let y = 0; y < 256; y += 8) {
-    g.fillStyle = `rgba(40,30,20,${R(0.35, 0.6)})`; g.fillRect(0, y, 64, R(2, 3.5));
-    g.fillStyle = `rgba(170,150,120,${R(0.1, 0.25)})`; g.fillRect(0, y + 3, 64, 2);
+  g.fillStyle = '#7a7266'; g.fillRect(0, 0, 64, 256);
+  for (let y = 0; y < 256; y += 16) {
+    g.fillStyle = `rgba(45,38,30,${R(0.12, 0.25)})`; g.fillRect(0, y + R(-1, 1), 64, R(1.5, 3));
+    g.fillStyle = `rgba(190,180,160,${R(0.05, 0.12)})`; g.fillRect(0, y + 4, 64, 3);
   }
+  for (let x = 0; x < 64; x += 3) { g.fillStyle = `rgba(40,35,28,${R(0.03, 0.1)})`; g.fillRect(x, 0, 1, 256); }
   for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(${rand() < 0.5 ? '30,25,15' : '150,140,110'},0.15)`; g.fillRect(R(0, 64), R(0, 256), R(1, 4), 1); }
   return tex(c, true);
 }
@@ -164,7 +165,7 @@ function palmParts(h) {
     const t = uv.getX(i), c = curve.getPoint(t);
     const k = (1.15 - t * 0.35) * (1 + Math.max(0, 0.15 - t) * 4);
     p.setXYZ(i, c.x + (p.getX(i) - c.x) * k, p.getY(i), c.z + (p.getZ(i) - c.z) * k);
-    uv.setXY(i, uv.getY(i), t * h * 0.6);
+    uv.setXY(i, uv.getY(i), t * h * 0.45);
   }
   trunk.computeVertexNormals();
   const top = curve.getPoint(1);

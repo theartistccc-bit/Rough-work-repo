@@ -130,6 +130,8 @@ const LOOK = {
   clay: ['clay_plaster', 0.8, '#d98a62'],
   stone: ['red_laterite_soil_stones', 1.2, '#9a9590'],
   iron: ['rusty_corrugated_iron', 2.2, '#d8cfc8'],
+  bamboo: ['bamboo_wall', 1.3, '#e8d2ae'],
+  clay_pot: ['clay_plaster', 0.6, '#b8643c'],
 };
 
 export function dressVillage(root) {
