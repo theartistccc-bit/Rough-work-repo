@@ -13,6 +13,7 @@ import { standOffset } from '../systems/npc/schedule.js';
 import L from '../../data/world/village.json';
 import { Person } from './person.js';
 import { dressVillage, loadSky, creekMaterial, finishing, safeLighting, diagnostics, HAZE } from './look.js';
+import { palette, skyDome, riverMist, smoke, birds } from './atmosphere.js';
 
 const WALK = 3.2; // metres per second at full stick, before hunger slows you
 const NPC_WALK = 1.35;
@@ -49,7 +50,10 @@ function makeStage(el, { D, lowfx }) {
   const moon = new THREE.DirectionalLight(0x9fb4ff, 0);
   moon.position.set(-20, 30, -10);
   scene.add(hemi, sun, sun.target, moon);
-  const sky = loadSky(renderer, scene).then((hdr) => { if (hdr) hemi.intensity = 0.35; return hdr; });
+  // the photo sky only lights things; what you see is the painted dome, which follows the clock
+  const sky = loadSky(renderer, scene).then((hdr) => { if (hdr) hemi.intensity = 0.35; scene.background = null; return hdr; });
+  const dome = skyDome();
+  scene.add(dome);
 
   // the river along the south of the village
   const riverZ = toM(0, W.riverY).z;
@@ -61,7 +65,8 @@ function makeStage(el, { D, lowfx }) {
   scene.add(water);
 
   const post = finishing(renderer, scene, camera, { ao: !lowfx });
-  return { renderer, scene, camera, hemi, sun, moon, water, waterGeo, waterBase: Float32Array.from(waterGeo.attributes.position.array), post, sky, riverZ };
+  const mist = riverMist(scene, { z: riverZ + 6, y: L.waterY });
+  return { dome, mist, renderer, scene, camera, hemi, sun, moon, water, waterGeo, waterBase: Float32Array.from(waterGeo.attributes.position.array), post, sky, riverZ };
 }
 
 // a fire: three flickering cones and a warm light
@@ -118,6 +123,10 @@ export class Village {
     this.blockers = [];
     root.updateMatrixWorld(true);
     for (const o of root.children) this.addCollider(o);
+    // smoke from a few cooking fires, birds crossing the sky
+    const huts = this.blockers.filter((b) => /^hut_/.test(b.o.name));
+    this.smoke = smoke(this.scene, huts.filter((_, i) => i % 2 === 0).slice(0, 7).map((b) => ({ x: b.x + 0.6, y: b.top - 0.4, z: b.z - 0.4 })));
+    this.birds = birds(this.scene);
 
     const dockProp = W.props.find((p) => p.sprite === 'dock');
     const d0 = toM(dockProp.x, dockProp.y);
@@ -206,7 +215,7 @@ export class Village {
     addEventListener('keyup', (e) => { this.keys[e.code] = false; });
     addEventListener('blur', () => { this.keys = {}; });
     this.camYaw = Math.PI; // looking south over the river at first
-    this.camDist = 9.5;
+    this.camDist = 7.5;
     this.camPos = new THREE.Vector3();
     this.camLook = new THREE.Vector3();
     const cv = this.renderer.domElement;
@@ -460,6 +469,13 @@ export class Village {
     if (this.saveTimer > 20 && !paused) { this.saveTimer = 0; controller.save(); }
 
     this.updateCamera(dt);
+    {
+      const P = this.P, m = ((state.minutes % 1440) + 1440) % 1440;
+      const mist = m < 640 ? THREE.MathUtils.smoothstep(640 - m, 0, 220) : m > 1060 ? 0.35 : 0;
+      this.mist.update(dt, mist, P.fog.clone().lerp(P.sun, P.gold * 0.35).multiplyScalar(1 - P.night * 0.6));
+      this.smoke.update(dt, t, 0.55 + P.gold * 0.45 - P.night * 0.25, P.fog.clone().lerp(new THREE.Color('#d8d2cc'), 0.5).multiplyScalar(1 - P.night * 0.7));
+      this.birds.update(dt, t, this.player.pos, P.night < 0.5);
+    }
     this.water.material.userData.time.value = t;
     const pos = this.waterGeo.attributes.position, wb = this.waterBase;
     for (let i = 0; i < pos.count; i++) {
@@ -492,14 +508,14 @@ export class Village {
     const p = this.player;
     const talk = this.talking;
     const dist = talk ? 3.6 : this.camDist;
-    const target = new THREE.Vector3(p.pos.x, p.obj.position.y + 1.3, p.pos.z);
+    const target = new THREE.Vector3(p.pos.x, p.obj.position.y + 1.55, p.pos.z);
     if (talk) target.lerp(new THREE.Vector3(talk.pos.x, talk.obj.position.y + 1.4, talk.pos.z), 0.5);
     let yaw = this.camYaw;
     if (talk) { // look across the two of them, from your side
       const dx = talk.pos.x - p.pos.x, dz = talk.pos.z - p.pos.z;
       yaw = Math.atan2(-dx, -dz) + 0.6;
     }
-    const want = new THREE.Vector3(target.x + Math.sin(yaw) * dist, target.y + (talk ? 0.35 : dist * 0.62), target.z + Math.cos(yaw) * dist);
+    const want = new THREE.Vector3(target.x + Math.sin(yaw) * dist, target.y + (talk ? 0.35 : dist * 0.34), target.z + Math.cos(yaw) * dist);
     const first = !this.camPos.lengthSq();
     this.camPos.lerp(want, first ? 1 : Math.min(1, dt * (talk ? 4 : 5)));
     this.camLook.lerp(target, first ? 1 : Math.min(1, dt * 8));
@@ -534,21 +550,29 @@ export class Village {
     const { D, state } = this;
     const dark = darkness(state.minutes, D.rules.clock);
     const c = D.rules.clock;
-    const gold = state.minutes > c.eveningStart - 120 ? THREE.MathUtils.clamp((state.minutes - (c.eveningStart - 120)) / 160, 0, 1) : 0;
     const day = 1 - dark;
-    this.sun.intensity = 2.6 * day + 0.05;
-    this.sun.color.setRGB(1, 0.95 - gold * 0.3, 0.86 - gold * 0.5);
-    this.moon.intensity = dark * 0.55;
-    this.hemi.intensity = (this.envOK ? 0.35 : 1.15) * day + 0.12 * dark; // brighter fill when the sky lighting is off
-    this.scene.environmentIntensity = 0.75 * day + 0.06 * dark;
-    this.scene.backgroundIntensity = 0.9 * day + 0.04 * dark;
-    this.scene.fog.color.copy(HAZE).lerp(new THREE.Color('#0b1230'), dark).lerp(new THREE.Color('#d9a066'), gold * day * 0.4);
-    this.renderer.toneMappingExposure = 1.0 + dark * 0.35;
-    const sunDir = new THREE.Vector3(30, 38 - gold * 26, 18);
+    const P = palette(state.minutes);
+    this.P = P;
+    this.sun.intensity = P.sunI;
+    this.sun.color.copy(P.sun);
+    this.moon.intensity = P.night * 0.55;
+    this.hemi.color.copy(P.hor).lerp(P.zen, 0.35).lerp(new THREE.Color('#ffffff'), 0.25);
+    this.hemi.groundColor.set('#6a4326').lerp(P.sun, P.gold * 0.3);
+    this.hemi.intensity = (this.envOK ? 0.45 : 1.15) * day + 0.12 * dark;
+    this.scene.environmentIntensity = (0.75 - P.gold * 0.4) * day + 0.06 * dark;
+    this.scene.fog.color.copy(P.fog);
+    this.scene.fog.density = P.den;
+    this.renderer.toneMappingExposure = P.exp;
+    const sunDir = P.elev > -4 ? P.dir.clone().multiplyScalar(60) : new THREE.Vector3(30, 38, 18);
     this.sun.position.copy(this.player.pos).add(sunDir);
     this.sun.target.position.copy(this.player.pos);
     this.moon.position.copy(this.player.pos).add(new THREE.Vector3(-20, 30, -10));
     this.moon.target = this.sun.target;
+    this.dome.position.copy(this.camera.position);
+    this.dome.userData.set(P, t);
+    const ws = this.water.material.userData.sky;
+    ws.uZen.value.copy(P.zen); ws.uHor.value.copy(P.hor); ws.uSun.value.copy(P.sun); ws.uDir.value.copy(P.dir); ws.uSunI.value = P.sunI;
+    this.post.mood?.(P.gold, P.night);
     const flick = 0.85 + Math.sin(t * 13) * 0.08 + Math.sin(t * 37) * 0.05;
     const gathering = G.gatheringOpen(state, D) || dark > 0.3;
     this.fire.visible = gathering;

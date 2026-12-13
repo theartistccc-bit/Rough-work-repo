@@ -169,14 +169,32 @@ export function loadSky(renderer, scene) {
 export function creekMaterial() {
   const m = new THREE.MeshStandardMaterial({ color: '#2c3a2a', roughness: 0.06, metalness: 0, transparent: true, opacity: 0.93, envMapIntensity: 1.2 });
   m.userData.time = { value: 0 };
+  // the sky it reflects, set each frame from the atmosphere's palette
+  m.userData.sky = { uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSun: { value: new THREE.Color() }, uDir: { value: new THREE.Vector3(0, 1, 0) }, uSunI: { value: 1 } };
+  m.envMapIntensity = 0.15;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = m.userData.time;
+    Object.assign(sh.uniforms, m.userData.sky);
     sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <project_vertex>', VERT_BODY);
-    sh.fragmentShader = VERT_HEAD + 'uniform float uTime;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', `
+    sh.fragmentShader = VERT_HEAD + 'uniform float uTime; uniform vec3 uZen, uHor, uSun, uDir; uniform float uSunI;\nvec3 gWN;\n' + sh.fragmentShader.replace('#include <fog_fragment>', `
+  {
+    vec3 V = normalize(vWPos - cameraPosition);
+    vec3 R = reflect(V, gWN);
+    R.y = abs(R.y);
+    vec3 sky = mix(uHor, uZen, pow(clamp(R.y, 0., 1.), 0.45));
+    float s = max(dot(R, uDir), 0.);
+    float low = 1. - clamp(uDir.y * 3., 0., 1.);
+    sky += uSun * (pow(s, 8.) * 0.5 * (0.4 + low)) * min(uSunI, 1.);
+    sky += uSun * pow(s, 600.) * 14. * min(uSunI, 1.);        // the sun's glitter path
+    float fres = 0.04 + 0.96 * pow(1. - max(dot(-V, gWN), 0.), 5.);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, sky, clamp(0.35 + fres, 0., 0.92));
+  }
+  #include <fog_fragment>`).replace('#include <normal_fragment_maps>', `
   vec2 q = vWPos.xz;
   vec2 g = vec2(cos(q.x * 2.1 + uTime * 1.7 + q.y * 0.6), cos(q.y * 2.6 - uTime * 1.3 + q.x * 0.4)) * 0.05
          + vec2(cos(q.x * 6.3 - uTime * 2.4 + q.y * 3.1), cos(q.y * 5.7 + uTime * 2.1 - q.x * 2.2)) * 0.025;
   vec3 wN = normalize(normalize(vWNrm) + vec3(g.x, 0., g.y));
+  gWN = wN;
   ${NRM_APPLY}`);
   };
   return m;
@@ -184,18 +202,23 @@ export function creekMaterial() {
 
 // ------------------------------------------------------------------------------------------- finishing pass
 const GRADE = {
-  uniforms: { tDiffuse: { value: null }, uAspect: { value: 1 } },
+  uniforms: { tDiffuse: { value: null }, uAspect: { value: 1 }, uWarm: { value: 0 }, uNight: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uAspect; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uAspect, uWarm, uNight; varying vec2 vUv;
   void main(){
     vec3 c = texture2D(tDiffuse, vUv).rgb;
     float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    c = mix(vec3(l), c, 0.9);                                  // a touch less saturated, like a photo
-    c = c * vec3(1.03, 1.0, 0.95) + vec3(0.012, 0.008, 0.0);   // warm, lifted blacks
-    c = mix(c, c * c * (3. - 2. * c), 0.18);                   // gentle S-curve
+    c = mix(vec3(l), c, 1.18 + uWarm * 0.12 - uNight * 0.25);              // richer colour, like the paintings
+    // split tone: warm light, cool-brown shadows; stronger at golden hour
+    vec3 hiT = mix(vec3(1.04, 1.0, 0.93), vec3(1.10, 0.98, 0.82), uWarm);
+    vec3 shT = mix(vec3(0.96, 0.98, 1.03), vec3(0.92, 0.9, 1.0), uWarm);
+    c *= mix(shT, hiT, smoothstep(0.05, 0.7, l));
+    c = mix(c, c * vec3(0.85, 0.92, 1.15), uNight * 0.5);                    // moonlight blue
+    c = mix(c, c * c * (3. - 2. * c), 0.32);                                // filmic S-curve, deeper contrast
+    c += vec3(0.018, 0.01, 0.0) * (1. - l);                                  // warm, lifted blacks
     vec2 d = (vUv - 0.5) * vec2(uAspect, 1.);
-    c *= 1. - 0.22 * smoothstep(0.35, 1.0, length(d));         // vignette
-    gl_FragColor = vec4(c, 1.);
+    c *= 1. - 0.32 * smoothstep(0.3, 1.0, length(d));                         // vignette
+    gl_FragColor = vec4(clamp(c, 0., 1.), 1.);
   }`,
 };
 
@@ -210,13 +233,14 @@ export function finishing(renderer, scene, camera, { ao = true } = {}) {
     gtao.blendIntensity = 0.85;
     composer.addPass(gtao);
   }
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.18, 0.5, 0.92);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.32, 0.65, 0.85);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const grade = new ShaderPass(GRADE);
   composer.addPass(grade);
   return {
     render: () => composer.render(),
+    mood(warm, night) { grade.uniforms.uWarm.value = warm; grade.uniforms.uNight.value = night; bloom.strength = 0.3 + warm * 0.25; },
     setSize(w, h) {
       composer.setPixelRatio(renderer.getPixelRatio());
       composer.setSize(w, h);
