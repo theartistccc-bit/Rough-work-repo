@@ -1,5 +1,5 @@
 {
-  "_note": "Utịn video scene graph. Each node is one beat of play: a clip, a quick-time event (qte), a choice, free walking (explore), the title or the end. Exits: next, success, fail, choices[].next, choices[].refused. Clip ids are keys in public/utin_video/clips.json. Placeholder clips (file: null) play the fallback below (or the nearest real clip by name) and then show a text card. Timings (beats, at, until) are seconds into the clip, taken from the clip notes in clips.json. Lines are ids in dialogue.json. NPCs are ids in npcs.json. sign: one Nsibidi id (or a list) from symbols.json, shown when the node starts and kept in the Journal.",
+  "_note": "Utịn video scene graph. Each node is one beat of play: a clip, a quick-time event (qte), a choice, free walking (explore), the title or the end. Exits: next, success, fail, choices[].next, choices[].refused. Clip ids are keys in public/utin_video/clips.json. Placeholder clips (file: null) play the fallback below (or the nearest real clip by name) and then show a text card. Timings (beats, at, until) are seconds into the clip, taken from the clip notes in clips.json. Lines are ids in dialogue.json. NPCs are ids in npcs.json. Nsibidi (ids in symbols.json): a 'read' node shows a sign in the world (context says where) and the player must read it before going on, then the 'then' line follows; quest.sign writes the quest in that sign; tags put signs over walking people; marks draw signs into a picture at x, y (percent of the frame) with height h, tap to learn them.",
   "start": "title",
   "season": "dry",
   "root": "utin_video/",
@@ -28,11 +28,19 @@
     }
   },
   "nodes": {
-    "title": { "type": "title", "next": "intro" },
+    "title": { "type": "title", "next": "read_canoe" },
+
+    "read_canoe": {
+      "type": "read", "still": "intro_paddle", "time": "dawn", "sign": "canoe",
+      "context": "Before you push off, you find a sign chalked on the bow of your canoe.",
+      "ask": "What does it say?",
+      "then": "It names the canoe that carries you home.",
+      "next": "intro"
+    },
 
     "intro": {
-      "type": "clip", "clip": "intro_paddle", "time": "dawn", "sign": "canoe",
-      "quest": { "title": "The Homecoming", "text": "Paddle to Obio Utịn" },
+      "type": "clip", "clip": "intro_paddle", "time": "dawn",
+      "quest": { "title": "The Homecoming", "text": "Paddle to Obio Utịn", "sign": "canoe" },
       "path": [[96, 8], [90, 40], [76, 72]],
       "prompt": "Tap Paddle on each stroke",
       "leadIn": 1.6,
@@ -42,8 +50,8 @@
     },
 
     "arrival": {
-      "type": "clip", "clip": "village_arrival", "time": "morning", "at": "dock", "sign": "water_pot",
-      "quest": { "title": "The Homecoming", "text": "Find your mother's compound" },
+      "type": "clip", "clip": "village_arrival", "time": "morning", "at": "dock",
+      "quest": { "title": "The Homecoming", "text": "Find your mother's compound", "sign": "woman" },
       "banner": { "title": "Obio Utịn", "sub": "Your home village · Calabar coast" },
       "button": "Explore",
       "next": "village"
@@ -51,9 +59,10 @@
 
     "village": {
       "type": "explore", "painting": "village", "time": "morning", "people": ["ekanem"], "start": [960, 540], "zoom": 1.35,
+      "tags": { "player": "man", "ekanem": "woman" },
       "prompt": "Walk with the stick or tap the ground",
       "tasks": [
-        { "talk": "ekanem", "conversation": "utin.mother", "quest": { "title": "The Homecoming", "text": "Find your mother's compound" } },
+        { "talk": "ekanem", "conversation": "utin.mother", "quest": { "title": "The Homecoming", "text": "Find your mother's compound", "sign": "woman" } },
         { "go": "to_creek", "quest": { "title": "Feed yourself", "text": "Go down to the creek and catch fish" } }
       ],
       "idle": { "ekanem": "utin.ekanem.idle" },
@@ -86,45 +95,73 @@
     },
 
     "market": {
-      "type": "choice", "still": "market_trade_success", "time": "midday", "at": "market", "sign": "gourd",
-      "quest": { "title": "Learn to barter", "text": "Trade at Esuk Mba Market" },
+      "type": "choice", "still": "market_trade_success", "time": "midday", "at": "market",
+      "quest": { "title": "Learn to barter", "text": "Trade at Esuk Mba Market", "sign": "gourd" },
+      "marks": [{ "sign": "gourd", "x": 90, "y": 34, "h": 10, "where": "chalked on the stall post" }],
       "banner": { "title": "Esuk Mba Market", "sub": "Goods, labour and favours change hands" },
       "say": ["utin.affiong.hello"],
       "choices": [
         { "label": "Offer 1 smoked fish", "barter": { "trader": "affiong", "offer": { "fish_smoked": 1 }, "ask": { "yam": 2 } }, "next": "market_ok", "refused": "market_no" },
-        { "label": "Keep your fish and walk on", "next": "hair" }
+        { "label": "Keep your fish and walk on", "next": "read_comb" }
       ]
     },
-    "market_ok": { "type": "clip", "clip": "market_trade_success", "at": "market", "after": ["utin.affiong.accept"], "next": "hair" },
-    "market_no": { "type": "clip", "clip": "market_trade_refused", "at": "market", "next": "hair" },
+    "market_ok": { "type": "clip", "clip": "market_trade_success", "at": "market", "after": ["utin.affiong.accept"], "next": "read_comb" },
+    "market_no": { "type": "clip", "clip": "market_trade_refused", "at": "market", "next": "read_comb" },
+
+    "read_comb": {
+      "type": "read", "still": "hair_braid", "time": "afternoon", "at": "hair", "sign": "comb_request",
+      "quest": { "title": "Festival contest", "text": "Help braid Ekaette's crest", "sign": "comb_request" },
+      "context": "Ekaette draws a sign in the sand and holds out her hand.",
+      "ask": "What is she asking for?",
+      "then": "You put the comb in her hand. She nods: now hold the strands.",
+      "marks": [{ "sign": "gourd", "x": 65, "y": 22, "h": 8, "where": "burned on the hanging gourd" }],
+      "next": "hair"
+    },
 
     "hair": {
-      "type": "clip", "clip": "hair_braid", "time": "afternoon", "at": "hair", "sign": "comb",
+      "type": "clip", "clip": "hair_braid", "time": "afternoon", "at": "hair",
       "todo": "Check with someone from the area whether a young man would hold strands for a friend's braiding, or whether this should be a different task.",
-      "quest": { "title": "Festival contest", "text": "Help braid Ekaette's crest" },
+      "quest": { "title": "Festival contest", "text": "Help braid Ekaette's crest", "sign": "comb_request" },
       "say": ["utin.hair.intro"],
       "prompt": "Tap Hold on each pull",
       "leadIn": 2.2,
       "action": { "kind": "rhythm", "button": "Hold", "beats": [0.4, 1.3, 2.4], "window": 0.32, "need": 2 },
       "actionEffects": { "success": { "result": { "hair": "complete" } }, "fail": { "result": { "hair": "slipped" } } },
       "actionToasts": { "success": "Ekaette's crest is complete", "fail": "A strand slipped. Ekaette fixes it and laughs." },
+      "next": "read_night"
+    },
+
+    "read_night": {
+      "type": "read", "still": "nightfall", "time": "dusk", "at": "square", "sign": "stars_night",
+      "context": "As the light goes, your mother chalks a sign on her door post.",
+      "ask": "What is she telling you?",
+      "then": "Night is coming. Rest before the moonlight gathering.",
+      "marks": [{ "sign": "fire", "x": 51, "y": 69, "h": 9, "where": "chalked beside the fire in the square" }],
       "next": "nightfall"
     },
 
     "nightfall": {
-      "type": "clip", "clip": "nightfall", "time": "dusk", "at": "square", "sign": ["stars_night", "fire"],
-      "quest": { "title": "Festival contest", "text": "Ekaette's crest is ready for the evening", "done": true },
+      "type": "clip", "clip": "nightfall", "time": "dusk", "at": "square",
+      "quest": { "title": "Festival contest", "text": "Ekaette's crest is ready for the evening", "done": true, "sign": "stars_night" },
       "prompt": "Home to rest · hold Rest until nightfall",
       "figure": { "at": [575, 478], "h": 56, "light": [[0.92, 0.85], [0.55, 0.7]],
                   "walk": { "path": [[505, 452], [430, 428], [384, 418]], "hTo": 45, "speed": 1.2 } },
       "action": { "kind": "hold", "button": "Rest" },
       "hunger": -10,
+      "next": "read_challenge"
+    },
+
+    "read_challenge": {
+      "type": "read", "still": "wrestle_grapple_loop", "time": "night", "at": "square", "sign": "wrestler",
+      "context": "Bassey's company of young men leave a sign at your mother's door.",
+      "ask": "What are they telling you?",
+      "then": "A challenge. Bassey waits for you in the square.",
       "next": "wrestle_1"
     },
 
     "wrestle_1": {
-      "type": "qte", "loop": "wrestle_grapple_loop", "time": "night", "at": "square", "sign": "wrestler",
-      "quest": { "title": "Moonlight gathering", "text": "Wrestle Bassey in the square" },
+      "type": "qte", "loop": "wrestle_grapple_loop", "time": "night", "at": "square",
+      "quest": { "title": "Moonlight gathering", "text": "Wrestle Bassey in the square", "sign": "wrestler" },
       "say": ["utin.wrestle.intro"],
       "prompt": "Push the stick (or arrow keys) in this order!",
       "button": "Grip",

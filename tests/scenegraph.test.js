@@ -44,8 +44,8 @@ describe('scene graph structure', () => {
       id = pick(V.nodes[id]);
     }
     expect(order).toEqual([
-      'title', 'intro', 'arrival', 'village', 'fishing', 'fish_haul', 'market', 'market_ok',
-      'hair', 'nightfall', 'wrestle_1', 'wrestle_2', 'wrestle_win', 'end',
+      'title', 'read_canoe', 'intro', 'arrival', 'village', 'fishing', 'fish_haul', 'market', 'market_ok',
+      'read_comb', 'hair', 'read_night', 'nightfall', 'read_challenge', 'wrestle_1', 'wrestle_2', 'wrestle_win', 'end',
     ]);
   });
 
@@ -118,7 +118,7 @@ describe('preloading', () => {
     const f = likelyClips(V, clips, 'fishing', { depth: 1 });
     expect(f[0]).toBe('video/fish_cast_success.mp4');
     expect(f).toHaveLength(1); // the fail placeholder maps to the same file
-    const w = likelyClips(V, clips, 'nightfall', { depth: 2 });
+    const w = likelyClips(V, clips, 'nightfall', { depth: 3 });
     expect(w[0]).toBe('video/wrestle_grapple_loop.mp4');
     expect(w).toContain('video/wrestle_lose.mp4');
   });

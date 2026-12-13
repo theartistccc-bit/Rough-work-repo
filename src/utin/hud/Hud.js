@@ -138,6 +138,13 @@ export class Hud {
     this.quest.classList.toggle('done', !!q.done);
     this.quest.querySelector('.title').textContent = `${q.done ? '✓' : '◆'} ${q.title}`;
     this.quest.querySelector('.text').textContent = q.text;
+    let g = this.quest.querySelector('.qsign');
+    if (q.signUrl) {
+      if (!g) { g = document.createElement('img'); g.className = 'qsign'; this.quest.prepend(g); }
+      if (g.getAttribute('src') !== q.signUrl) { g.src = q.signUrl; g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop'); }
+      g.alt = q.signName ?? '';
+      this.quest.classList.add('signed');
+    } else { g?.remove(); this.quest.classList.remove('signed'); }
   }
 
   setPrompt(text) {

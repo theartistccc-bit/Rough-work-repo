@@ -4,7 +4,9 @@ import { resolveClip, likelyClips, clipsOf } from '../systems/scenegraph/scenegr
 import { createQte } from '../systems/qte/qte.js';
 import { newSliceState, applyEffects, tryBarter, tryGift, choiceAvailable, heartsFor } from '../systems/slice/state.js';
 import { esc } from './hud/Hud.js';
-import { usableSymbols, symbolById, signsOf, discoverSigns } from '../systems/symbols/symbols.js';
+import { usableSymbols, symbolById, readOptions, recordRead } from '../systems/symbols/symbols.js';
+import { SignRead } from './hud/SignRead.js';
+import { Marks } from './hud/Marks.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -28,6 +30,8 @@ export class Slice {
     input.on('bag', () => this.panel('bag'));
     input.on('journal', () => this.panel('journal'));
     input.on('back', () => this.closePanel());
+    this.readView = new SignRead(hud.el, { input, pause: (p) => this.setPaused(p) });
+    this.marks = new Marks(hud.el, { url: (sy) => this.signUrl(sy), sym: (id) => this.sym(id) });
   }
 
   /** Run fn(dt) every frame until it returns true. */
@@ -63,7 +67,7 @@ export class Slice {
   async run(startId = this.V.start) {
     this.state = newSliceState(this.V, this.D);
     this.journal = [];
-    this.signs = [];
+    this.readSigns = {};
     this.hud.setHunger(this.state.hunger);
     let id = startId;
     while (id) {
@@ -90,7 +94,7 @@ export class Slice {
     this.hud.show(true);
     if (node.time) { this.hud.setTime(V.day, V.times[node.time]); this.timeOfDay = node.time; }
     if (node.quest) {
-      this.hud.setQuest(node.quest);
+      this.hud.setQuest(this.questWithSign(node.quest));
       this.logQuest(node.quest);
     }
     if (node.at) this.hud.minimap.setPlayer(node.at);
@@ -99,34 +103,42 @@ export class Slice {
     this.hud.setAction(node.action?.button ?? node.button ?? null, { enabled: !!node.action });
     this.showHearts(node.hearts);
     if (node.banner) this.hud.showBanner(node.banner);
-    this.revealSigns(node);
+    this.marks.set(node.marks ?? [], (m) => this.signInfo(m));
   }
 
   // ---------- Nsibidi ----------
+  sym(id) { return symbolById(this.D.symbols, id); }
   signUrl(sym) { return this.video.url((this.D.symbols.image_root ?? '') + sym.image); }
+  questWithSign(q) { const sy = q?.sign && this.sym(q.sign); return sy ? { ...q, signUrl: this.signUrl(sy), signName: sy.name } : q; }
 
-  /** Signs met in this node join the Journal; each new one shows a small card after any banner. */
-  revealSigns(node) {
-    const r = discoverSigns(this.signs ?? [], signsOf(node), this.D.symbols);
-    this.signs = r.found;
-    const start = node.banner ? 3400 : 1400;
-    r.newly.forEach((id, k) => setTimeout(() => this.signCard(symbolById(this.D.symbols, id)), start + k * 4200));
+  /** A tapped mark in the picture: what the sign is, what it means and where it was recorded. */
+  signInfo(m) {
+    const sy = this.sym(m.sign);
+    if (!sy) return;
+    this.seen(sy.id);
+    this.readView.info(sy, this.signUrl(sy), m.where, this.readSigns[sy.id]);
   }
 
-  signCard(sym) {
-    if (!sym || this.hud.el.hidden) return;
-    const c = document.createElement('div');
-    c.className = 'u-sign';
-    c.innerHTML = `<img src="${esc(this.signUrl(sym))}" alt=""><div><small>Nsibidi sign found</small><b>${esc(sym.name)}</b><span>\u201c${esc(sym.meaning)}\u201d</span><i>${esc(sym.source)}</i></div>`;
-    this.hud.el.append(c);
-    requestAnimationFrame(() => c.classList.add('in'));
-    setTimeout(() => { c.classList.remove('in'); setTimeout(() => c.remove(), 600); }, 3600);
+  seen(id) { if (!(id in this.readSigns)) this.readSigns = { ...this.readSigns, [id]: false }; }
+
+  /** A sign in the world that must be read before the story goes on. */
+  async read(node) {
+    const sy = this.sym(node.sign);
+    const poster = this.posterOf(node);
+    if (poster) await this.video.still(poster);
+    if (!sy) return node.next;
+    this.hud.setAction(null);
+    const opts = readOptions(this.D.symbols, sy.id);
+    const correct = await this.readView.ask({ sym: sy, url: this.signUrl(sy), context: node.context, ask: node.ask, after: node.then, options: opts, wasRead: this.readSigns[sy.id] });
+    this.readSigns = recordRead(this.readSigns, sy.id, correct);
+    if (node.quest) { this.hud.setQuest(this.questWithSign(node.quest)); this.logQuest(node.quest); }
+    return node.next;
   }
 
   signsHtml(withText) {
-    const all = usableSymbols(this.D.symbols);
-    return (this.signs ?? []).map((id) => all.find((s) => s.id === id)).filter(Boolean).map((s) => withText
-      ? `<li class="sg"><img src="${esc(this.signUrl(s))}" alt=""><span><b>${esc(s.name)}</b> \u201c${esc(s.meaning)}\u201d<em>${esc(s.source)}${s.custodian === 'pending' ? ' \u00b7 awaiting custodian check' : ''}</em></span></li>`
+    const known = usableSymbols(this.D.symbols).filter((s) => s.id in (this.readSigns ?? {}));
+    return known.map((s) => withText
+      ? `<li class="sg"><img src="${esc(this.signUrl(s))}" alt=""><span><b>${esc(s.name)}</b> \u201c${esc(s.meaning)}\u201d<em>${this.readSigns[s.id] ? 'You read it' : 'Seen'} \u00b7 ${esc(s.source)}${s.custodian === 'pending' ? ' \u00b7 awaiting custodian check' : ''}</em></span></li>`
       : `<img src="${esc(this.signUrl(s))}" alt="${esc(s.name)}" title="${esc(s.name)}: ${esc(s.meaning)}">`).join('');
   }
 
@@ -400,11 +412,12 @@ export class Slice {
 
   async explore(node) {
     this.hud.setAction('Explore', { enabled: false });
+    for (const id of Object.values(node.tags ?? {})) if (this.sym(id)) this.seen(id);
     const xp = await (this.explorer ??= this.loadExplore(node));
     this.xp = xp; // for ?debug drivers
     await xp.ready;
     xp.setVisible(true);
-    await xp.enter(node, { onQuest: (q) => { this.hud.setQuest(q); this.logQuest(q); } });
+    await xp.enter(node, { onQuest: (q) => { this.hud.setQuest(this.questWithSign(q)); this.logQuest(q); } });
     // put the next picture under the canvas, then fade the canvas away
     const next = this.V.nodes[node.next];
     const poster = this.posterOf(next);
@@ -424,7 +437,7 @@ export class Slice {
     s.className = 'u-screen end';
     s.innerHTML = `<div class="u-endcard"><h1>${esc(node.title)}</h1>${node.titleEn ? `<p class="en">${esc(node.titleEn)}</p>` : ''}<p>${esc(node.text)}</p>${node.textEn ? `<p class="en">${esc(node.textEn)}</p>` : ''}
       <div class="cols"><div><h3>${esc(node.bag || 'Your bag')}${node.bagEn ? ` <small>${esc(node.bagEn)}</small>` : ''}</h3><ul>${inv}</ul></div>
-      ${this.signs?.length ? `<div><h3>Nsibidi</h3><p class="sgs">${this.signsHtml(false)}</p></div>` : ''}
+      ${Object.keys(this.readSigns ?? {}).length ? `<div><h3>Nsibidi read</h3><p class="sgs">${this.signsHtml(false)}</p></div>` : ''}
       ${h != null ? `<div><h3>${esc(this.D.npcs[node.hearts].name)}</h3><p class="hs">${'♥'.repeat(Math.floor(h))}${h % 1 ? '♡' : ''}</p></div>` : ''}</div>
       <button class="u-begin" type="button">${esc(node.again)}${node.againEn ? ` <small>${esc(node.againEn)}</small>` : ''}</button></div>`;
     await new Promise((r) => s.querySelector('.u-begin').addEventListener('click', r, { once: true }));
@@ -449,7 +462,8 @@ export class Slice {
       const rows = this.journal.map((j, k) => `<li class="${k < this.journal.length - 1 ? 'old' : ''}"><b>${esc(j.title)}</b><span>${esc(j.text)}</span></li>`).join('');
       const total = usableSymbols(this.D.symbols).length;
       const signs = this.signsHtml(true);
-      p.innerHTML = `<h3>Journal</h3><ul>${rows}</ul><h4>Nsibidi <small>${(this.signs ?? []).length} of ${total} found</small></h4><ul class="signs">${signs || '<li class="sg none">Signs you meet on the way appear here.</li>'}</ul><small>J or Esc to close</small>`;
+      const readN = Object.values(this.readSigns ?? {}).filter(Boolean).length;
+      p.innerHTML = `<h3>Journal</h3><ul>${rows}</ul><h4>Nsibidi <small>${readN} read · ${total} in the village</small></h4><ul class="signs">${signs || '<li class="sg none">Signs you read on the way appear here.</li>'}</ul><small>J or Esc to close</small>`;
     }
     p.addEventListener('click', () => this.closePanel());
     this.hud.el.append(p);

@@ -14,7 +14,7 @@ describe('Nsibidi signs', () => {
     }
   });
 
-  it('every sign a scene uses exists and is usable', () => {
+  it('signsOf still reads node.sign', () => {
     for (const [id, node] of Object.entries(D.video.nodes)) {
       for (const sid of signsOf(node)) expect(symbolById(D.symbols, sid), `${id} → ${sid}`).not.toBeNull();
     }
@@ -40,5 +40,43 @@ describe('Nsibidi signs', () => {
     expect(signsOf({ sign: 'fire' })).toEqual(['fire']);
     expect(signsOf({ sign: ['a', 'b'] })).toEqual(['a', 'b']);
     expect(signsOf({})).toEqual([]);
+  });
+});
+
+describe('reading Nsibidi', () => {
+  it('offers the true meaning and two other recorded meanings', async () => {
+    const { readOptions } = await import('../src/systems/symbols/symbols.js');
+    const { makeRng } = await import('../src/systems/rng.js');
+    const o = readOptions(D.symbols, 'wrestler', makeRng(3));
+    expect(o).toHaveLength(3);
+    expect(o.filter((x) => x.correct)).toEqual([{ id: 'wrestler', meaning: 'A man dressed ready for a wrestling bout', correct: true }]);
+    const recorded = new Set(D.symbols.symbols.map((s) => s.meaning));
+    for (const x of o) expect(recorded.has(x.meaning)).toBe(true);
+  });
+
+  it('a sign read right stays read', async () => {
+    const { recordRead } = await import('../src/systems/symbols/symbols.js');
+    let r = recordRead({}, 'fire', false);
+    expect(r.fire).toBe(false);
+    r = recordRead(r, 'fire', true);
+    r = recordRead(r, 'fire', false);
+    expect(r.fire).toBe(true);
+  });
+
+  it('every read node, quest sign, tag and mark uses a usable sign; read nodes say where the sign is', () => {
+    for (const [id, n] of Object.entries(D.video.nodes)) {
+      const ids = [n.type === 'read' ? n.sign : null, n.quest?.sign, ...Object.values(n.tags ?? {}), ...(n.marks ?? []).map((m) => m.sign),
+        ...(n.tasks ?? []).map((t) => t.quest?.sign)].filter(Boolean);
+      for (const s of ids) expect(symbolById(D.symbols, s), `${id}: ${s}`).not.toBeNull();
+      if (n.type === 'read') { expect(n.context, id).toBeTruthy(); expect(n.next, id).toBeTruthy(); }
+      for (const m of n.marks ?? []) for (const k of ['x', 'y', 'h']) expect(m[k]).toBeGreaterThan(0);
+    }
+  });
+
+  it('Nsibidi carries the slice: at least four signs must be read and the wrestling starts with a challenge sign', () => {
+    const reads = Object.entries(D.video.nodes).filter(([, n]) => n.type === 'read');
+    expect(reads.length).toBeGreaterThanOrEqual(4);
+    expect(D.video.nodes.read_challenge.next).toBe('wrestle_1');
+    expect(D.video.nodes.read_challenge.sign).toBe('wrestler');
   });
 });

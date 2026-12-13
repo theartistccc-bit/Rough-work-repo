@@ -29,3 +29,21 @@ export function discoverSigns(found, ids, data) {
   }
   return { found: [...found, ...newly], newly };
 }
+
+/** Three meanings to choose from when reading a sign: the true one and two other recorded meanings. */
+export function readOptions(data, id, rng = Math.random) {
+  const all = usableSymbols(data);
+  const truth = all.find((s) => s.id === id);
+  if (!truth) return [];
+  const others = all.filter((s) => s.id !== id && s.meaning !== truth.meaning);
+  const picks = [];
+  while (picks.length < 2 && others.length) picks.push(others.splice(Math.floor(rng() * others.length), 1)[0]);
+  const opts = [truth, ...picks].map((s) => ({ id: s.id, meaning: s.meaning, correct: s.id === id }));
+  for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+  return opts;
+}
+
+/** Record a reading. A sign read right once stays read. */
+export function recordRead(read, id, correct) {
+  return { ...read, [id]: read[id] === true ? true : !!correct };
+}

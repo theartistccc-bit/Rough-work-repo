@@ -231,9 +231,39 @@ export function createExplore(parent, ctx) {
       drawGuide();
     };
 
+    // Nsibidi over the walking people: the sign for man over him, woman over her, drawn in chalk light
+    const tags = [];
+    const symFor = (id) => (D.symbols.symbols ?? []).find((x) => x.id === id && x.verified === true && !x.restricted);
+    for (const [who, sid] of Object.entries(node.tags ?? {})) {
+      const sy = symFor(sid);
+      const actor = who === 'player' ? s.player : s.actors[who];
+      if (!sy || !actor) continue;
+      const key = `nsibidi_${sy.id}`;
+      const add = () => {
+        const disc = s.add.graphics().setDepth(9549);
+        const img = s.add.image(0, 0, key).setDepth(9550).setOrigin(0.5, 0.5);
+        tags.push({ actor, img, disc });
+      };
+      if (s.textures.exists(key)) add();
+      else { s.load.image(key, `${D.video.root}${D.symbols.image_root ?? ''}${sy.image}`); s.load.once(`filecomplete-image-${key}`, add); s.load.start(); }
+    }
+    const drawTags = () => {
+      const t = s.time.now / 1000;
+      for (const { actor, img, disc } of tags) {
+        const h = actor.sprite?.displayHeight ?? actor.height ?? 120;
+        const r = h * 0.3; // the sign sits in a dark disc, well above the head and any marker
+        const cx = actor.x, cy = actor.y - h - r * 1.25 + Math.sin(t * 2 + actor.x) * r * 0.06;
+        disc.clear().fillStyle(0x1a110a, 0.72).fillCircle(cx, cy, r).lineStyle(Math.max(1.5, r * 0.07), 0xf1a33c, 0.85).strokeCircle(cx, cy, r);
+        img.setPosition(cx, cy).setScale((r * 1.45) / Math.max(img.width, img.height)).setAlpha(0.88 + 0.12 * Math.sin(t * 2.4));
+      }
+    };
+    const frame0 = s.onFrame;
+    s.onFrame = () => { frame0?.(); drawTags(); };
+
     applyTask();
     s.controls = true;
     await done;
+    for (const { img, disc } of tags) { img.destroy(); disc.destroy(); }
     offAct();
     hideGuide();
     s.onFrame = null;

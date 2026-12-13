@@ -326,19 +326,64 @@ body:not(.classic) #game, body:not(.classic) #ui { display: none; }
 .u-talkbox.locked .more { visibility: hidden; }
 
 /* ---------- Nsibidi ---------- */
-.u-sign {
-  position: absolute; left: calc(var(--pad) + var(--safe-l)); top: 34%; display: flex; align-items: center; gap: calc(var(--u) * 1.4);
-  max-width: min(46vw, 420px); padding: calc(var(--u) * 1) calc(var(--u) * 1.8) calc(var(--u) * 1) calc(var(--u) * 1.2);
-  background: rgba(22, 15, 10, 0.86); border: 1.5px solid var(--rim); border-radius: calc(var(--u) * 1.1); pointer-events: none;
-  opacity: 0; transform: translateX(-12px); transition: opacity 0.5s ease, transform 0.5s ease; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
-}
-.u-sign.in { opacity: 1; transform: translateX(0); }
-.u-sign img { width: max(56px, calc(var(--u) * 8)); height: max(56px, calc(var(--u) * 8)); object-fit: contain; filter: drop-shadow(0 0 6px rgba(243, 195, 122, 0.35)); }
-.u-sign div { display: flex; flex-direction: column; gap: 2px; }
-.u-sign small { color: var(--orange); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; font-size: max(9px, calc(var(--u) * 1)); }
-.u-sign b { font-family: 'Cormorant Garamond', Georgia, 'Noto Serif', serif; font-size: max(20px, calc(var(--u) * 2.8)); font-weight: 600; color: #f8eedb; line-height: 1.05; }
-.u-sign span { font-size: max(12px, calc(var(--u) * 1.4)); color: #efe3c8; }
-.u-sign i { font-style: normal; font-size: max(10px, calc(var(--u) * 1.05)); color: var(--dim); }
+/* the quest is written in a sign */
+.u-quest.signed { display: grid; grid-template-columns: auto 1fr; column-gap: calc(var(--u) * 1.2); align-items: center; }
+.u-quest.signed .qsign { grid-row: 1 / span 2; width: max(46px, calc(var(--u) * 6.4)); height: max(46px, calc(var(--u) * 6.4)); object-fit: contain;
+  filter: drop-shadow(0 0 5px rgba(243, 195, 122, 0.45)); }
+.u-quest.signed .title, .u-quest.signed .text { grid-column: 2; }
+.u-quest .qsign.pop { animation: u-signpop 1.1s ease; }
+@keyframes u-signpop { 0% { transform: scale(0.4); opacity: 0; filter: drop-shadow(0 0 0 rgba(243, 195, 122, 0)); } 55% { transform: scale(1.25); opacity: 1; filter: drop-shadow(0 0 14px rgba(255, 200, 120, 0.95)); } 100% { transform: scale(1); } }
+
+/* reading a sign in the world */
+.u-read { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(12, 8, 5, 0.55) 0%, rgba(12, 8, 5, 0.86) 70%); opacity: 0; transition: opacity 0.4s ease; pointer-events: auto; }
+.u-read.in { opacity: 1; }
+.u-read .slate { width: min(78vw, 760px); text-align: center; }
+.u-read .ctx { margin: 0 0 calc(var(--u) * 1); color: #f3c37a; font-size: max(14px, calc(var(--u) * 1.9)); font-style: italic; text-shadow: 0 1px 6px #000; }
+.u-read .glyph { height: min(36vh, 300px); display: flex; align-items: center; justify-content: center; }
+.u-read .glyph img { max-height: 100%; max-width: 70%; object-fit: contain; filter: drop-shadow(0 0 10px rgba(243, 195, 122, 0.55));
+  clip-path: inset(0 100% 0 0); animation: u-draw 1.8s 0.25s cubic-bezier(0.5, 0, 0.3, 1) forwards; }
+@keyframes u-draw { to { clip-path: inset(0 0 0 0); } }
+.u-read.ok .glyph img { animation: u-draw 0s forwards, u-glow 1.6s ease; filter: drop-shadow(0 0 18px rgba(255, 205, 120, 1)); }
+@keyframes u-glow { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.u-read .ask { margin: calc(var(--u) * 1.2) 0 calc(var(--u) * 1); font-family: 'Cormorant Garamond', Georgia, 'Noto Serif', serif; font-weight: 600; color: #f8eedb; font-size: max(22px, calc(var(--u) * 3.4)); }
+.u-read .ask small { font-family: inherit; font-size: 0.5em; color: var(--dim); font-weight: 400; }
+.u-read .opts { display: flex; gap: calc(var(--u) * 1); justify-content: center; flex-wrap: wrap; }
+.u-read .opts button { border: 1.5px solid var(--rim); background: rgba(44, 30, 20, 0.92); color: #f6eedd; border-radius: 99px; cursor: pointer;
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 1.8); font: inherit; font-weight: 700; font-size: max(13px, calc(var(--u) * 1.55)); display: flex; gap: 8px; align-items: center; }
+.u-read .opts button kbd { font: inherit; font-size: 0.8em; color: var(--orange); }
+.u-read .opts button.right { background: #3b5a2a; border-color: #8fd46f; }
+.u-read .opts button.wrong { background: #5a2a22; border-color: #e0796a; opacity: 0.85; }
+.u-read .opts button:disabled { cursor: default; }
+.u-read .res { margin-top: calc(var(--u) * 1.4); color: #efe3c8; font-size: max(13px, calc(var(--u) * 1.6)); animation: u-fadein 0.3s ease; }
+.u-read .res b { color: var(--orange); }
+.u-read.ok .res b { color: #9fe07c; }
+.u-read .res p { margin: 6px 0 2px; font-style: italic; }
+.u-read .res small { display: block; color: var(--dim); font-size: max(10px, calc(var(--u) * 1.05)); }
+.u-read .res .go { margin-top: calc(var(--u) * 1.1); border: 0; border-radius: 99px; background: var(--orange); color: var(--brown); font-weight: 800;
+  font-size: max(14px, calc(var(--u) * 1.8)); padding: calc(var(--u) * 0.8) calc(var(--u) * 3.2); cursor: pointer; }
+
+/* signs drawn into the picture */
+.u-marks { position: absolute; inset: 0; pointer-events: none; }
+.u-mark { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; }
+.u-mark img { width: 100%; height: 100%; object-fit: contain; opacity: 0.92; mix-blend-mode: screen;
+  filter: drop-shadow(0 0 6px rgba(255, 210, 140, 0.8)); animation: u-markglow 2.4s ease-in-out infinite; }
+.u-mark i { position: absolute; right: -8px; top: -8px; width: 20px; height: 20px; border-radius: 50%; background: var(--orange); color: var(--brown);
+  font-style: normal; font-weight: 800; font-size: 13px; line-height: 20px; animation: u-pulse 1.8s ease-in-out infinite; }
+.u-mark.known i { display: none; }
+@keyframes u-markglow { 50% { filter: drop-shadow(0 0 14px rgba(255, 210, 140, 1)); } }
+.u-signinfo { position: absolute; left: 50%; bottom: 26%; transform: translate(-50%, 10px); display: flex; align-items: center; gap: calc(var(--u) * 1.4);
+  max-width: min(60vw, 480px); padding: calc(var(--u) * 1) calc(var(--u) * 1.8) calc(var(--u) * 1) calc(var(--u) * 1.2); background: rgba(22, 15, 10, 0.92);
+  border: 1.5px solid var(--rim); border-radius: calc(var(--u) * 1.1); opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 3; cursor: pointer; }
+.u-signinfo.in { opacity: 1; transform: translate(-50%, 0); }
+.u-signinfo img { width: max(56px, calc(var(--u) * 8)); height: max(56px, calc(var(--u) * 8)); object-fit: contain; }
+.u-signinfo div { display: flex; flex-direction: column; gap: 2px; }
+.u-signinfo small { color: var(--orange); font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; font-size: max(9px, calc(var(--u) * 1)); }
+.u-signinfo b { font-family: 'Cormorant Garamond', Georgia, 'Noto Serif', serif; font-size: max(20px, calc(var(--u) * 2.8)); font-weight: 600; color: #f8eedb; }
+.u-signinfo span { color: #efe3c8; font-size: max(12px, calc(var(--u) * 1.4)); }
+.u-signinfo i { font-style: normal; color: var(--dim); font-size: max(10px, calc(var(--u) * 1.05)); }
+
+/* journal and end card */
 .u-panelmodal h4 { margin: 12px 0 4px; color: var(--orange); font-size: max(13px, calc(var(--u) * 1.6)); }
 .u-panelmodal h4 small { display: inline; margin: 0 0 0 6px; font-weight: 600; }
 .u-panelmodal[data-kind='journal'] li.sg { flex-direction: row; align-items: center; gap: 10px; }
@@ -347,3 +392,4 @@ body:not(.classic) #game, body:not(.classic) #ui { display: none; }
 .u-panelmodal li.sg.none { opacity: 0.6; }
 .u-endcard .sgs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 260px; margin: 6px auto 0; }
 .u-endcard .sgs img { width: 44px; height: 44px; object-fit: contain; }
+.u-quest[hidden] { display: none; }
