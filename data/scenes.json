@@ -1,5 +1,5 @@
 {
-  "_note": "Utịn video scene graph. Each node is one beat of play: a clip, a quick-time event (qte), a choice, free walking (explore), the title or the end. Exits: next, success, fail, choices[].next, choices[].refused. Clip ids are keys in public/utin_video/clips.json. Placeholder clips (file: null) play the fallback below (or the nearest real clip by name) and then show a text card. Timings (beats, at, until) are seconds into the clip, taken from the clip notes in clips.json. Lines are ids in dialogue.json. NPCs are ids in npcs.json.",
+  "_note": "Utịn video scene graph. Each node is one beat of play: a clip, a quick-time event (qte), a choice, free walking (explore), the title or the end. Exits: next, success, fail, choices[].next, choices[].refused. Clip ids are keys in public/utin_video/clips.json. Placeholder clips (file: null) play the fallback below (or the nearest real clip by name) and then show a text card. Timings (beats, at, until) are seconds into the clip, taken from the clip notes in clips.json. Lines are ids in dialogue.json. NPCs are ids in npcs.json. sign: one Nsibidi id (or a list) from symbols.json, shown when the node starts and kept in the Journal.",
   "start": "title",
   "season": "dry",
   "root": "utin_video/",
@@ -31,7 +31,7 @@
     "title": { "type": "title", "next": "intro" },
 
     "intro": {
-      "type": "clip", "clip": "intro_paddle", "time": "dawn",
+      "type": "clip", "clip": "intro_paddle", "time": "dawn", "sign": "canoe",
       "quest": { "title": "The Homecoming", "text": "Paddle to Obio Utịn" },
       "path": [[96, 8], [90, 40], [76, 72]],
       "prompt": "Tap Paddle on each stroke",
@@ -42,7 +42,7 @@
     },
 
     "arrival": {
-      "type": "clip", "clip": "village_arrival", "time": "morning", "at": "dock",
+      "type": "clip", "clip": "village_arrival", "time": "morning", "at": "dock", "sign": "water_pot",
       "quest": { "title": "The Homecoming", "text": "Find your mother's compound" },
       "banner": { "title": "Obio Utịn", "sub": "Your home village · Calabar coast" },
       "button": "Explore",
@@ -86,7 +86,7 @@
     },
 
     "market": {
-      "type": "choice", "still": "market_trade_success", "time": "midday", "at": "market",
+      "type": "choice", "still": "market_trade_success", "time": "midday", "at": "market", "sign": "gourd",
       "quest": { "title": "Learn to barter", "text": "Trade at Esuk Mba Market" },
       "banner": { "title": "Esuk Mba Market", "sub": "Goods, labour and favours change hands" },
       "say": ["utin.affiong.hello"],
@@ -99,7 +99,7 @@
     "market_no": { "type": "clip", "clip": "market_trade_refused", "at": "market", "next": "hair" },
 
     "hair": {
-      "type": "clip", "clip": "hair_braid", "time": "afternoon", "at": "hair",
+      "type": "clip", "clip": "hair_braid", "time": "afternoon", "at": "hair", "sign": "comb",
       "todo": "Check with someone from the area whether a young man would hold strands for a friend's braiding, or whether this should be a different task.",
       "quest": { "title": "Festival contest", "text": "Help braid Ekaette's crest" },
       "say": ["utin.hair.intro"],
@@ -112,7 +112,7 @@
     },
 
     "nightfall": {
-      "type": "clip", "clip": "nightfall", "time": "dusk", "at": "square",
+      "type": "clip", "clip": "nightfall", "time": "dusk", "at": "square", "sign": ["stars_night", "fire"],
       "quest": { "title": "Festival contest", "text": "Ekaette's crest is ready for the evening", "done": true },
       "prompt": "Home to rest · hold Rest until nightfall",
       "figure": { "at": [575, 478], "h": 56, "light": [[0.92, 0.85], [0.55, 0.7]],
@@ -123,7 +123,7 @@
     },
 
     "wrestle_1": {
-      "type": "qte", "loop": "wrestle_grapple_loop", "time": "night", "at": "square",
+      "type": "qte", "loop": "wrestle_grapple_loop", "time": "night", "at": "square", "sign": "wrestler",
       "quest": { "title": "Moonlight gathering", "text": "Wrestle Bassey in the square" },
       "say": ["utin.wrestle.intro"],
       "prompt": "Push the stick (or arrow keys) in this order!",

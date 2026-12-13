@@ -1,4 +1,13 @@
 {
-  "_note": "Only symbols with verified: true may appear in the game. Meanings come from a named, checked source, never from guesswork. 'Unexplained' is an allowed state. Restricted Ekpe/Mgbe signs must never be added here. Milestone 1 uses no symbols.",
-  "symbols": []
+  "_note": "Only symbols with verified: true may appear in the game. Meanings come from a named, checked source, never from guesswork. 'Unexplained' is an allowed state. Restricted Ekpe/Mgbe signs must never be added here. verified: true here means the sign and its meaning are copied exactly from the named published record (drawing cut from the original plate). custodian: 'pending' means a cultural custodian has not yet checked it; the game says so in the Journal.",
+  "image_root": "nsibidi/",
+  "symbols": [
+    { "id": "canoe", "name": "Canoe", "meaning": "A native canoe", "source": "Dayrell 1911, no. 145", "sourceFull": "E. Dayrell, 'Further Notes on Nsibidi Signs with Their Meanings from the Ikom District', JRAI 41 (1911), sign 145", "image": "canoe.webp", "verified": true, "restricted": false, "custodian": "pending" },
+    { "id": "water_pot", "name": "Water pot", "meaning": "The water pot", "source": "Dayrell 1911, no. 147", "sourceFull": "E. Dayrell, 'Further Notes on Nsibidi Signs with Their Meanings from the Ikom District', JRAI 41 (1911), sign 147", "image": "water_pot.webp", "verified": true, "restricted": false, "custodian": "pending" },
+    { "id": "gourd", "name": "Drinking gourd", "meaning": "A gourd for a drinking cup", "source": "Macgregor 1909, fig. 35", "sourceFull": "J. K. Macgregor, 'Some Notes on Nsibidi', JRAI 39 (1909), fig. 35", "image": "gourd.webp", "verified": true, "restricted": false, "custodian": "pending" },
+    { "id": "comb", "name": "Comb", "meaning": "Native comb", "source": "Macgregor 1909, fig. 36", "sourceFull": "J. K. Macgregor, 'Some Notes on Nsibidi', JRAI 39 (1909), fig. 36", "image": "comb.webp", "verified": true, "restricted": false, "custodian": "pending" },
+    { "id": "stars_night", "name": "Night", "meaning": "Big and small stars, the sign of night", "source": "Dayrell 1910, no. 19", "sourceFull": "E. Dayrell, 'Some Nsibidi Signs', Man 10 (1910), sign 19", "image": "stars_night.webp", "verified": true, "restricted": false, "custodian": "pending" },
+    { "id": "fire", "name": "Fire", "meaning": "Fire", "source": "Macgregor 1909, fig. 41", "sourceFull": "J. K. Macgregor, 'Some Notes on Nsibidi', JRAI 39 (1909), fig. 41", "image": "fire.webp", "verified": true, "restricted": false, "custodian": "pending" },
+    { "id": "wrestler", "name": "Wrestler", "meaning": "A man dressed ready for a wrestling bout", "source": "Dayrell 1910, no. 26", "sourceFull": "E. Dayrell, 'Some Nsibidi Signs', Man 10 (1910), sign 26: sent by one young men's company to another to challenge them to wrestle", "image": "wrestler.webp", "verified": true, "restricted": false, "custodian": "pending" }
+  ]
 }

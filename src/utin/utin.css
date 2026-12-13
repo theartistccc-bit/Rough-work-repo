@@ -324,3 +324,26 @@ body:not(.classic) #game, body:not(.classic) #ui { display: none; }
 }
 
 .u-talkbox.locked .more { visibility: hidden; }
+
+/* ---------- Nsibidi ---------- */
+.u-sign {
+  position: absolute; left: calc(var(--pad) + var(--safe-l)); top: 34%; display: flex; align-items: center; gap: calc(var(--u) * 1.4);
+  max-width: min(46vw, 420px); padding: calc(var(--u) * 1) calc(var(--u) * 1.8) calc(var(--u) * 1) calc(var(--u) * 1.2);
+  background: rgba(22, 15, 10, 0.86); border: 1.5px solid var(--rim); border-radius: calc(var(--u) * 1.1); pointer-events: none;
+  opacity: 0; transform: translateX(-12px); transition: opacity 0.5s ease, transform 0.5s ease; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+.u-sign.in { opacity: 1; transform: translateX(0); }
+.u-sign img { width: max(56px, calc(var(--u) * 8)); height: max(56px, calc(var(--u) * 8)); object-fit: contain; filter: drop-shadow(0 0 6px rgba(243, 195, 122, 0.35)); }
+.u-sign div { display: flex; flex-direction: column; gap: 2px; }
+.u-sign small { color: var(--orange); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; font-size: max(9px, calc(var(--u) * 1)); }
+.u-sign b { font-family: 'Cormorant Garamond', Georgia, 'Noto Serif', serif; font-size: max(20px, calc(var(--u) * 2.8)); font-weight: 600; color: #f8eedb; line-height: 1.05; }
+.u-sign span { font-size: max(12px, calc(var(--u) * 1.4)); color: #efe3c8; }
+.u-sign i { font-style: normal; font-size: max(10px, calc(var(--u) * 1.05)); color: var(--dim); }
+.u-panelmodal h4 { margin: 12px 0 4px; color: var(--orange); font-size: max(13px, calc(var(--u) * 1.6)); }
+.u-panelmodal h4 small { display: inline; margin: 0 0 0 6px; font-weight: 600; }
+.u-panelmodal[data-kind='journal'] li.sg { flex-direction: row; align-items: center; gap: 10px; }
+.u-panelmodal li.sg img { width: 40px; height: 40px; }
+.u-panelmodal li.sg em { display: block; font-style: normal; font-size: 11px; color: var(--dim); }
+.u-panelmodal li.sg.none { opacity: 0.6; }
+.u-endcard .sgs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 260px; margin: 6px auto 0; }
+.u-endcard .sgs img { width: 44px; height: 44px; object-fit: contain; }
