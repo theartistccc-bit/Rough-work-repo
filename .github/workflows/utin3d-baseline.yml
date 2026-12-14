@@ -1,0 +1,38 @@
+name: Utin 3D baseline checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - utin3d-visual-upgrade
+
+permissions:
+  contents: read
+
+concurrency:
+  group: utin3d-baseline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    name: Install, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out upgrade branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run Vitest suite
+        run: npm test
+
+      - name: Build production bundles
+        run: npm run build
